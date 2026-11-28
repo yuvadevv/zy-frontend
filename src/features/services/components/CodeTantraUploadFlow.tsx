@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { getPdfPageCount, getPdfPageCountFromBuffer } from '../utils/pdfParser';
 import { useFileUploadStore } from '@/features/services/store/useFileUploadStore';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
+import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
 
 type FlowState = 'idle' | 'analyzing' | 'analysis_completed' | 'selecting_options' | 'calculating_price' | 'ready_for_cart' | 'uploading' | 'completed' | 'failed' | 'oversized';
 
@@ -578,11 +579,7 @@ export const CodeTantraUploadFlow = () => {
                     isApplyingOffer={isApplyingOffer}
                   />
 
-                  <div className="bg-secondary/20 rounded-xl p-4 flex flex-col items-center justify-center border border-secondary/30">
-                    <span className="text-[11px] text-muted-foreground uppercase tracking-widest mb-1 font-medium">Estimated Delivery</span>
-                    <span className="text-sm font-bold text-foreground mb-1">Tomorrow, 9:15 AM</span>
-                    <span className="text-[10px] text-muted-foreground text-center">Need it urgently? Visit the print shop with your Order ID for assistance.</span>
-                  </div>
+                  <ClassroomDeliveryBanner variant="full" />
                 </div>
               )}
 

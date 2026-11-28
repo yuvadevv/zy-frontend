@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { workerClient } from '@/lib/api/workerClient';
 import { mapManual } from '@/features/manuals/mappers';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
+import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
 
 function OptionsSelectionContent() {
   const router = useRouter();
@@ -232,11 +233,7 @@ function OptionsSelectionContent() {
             );
           })()}
           
-          <div className="mt-4 bg-secondary/20 rounded-xl p-4 flex flex-col items-center justify-center border border-secondary/30">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Estimated Delivery</span>
-            <span className="text-sm font-bold text-foreground">{pricingResponse?.estimatedDelivery || 'Tomorrow, 9:15 AM'}</span>
-            <span className="text-xs text-muted-foreground mt-2 text-center">Need it urgently? Visit the print shop with your Order ID for assistance.</span>
-          </div>
+          <ClassroomDeliveryBanner variant="full" className="mt-4" />
         </div>
         </>
         )}

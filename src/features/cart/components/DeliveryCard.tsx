@@ -35,10 +35,16 @@ export const DeliveryCard = () => {
           </div>
           
           <div className="flex flex-col">
-            <span className="font-bold text-[14px] text-gray-900 leading-tight">College Campus</span>
+            <span className="font-bold text-[14px] text-gray-900 leading-tight">Direct Classroom Delivery</span>
+            <span className="text-[12px] font-semibold text-[#FF6B00] mt-0.5">
+              Expected Delivery: Tomorrow Morning
+            </span>
             <span className="text-[12px] font-medium text-gray-500 mt-0.5">
               {deliveryDetails?.building || 'Main Block'} • Room {deliveryDetails?.roomNumber || 'N/A'}
             </span>
+            <p className="text-[11px] text-gray-500 mt-1.5 font-medium">
+              Delivered directly to your classroom tomorrow morning. No need to visit the print shop.
+            </p>
           </div>
         </div>
       </div>

@@ -73,7 +73,7 @@ function ReviewSelectionContent() {
   
   if (!priceBreakdown) return <div className="p-8 text-center">Failed to calculate price.</div>;
 
-  const estimatedDelivery = pricingResponse?.estimatedDelivery || 'Tomorrow, 9:15 AM';
+  const estimatedDelivery = pricingResponse?.estimatedDelivery || 'Tomorrow Morning';
 
   const handleAddToCart = () => {
     setIsAdding(true);

@@ -27,7 +27,7 @@ export const STATIC_SERVICES: BaseResponseDTO<ServiceDTO[]> = {
       permissions: ['student', 'faculty'],
       category_ids: ['all', 'academic', 'popular'],
       badge: 'Popular',
-      estimated_time: '1 Day'
+      estimated_time: 'Tomorrow Morning'
     },
     {
       id: 'srv_hall_tickets',

@@ -72,7 +72,7 @@ export const RecentOrders = ({ orders }: RecentOrdersProps) => {
                   <Truck className="w-4 h-4 text-gray-400" />
                 )}
                 <span className={`text-[12px] font-bold truncate ${isReady ? 'text-green-600' : 'text-gray-700'}`}>
-                  {isReady ? `Ready • Available Today` : `Delivers ${order.eta}`}
+                  {isReady ? `Delivered to Classroom` : `Classroom Delivery • ${order.eta}`}
                 </span>
               </div>
             </div>
