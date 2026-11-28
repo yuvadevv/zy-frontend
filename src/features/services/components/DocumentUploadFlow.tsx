@@ -15,6 +15,7 @@ import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
 import { useSupport } from '@/hooks/useSupport';
 import { MessageCircle, Check, ArrowRight } from 'lucide-react';
 import { openWhatsAppChat } from '@/utils/whatsapp';
+import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
 
 interface DocumentUploadFlowProps {
   title: string;
@@ -269,10 +270,7 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
                   />
                 </div>
                 
-                <div className="bg-secondary/20 rounded-xl p-4 flex flex-col items-center justify-center border border-secondary/30 mb-6">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Estimated Delivery</span>
-                  <span className="text-sm font-bold text-foreground">{pricingResponse?.estimatedDelivery || 'Tomorrow, 9:15 AM'}</span>
-                </div>
+                <ClassroomDeliveryBanner variant="full" className="mb-6" />
 
                 {/* STEP 2 & STEP 3: Directly open WhatsApp on clicking Send Document on WhatsApp */}
                 {flowStep === 'configure' && (

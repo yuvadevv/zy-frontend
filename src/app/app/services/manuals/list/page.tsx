@@ -9,6 +9,7 @@ import { mapManual } from '@/features/manuals/mappers';
 import { APP_ROUTES } from '@/constants/routes';
 import { useQuery } from '@tanstack/react-query';
 import { workerClient } from '@/lib/api/workerClient';
+import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
 
 function ManualListContent() {
   const router = useRouter();
@@ -74,6 +75,8 @@ function ManualListContent() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-8 mt-2">
+        <ClassroomDeliveryBanner variant="compact" className="mb-4" />
+
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center mt-20">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF6B00] mb-4"></div>

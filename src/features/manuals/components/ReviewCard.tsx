@@ -2,6 +2,7 @@ import React from 'react';
 import { Manual, PrintConfig, PriceBreakdown as ManualPriceBreakdown } from '../types';
 import { Button } from '@/design-system/components/buttons/Button/Button';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
+import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
 
 interface ReviewCardProps {
   manual: Manual;
@@ -84,10 +85,7 @@ export const ReviewCard = ({
         isApplyingOffer={isApplyingOffer}
       />
       
-      <div className="bg-secondary/20 rounded-xl p-4 flex flex-col items-center justify-center border border-secondary/30">
-        <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Estimated Delivery</span>
-        <span className="text-sm font-bold text-foreground">{estimatedDelivery}</span>
-      </div>
+      <ClassroomDeliveryBanner variant="full" />
 
       <Button
         onClick={onAddToCart}

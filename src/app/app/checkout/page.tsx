@@ -7,6 +7,7 @@ import { CheckoutProvider, useCheckout } from '@/features/checkout/providers/Che
 import { usePlaceOrder } from '@/features/checkout/hooks/usePlaceOrder';
 import { AppHeader } from '@/features/app-shell/components/AppHeader';
 import { CheckoutHeader } from '@/features/checkout/components/CheckoutHeader';
+import { DeliveryCard } from '@/features/checkout/components/DeliveryCard';
 import { PaymentMethodCard } from '@/features/checkout/components/PaymentMethodCard';
 import { OrderNotesCard } from '@/features/checkout/components/OrderNotesCard';
 import { OrderSummaryCard } from '@/features/checkout/components/OrderSummaryCard';
@@ -199,6 +200,8 @@ const CheckoutPageContent = () => {
                 </button>
               </div>
             )}
+
+            <DeliveryCard />
 
             <PaymentMethodCard 
               selectedId={state.paymentMethodId}

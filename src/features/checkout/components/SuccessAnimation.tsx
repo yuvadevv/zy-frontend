@@ -9,6 +9,7 @@ import { workerClient } from '@/lib/api/workerClient';
 import { useSupport } from '@/hooks/useSupport';
 import { toast } from 'react-hot-toast';
 import { openWhatsAppChat } from '@/utils/whatsapp';
+import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
 
 interface SuccessAnimationProps {
   orderId: string;
@@ -33,6 +34,8 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
+
+  const deliveryInfo = getClassroomDeliveryInfo();
 
   if (!mounted) return null;
 
@@ -247,12 +250,29 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
               <Check className="w-10 h-10 text-white" strokeWidth={4} />
             </div>
 
-            <h1 className="text-2xl font-black text-foreground mb-2 uppercase tracking-tight">
-              Order Placed Successfully
+            <h1 className="text-2xl font-black text-foreground mb-1 tracking-tight">
+              Order Placed Successfully! 🎉
             </h1>
-            <p className="text-xs text-muted-foreground mb-6 font-medium">
-              Payment verified and order confirmation received.
+            <p className="text-sm font-semibold text-muted-foreground mb-5">
+              Your print order is confirmed.
             </p>
+
+            {/* Prominent Classroom Delivery Confirmation */}
+            <div className="bg-gradient-to-br from-orange-50 via-white to-amber-50/70 border border-orange-200/90 rounded-2xl p-4 shadow-xs w-full text-left flex flex-col gap-2.5 mb-5">
+              <div className="flex items-center gap-2.5 text-sm font-extrabold text-gray-900">
+                <span className="text-base">📦</span>
+                <span>{deliveryInfo.successMessage.delivery}</span>
+              </div>
+              <div className="flex items-center gap-2.5 text-sm font-bold text-gray-800">
+                <span className="text-base">🏫</span>
+                <span>{deliveryInfo.successMessage.location}</span>
+              </div>
+              <div className="border-t border-orange-200/60 pt-2 mt-0.5">
+                <p className="text-xs text-[#FF6B00] font-bold">
+                  "{deliveryInfo.successMessage.note}"
+                </p>
+              </div>
+            </div>
 
             {cart.items.length > 0 && (
               <div className="bg-card rounded-2xl border border-border p-4 shadow-sm w-full text-left flex flex-col gap-3 text-sm shrink-0 mb-8">

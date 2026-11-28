@@ -33,14 +33,8 @@ export const MOCK_PAYMENT_METHODS: PaymentMethod[] = [
 export const MOCK_DELIVERY_MODES: DeliveryDetails[] = [
   {
     mode: DeliveryMode.CLASSROOM,
-    locationId: 'room_302',
-    locationName: 'Classroom Delivery (Room 302)',
-    estimatedTime: 'Today, 4:00 PM'
-  },
-  {
-    mode: DeliveryMode.DEPARTMENT_OFFICE,
-    locationId: 'dept_cse',
-    locationName: 'Pickup from CSE Department Office',
-    estimatedTime: 'Today, 3:30 PM'
+    locationId: 'room_classroom',
+    locationName: 'Direct Classroom Delivery',
+    estimatedTime: 'Tomorrow Morning'
   }
 ];

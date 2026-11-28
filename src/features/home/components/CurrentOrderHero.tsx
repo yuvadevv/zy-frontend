@@ -68,9 +68,11 @@ export const CurrentOrderHero = ({ orders, onTrackOrder, onRefresh, refreshingOr
 
             {/* Bottom Row */}
             <div className="flex flex-row flex-nowrap justify-between items-center mt-auto h-[44px] gap-2 overflow-hidden">
-              <div className="flex flex-row items-center justify-between bg-gray-50 px-2 sm:px-3 h-[44px] flex-1 rounded-[16px] min-w-0 overflow-hidden">
-                <span className="text-[12px] font-medium text-gray-500 tracking-tight mr-1 shrink-0">ETA</span>
-                <span className="text-[13px] font-semibold text-gray-900 whitespace-nowrap tracking-tight overflow-hidden text-ellipsis">{formattedEta}</span>
+              <div className="flex flex-row items-center justify-between bg-orange-50/50 border border-orange-100/60 px-2 sm:px-3 h-[44px] flex-1 rounded-[16px] min-w-0 overflow-hidden">
+                <span className="text-[12px] font-bold text-[#FF6B00] tracking-tight mr-1 shrink-0 flex items-center gap-1">
+                  <span>📦</span> Delivery
+                </span>
+                <span className="text-[13px] font-bold text-gray-900 whitespace-nowrap tracking-tight overflow-hidden text-ellipsis">{formattedEta}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 {onRefresh && (

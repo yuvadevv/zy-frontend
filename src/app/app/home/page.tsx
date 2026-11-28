@@ -19,6 +19,7 @@ import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLau
 import { NotificationOptInBanner } from '@/components/notifications/NotificationOptInBanner';
 
 import { workerClient } from '@/lib/api/workerClient';
+import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
 import { mapCurrentOrder, mapQuickService, mapAnnouncement, mapSupportAction } from '@/features/home/mappers';
 import { STATIC_QUICK_SERVICES, STATIC_SUPPORT_ACTIONS } from '@/features/home/config/staticServices';
 
@@ -37,43 +38,10 @@ const SectionHeader = ({ title, actionLabel, href }: { title: string, actionLabe
   </div>
 );
 
-const formatETA = (isoString: string | null | undefined) => {
-  if (!isoString) return 'Updating soon';
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return 'Updating soon';
-
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const formatTime = (d: Date) => {
-    let hours = d.getHours();
-    const minutes = d.getMinutes();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const mins = minutes < 10 ? '0' + minutes : minutes;
-    return `${hours}:${mins} ${ampm}`;
-  };
-
-  const isSameDay = (d1: Date, d2: Date) => 
-    d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
-
-  const timeStr = formatTime(date);
-
-  if (isSameDay(date, today)) {
-    return `Today • ${timeStr}`;
-  } else if (isSameDay(date, tomorrow)) {
-    return `Tmrw • ${timeStr}`;
-  } else if (isSameDay(date, yesterday)) {
-    return `Yesterday • ${timeStr}`;
-  } else {
-    const day = date.getDate();
-    const month = date.toLocaleString('default', { month: 'short' });
-    return `${day} ${month} • ${timeStr}`;
-  }
+const formatETA = (isoString: string | null | undefined, status?: string) => {
+  if (status === 'delivered') return 'Delivered to Class';
+  const info = getClassroomDeliveryInfo();
+  return `${info.targetDay} • Class`;
 };
 
 export default function HomeDashboard() {
@@ -174,7 +142,7 @@ export default function HomeDashboard() {
                    status: o.status,
                    documentName: o.items?.[0]?.document_filename || o.items?.[0]?.manual_title || `Order ${o.public_id || o.id}`,
                    progress: o.status === 'received' ? 10 : o.status === 'printing' ? 40 : o.status === 'ready_for_pickup' ? 90 : 50,
-                   estimatedDeliveryTime: formatETA(o.estimated_delivery),
+                   estimatedDeliveryTime: formatETA(o.estimated_delivery, o.status),
                    amount: o.grand_total || 0,
                    date: o.created_at ? new Date(o.created_at).toISOString() : new Date().toISOString()
                  }))}
@@ -238,7 +206,7 @@ export default function HomeDashboard() {
                  type: o.items?.[0]?.item_type || 'custom',
                  total: `₹${o.grand_total || 0}`,
                  date: o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Today',
-                 eta: o.estimated_delivery ? new Date(o.estimated_delivery).toLocaleDateString() : 'TBD'
+                 eta: o.status === 'delivered' ? 'Delivered' : getClassroomDeliveryInfo().targetDay
               }))} />
             </section>
           </Suspense>

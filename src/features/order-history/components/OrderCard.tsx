@@ -6,6 +6,7 @@ import { formatHistoryDate, formatHistoryCurrency } from '../utils/formatters';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderActionsMenu } from './OrderActionsMenu';
 import { APP_ROUTES } from '@/constants/routes';
+import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
 
 interface OrderCardProps {
   order: OrderHistoryItem;
@@ -45,6 +46,24 @@ export const OrderCard = ({ order }: OrderCardProps) => {
             <span className="line-clamp-1">{name}</span>
           </div>
         ))}
+      </div>
+
+      {/* Classroom Delivery Info */}
+      <div className="flex items-center justify-between bg-orange-50/60 border border-orange-100/90 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-800 pointer-events-none">
+        <div className="flex items-center gap-1.5">
+          <span>📦</span>
+          <span>
+            {order.status === 'delivered' 
+              ? 'Delivered to Classroom' 
+              : order.status === 'cancelled' || order.status === 'rejected'
+              ? 'Cancelled'
+              : `Expected: ${getClassroomDeliveryInfo().targetDay}`}
+          </span>
+        </div>
+        <div className="flex items-center gap-1 text-[11px] text-gray-500 font-medium">
+          <span>🏫</span>
+          <span>Your Classroom</span>
+        </div>
       </div>
 
       <div className="flex justify-between items-end border-t border-gray-100 pt-3 mt-1">
