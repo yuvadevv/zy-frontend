@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { useCart } from '../providers/CartProvider';
 import { Button } from '@/design-system/components/buttons/Button/Button';
 import { X } from 'lucide-react';
+import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
+import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
 
 export const DeliveryCard = () => {
   const { deliveryDetails, setDeliveryDetails } = useCart();
+  const { deliveryInfo } = useDeliverySchedule();
   const [isEditing, setIsEditing] = useState(false);
   const [tempDetails, setTempDetails] = useState({ building: '', roomNumber: '' });
 
@@ -35,15 +38,15 @@ export const DeliveryCard = () => {
           </div>
           
           <div className="flex flex-col">
-            <span className="font-bold text-[14px] text-gray-900 leading-tight">Direct Classroom Delivery</span>
+            <span className="font-bold text-[14px] text-gray-900 leading-tight">{deliveryInfo.deliveryMethod}</span>
             <span className="text-[12px] font-semibold text-[#FF6B00] mt-0.5">
-              Expected Delivery: Tomorrow Morning
+              {deliveryInfo.expectedDeliveryLabel} ({deliveryInfo.timeRange})
             </span>
             <span className="text-[12px] font-medium text-gray-500 mt-0.5">
               {deliveryDetails?.building || 'Main Block'} • Room {deliveryDetails?.roomNumber || 'N/A'}
             </span>
             <p className="text-[11px] text-gray-500 mt-1.5 font-medium">
-              Delivered directly to your classroom tomorrow morning. No need to visit the print shop.
+              {deliveryInfo.shortReassurance}
             </p>
           </div>
         </div>

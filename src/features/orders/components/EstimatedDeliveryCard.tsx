@@ -1,18 +1,20 @@
 import React from 'react';
 import { MapPin, Package, Clock, CheckCircle } from 'lucide-react';
 import { DeliveryInformation } from '../types';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getClassroomDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/classroomDelivery';
 
 interface EstimatedDeliveryCardProps {
   deliveryInfo: DeliveryInformation;
   orderStatus?: string;
+  order?: any;
 }
 
-export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus }: EstimatedDeliveryCardProps) => {
+export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus, order }: EstimatedDeliveryCardProps) => {
   const isDelivered = orderStatus === 'delivered';
   const classroomInfo = getClassroomDeliveryInfo();
+  const snapshotData = parseOrderDeliverySnapshot((order || deliveryInfo) as any);
 
-  const isRoomUnavailable = !deliveryInfo.classroom || 
+  const isRoomUnavailable = !deliveryInfo?.classroom || 
     deliveryInfo.classroom === 'Room details unavailable' || 
     /^[0-9a-f-]{36}$/i.test(deliveryInfo.classroom);
   
@@ -52,12 +54,14 @@ export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus }: EstimatedDe
           </span>
         </div>
         <span className="font-black text-[#FF6B00] text-base">
-          {isDelivered ? 'Delivered Directly to Your Classroom' : classroomInfo.targetDay}
+          {isDelivered 
+            ? 'Delivered Directly to Your Classroom' 
+            : `${snapshotData.deliveryLabel || snapshotData.dateLabel} (${snapshotData.timeRange})`}
         </span>
         <span className="text-xs text-gray-700 font-medium">
           {isDelivered 
             ? 'Your printout has been delivered to your classroom desk.'
-            : 'Your printouts will reach your classroom tomorrow morning. No need to visit the print shop.'}
+            : (snapshotData.message || classroomInfo.headline)}
         </span>
       </div>
 
@@ -71,7 +75,7 @@ export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus }: EstimatedDe
             Delivery Location
           </span>
           <span className="font-black text-foreground text-sm">
-            Directly to Your Classroom
+            {snapshotData.location || 'Directly to Your Classroom'}
           </span>
 
           {deliveryInfo.department && deliveryInfo.department !== 'Pending' && (

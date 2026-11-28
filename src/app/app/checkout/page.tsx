@@ -21,6 +21,7 @@ import { workerClient } from '@/lib/api/workerClient';
 import { fetchBootstrapConfig } from '@/features/bootstrap/services/bootstrapService';
 import { PauseCircle, AlertCircle } from 'lucide-react';
 import { useStudent } from '@/features/student/providers/StudentProvider';
+import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
 
 const CheckoutPageContent = () => {
   const router = useRouter();
@@ -37,6 +38,7 @@ const CheckoutPageContent = () => {
     }
   };
   
+  const { computed: schedule } = useDeliverySchedule();
   const [successOrderId, setSuccessOrderId] = React.useState<string | null>(null);
   const [confirmedCart, setConfirmedCart] = React.useState<any>(null);
 
@@ -111,11 +113,13 @@ const CheckoutPageContent = () => {
       ...state,
       couponCode: state.couponCode || coupon || null,
       offerCode: (state.couponCode || coupon) ? null : (offer || null),
-      deliveryDetails: state.deliveryDetails || {
+      deliveryDetails: {
+        ...(state.deliveryDetails || {}),
         mode: 'CLASSROOM',
         locationName: deliveryDetails ? `College Campus - ${deliveryDetails.building} Room ${deliveryDetails.roomNumber}` : 'College Campus',
         building: deliveryDetails?.building,
-        roomNumber: deliveryDetails?.roomNumber
+        roomNumber: deliveryDetails?.roomNumber,
+        deliverySnapshot: schedule || undefined
       } as any
     };
 
