@@ -6,7 +6,7 @@ import { formatHistoryDate, formatHistoryCurrency } from '../utils/formatters';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderActionsMenu } from './OrderActionsMenu';
 import { APP_ROUTES } from '@/constants/routes';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getClassroomDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/classroomDelivery';
 
 interface OrderCardProps {
   order: OrderHistoryItem;
@@ -15,6 +15,7 @@ interface OrderCardProps {
 export const OrderCard = ({ order }: OrderCardProps) => {
   const router = useRouter();
   const cardRef = useRef<HTMLDivElement>(null);
+  const deliverySnapshot = parseOrderDeliverySnapshot(order as any);
 
   const handleTrack = () => {
     router.push(APP_ROUTES.ORDERS.DETAILS(order.id));
@@ -57,12 +58,12 @@ export const OrderCard = ({ order }: OrderCardProps) => {
               ? 'Delivered to Classroom' 
               : order.status === 'cancelled' || order.status === 'rejected'
               ? 'Cancelled'
-              : `Expected: ${getClassroomDeliveryInfo().targetDay}`}
+              : `Expected: ${deliverySnapshot.deliveryLabel || deliverySnapshot.dateLabel}`}
           </span>
         </div>
         <div className="flex items-center gap-1 text-[11px] text-gray-500 font-medium">
           <span>🏫</span>
-          <span>Your Classroom</span>
+          <span>{deliverySnapshot.location || 'Your Classroom'}</span>
         </div>
       </div>
 

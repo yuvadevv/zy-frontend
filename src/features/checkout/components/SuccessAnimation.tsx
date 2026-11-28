@@ -10,6 +10,7 @@ import { useSupport } from '@/hooks/useSupport';
 import { toast } from 'react-hot-toast';
 import { openWhatsAppChat } from '@/utils/whatsapp';
 import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
 
 interface SuccessAnimationProps {
   orderId: string;
@@ -35,7 +36,7 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
     setMounted(true);
   }, []);
 
-  const deliveryInfo = getClassroomDeliveryInfo();
+  const { deliveryInfo } = useDeliverySchedule();
 
   if (!mounted) return null;
 

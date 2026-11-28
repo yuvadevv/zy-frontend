@@ -5,11 +5,12 @@ import { Package, Clock, MapPin, Edit2 } from 'lucide-react';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useRouter } from 'next/navigation';
 import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
 
 export const DeliveryCard = () => {
   const { profile, academicRecord } = useStudent();
   const router = useRouter();
-  const deliveryInfo = getClassroomDeliveryInfo();
+  const { deliveryInfo } = useDeliverySchedule();
 
   const collegeName = academicRecord?.colleges?.name || 'Campus';
   const branchName = academicRecord?.branches?.name || academicRecord?.branches?.code || 'Department';
@@ -55,6 +56,9 @@ export const DeliveryCard = () => {
           </span>
           <span className="text-xs sm:text-sm font-black text-[#FF6B00] mt-0.5 block">
             {deliveryInfo.targetDay}
+          </span>
+          <span className="text-[11px] text-orange-900/80 font-bold block mt-0.5">
+            {deliveryInfo.timeRange}
           </span>
         </div>
       </div>

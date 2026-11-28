@@ -142,6 +142,10 @@ export const workerClient = {
     return this.fetch('/api/platform/status', {}, false);
   },
 
+  async getDeliverySchedule() {
+    return this.fetch('/api/public/delivery-schedule', {}, false);
+  },
+
   async getPublicPricingSettings() {
     return this.fetch('/api/public/settings/pricing', {}, false);
   },
