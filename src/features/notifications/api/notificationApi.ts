@@ -7,16 +7,29 @@ export const notificationApi = {
     const response = await workerClient.fetch(`/api/notifications?page=${page}&limit=${limit}`);
     const rawData = response.notifications || [];
     
-    const items: NotificationItem[] = rawData.map((n: any) => ({
-      id: n.notification_id || n.id,
-      type: n.category === 'Announcement' ? 'SYSTEM' : 'ALERTS',
-      title: n.title,
-      message: n.message,
-      createdAt: new Date(n.created_at),
-      status: n.read_at ? 'READ' : 'UNREAD',
-      category: n.category || 'ALERTS',
-      actionUrl: n.action_url || undefined,
-    }));
+    const items: NotificationItem[] = rawData.map((n: any) => {
+      const fallbackCategory = (n.category || '').toUpperCase();
+      const validCategory = ['SYSTEM', 'ORDER', 'PAYMENT', 'PROMOTION', 'SUPPORT', 'ANNOUNCEMENT', 'SECURITY', 'REMINDER', 'ACADEMIC', 'EVENT', 'PLACEMENT'].includes(fallbackCategory)
+        ? fallbackCategory
+        : (fallbackCategory === 'FOOD' || fallbackCategory === 'PRINTING' || fallbackCategory === 'ORDER_UPDATES' ? 'ORDER' : 'ANNOUNCEMENT');
+
+      return {
+        id: n.notification_id || n.id,
+        title: n.title,
+        description: n.message || n.description || '',
+        createdAt: new Date(n.created_at || Date.now()),
+        status: n.read_at ? 'READ' : 'UNREAD',
+        category: validCategory as any,
+        priority: 'NORMAL',
+        actions: n.action_url ? [
+          {
+            actionType: 'OPEN',
+            label: n.action_label || 'View',
+            fallbackUrl: n.action_url
+          }
+        ] : []
+      };
+    });
 
     return {
       items,
