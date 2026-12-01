@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { workerClient } from '@/lib/api/workerClient';
+import { requestFcmToken, listenForegroundMessages } from '@/lib/firebase/firebaseClient';
+import toast from 'react-hot-toast';
 
 export type NotificationPermissionStatus = 'default' | 'granted' | 'denied' | 'unsupported';
 
@@ -40,6 +42,34 @@ export function usePushNotifications(): UsePushNotificationsReturn {
     }
   }, []);
 
+  // Listen for foreground notifications when subscribed
+  useEffect(() => {
+    if (typeof window === 'undefined' || !isSubscribed) return;
+
+    let unsub: (() => void) | null = null;
+    listenForegroundMessages((payload) => {
+      const title = payload?.notification?.title || payload?.data?.title || 'BLINTZY Update';
+      const body = payload?.notification?.body || payload?.data?.body || payload?.data?.message || 'New campus update received';
+      const targetUrl = payload?.data?.url || payload?.data?.click_action || '/app';
+      
+      toast(`${title}: ${body}`, {
+        icon: '🔔',
+        duration: 5000,
+        position: 'top-center'
+      });
+
+      window.dispatchEvent(new CustomEvent('blintzy:notification', { 
+        detail: { title, body, targetUrl, payload } 
+      }));
+    }).then((cleanup) => {
+      unsub = cleanup;
+    });
+
+    return () => {
+      if (unsub) unsub();
+    };
+  }, [isSubscribed]);
+
   // Request Permission and Subscribe
   const requestPermissionAndSubscribe = useCallback(async (): Promise<boolean> => {
     if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
@@ -56,7 +86,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       setPermission(result as NotificationPermissionStatus);
 
       if (result !== 'granted') {
-        setError('Notification permission was not granted.');
+        setError('Notification permission was not granted by your browser.');
         setLoading(false);
         return false;
       }
@@ -65,61 +95,11 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
       await navigator.serviceWorker.ready;
 
-      // 3. Obtain Token: Check for Firebase Web SDK or Web Push Subscription
-      let token = '';
+      // 3. Obtain real FCM registration token via Firebase SDK
+      const token = await requestFcmToken(registration);
 
-      // Check if Firebase config is supplied via env
-      const fbApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-      const fbProjectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-      const fbSenderId = process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID;
-      const fbAppId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
-      const fbVapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
-
-      if (fbApiKey && fbProjectId && fbSenderId && fbAppId) {
-        try {
-          const fbApp = 'firebase/app';
-          const fbMsg = 'firebase/messaging';
-          const { initializeApp, getApps } = await import(/* webpackIgnore: true */ fbApp);
-          const { getMessaging, getToken } = await import(/* webpackIgnore: true */ fbMsg);
-
-          const app = getApps().length === 0
-            ? initializeApp({
-                apiKey: fbApiKey,
-                projectId: fbProjectId,
-                messagingSenderId: fbSenderId,
-                appId: fbAppId
-              })
-            : getApps()[0];
-
-          const messaging = getMessaging(app);
-          token = await getToken(messaging, {
-            serviceWorkerRegistration: registration,
-            vapidKey: fbVapidKey
-          });
-        } catch (fbErr: any) {
-          console.warn('[Push] Firebase SDK token fallback to WebPush:', fbErr?.message);
-        }
-      }
-
-      // Fallback: Generate or retrieve standard WebPush token
       if (!token) {
-        try {
-          const existingSub = await registration.pushManager.getSubscription();
-          if (existingSub) {
-            token = JSON.stringify(existingSub.toJSON());
-          } else {
-            // Generate standard WebPush subscription
-            const newSub = await registration.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: fbVapidKey || undefined
-            });
-            token = JSON.stringify(newSub.toJSON());
-          }
-        } catch {
-          // Local device token generator for campus testing
-          token = localStorage.getItem('bl_device_token') || `wp_token_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-          localStorage.setItem('bl_device_token', token);
-        }
+        throw new Error('Unable to generate push notification token. Please verify your connection.');
       }
 
       // 4. Send token to authenticated backend
