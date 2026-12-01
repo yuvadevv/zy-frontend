@@ -49,7 +49,7 @@ self.addEventListener('push', (event) => {
       ...data.data
     },
     vibrate: [200, 100, 200],
-    tag: notification.tag || `blintzy_${Date.now()}`,
+    tag: notification.tag || data.data?.tag || (data.data?.orderId ? `order_${data.data.orderId}` : undefined) || `blintzy_${Date.now()}`,
     renotify: true
   };
 
