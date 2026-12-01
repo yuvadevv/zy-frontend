@@ -2,10 +2,22 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { workerClient } from '@/lib/api/workerClient';
+import { SessionManager } from '@/utils/SessionManager';
 import { requestFcmToken, listenForegroundMessages } from '@/lib/firebase/firebaseClient';
 import toast from 'react-hot-toast';
 
 export type NotificationPermissionStatus = 'default' | 'granted' | 'denied' | 'unsupported';
+
+let hasAttemptedSelfHeal = false;
+
+function isLegacyOrInvalidToken(token: string | null): boolean {
+  if (!token || token.trim().length < 20) return true;
+  return (
+    token.startsWith('wp_token_') ||
+    token.startsWith('mock_token_') ||
+    token.startsWith('fcm_web_')
+  );
+}
 
 interface UsePushNotificationsReturn {
   isSupported: boolean;
@@ -34,8 +46,52 @@ export function usePushNotifications(): UsePushNotificationsReturn {
     if (supported) {
       setPermission(Notification.permission as NotificationPermissionStatus);
       const cached = localStorage.getItem('bl_push_subscribed');
-      if (cached === 'true' && Notification.permission === 'granted') {
+      const optedOut = localStorage.getItem('bl_push_opted_out') === 'true';
+      if (cached === 'true' && Notification.permission === 'granted' && !optedOut) {
         setIsSubscribed(true);
+      }
+
+      // Self-heal / refresh FCM token silently when permission is already granted
+      if (Notification.permission === 'granted' && !optedOut && !hasAttemptedSelfHeal) {
+        (async () => {
+          try {
+            const sessionToken = await SessionManager.getValidToken();
+            if (!sessionToken) return;
+
+            const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+            await navigator.serviceWorker.ready;
+            const freshToken = await requestFcmToken(registration);
+            if (!freshToken) return;
+
+            const storedToken = localStorage.getItem('bl_push_token');
+            const needsSync =
+              isLegacyOrInvalidToken(storedToken) ||
+              storedToken !== freshToken ||
+              localStorage.getItem('bl_push_subscribed') !== 'true';
+
+            if (!needsSync) {
+              hasAttemptedSelfHeal = true;
+              return;
+            }
+
+            const platform = navigator.userAgent.includes('Mobile') ? 'web_mobile' : 'web_desktop';
+            const deviceInfo = navigator.userAgent.slice(0, 120);
+            const res = await workerClient.subscribePush({
+              fcmToken: freshToken,
+              platform,
+              deviceInfo
+            });
+
+            if (res?.success) {
+              hasAttemptedSelfHeal = true;
+              localStorage.setItem('bl_push_subscribed', 'true');
+              localStorage.setItem('bl_push_token', freshToken);
+              setIsSubscribed(true);
+            }
+          } catch {
+            // Silent recovery failure; user can still manually re-enable
+          }
+        })();
       }
     } else {
       setPermission('unsupported');
@@ -119,6 +175,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       });
 
       if (res?.success) {
+        localStorage.removeItem('bl_push_opted_out');
         localStorage.setItem('bl_push_subscribed', 'true');
         localStorage.setItem('bl_push_token', token);
         setIsSubscribed(true);
@@ -148,6 +205,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
         if (sub) await sub.unsubscribe();
       }
 
+      localStorage.setItem('bl_push_opted_out', 'true');
       localStorage.removeItem('bl_push_subscribed');
       localStorage.removeItem('bl_push_token');
       setIsSubscribed(false);
