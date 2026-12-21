@@ -201,14 +201,12 @@ if (!isOrdersEnabled) {
         throw new Error(createRes.error?.message || 'Failed to initialize food order.');
       }
 
-      // Clear cart from local state
-      clearCart();
-
       // Target redirect route
       const destinationId = checkoutData?.id || orderData?.id || orderData?.order_number || orderData?.orderNumber;
 
       // Case A: Pay at Counter (CASH_AT_COUNTER)
       if (paymentMethod === 'CASH_AT_COUNTER' || !resData.requiresPayment) {
+        clearCart();
         const orderPayload = {
           ...(orderData || {}),
           checkout_id: checkoutData?.id,
@@ -251,6 +249,7 @@ if (!isOrdersEnabled) {
           providerOrderId: paymentInfo.providerOrderId,
           providerPaymentId: `mock_pay_${Date.now()}`,
         });
+        clearCart();
 
         const verifiedOrder = {
           ...orderData,
@@ -301,6 +300,7 @@ if (!isOrdersEnabled) {
               providerPaymentId: response.razorpay_payment_id,
               providerSignature: response.razorpay_signature,
             });
+            clearCart();
 
             const verifiedOrder = {
               ...orderData,

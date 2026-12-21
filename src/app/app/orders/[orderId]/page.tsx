@@ -7,6 +7,7 @@ import { OrderHeader } from '@/features/orders/components/OrderHeader';
 import { OrderStatusCard } from '@/features/orders/components/OrderStatusCard';
 import { OrderProgressTimeline } from '@/features/orders/components/OrderProgressTimeline';
 import { EstimatedDeliveryCard } from '@/features/orders/components/EstimatedDeliveryCard';
+import { CollectionTicketCard } from '@/features/orders/components/CollectionTicketCard';
 import { PrintDetailsCard } from '@/features/orders/components/PrintDetailsCard';
 import { PriceSummaryCard } from '@/features/orders/components/PriceSummaryCard';
 import { HelpSupportCard } from '@/features/orders/components/HelpSupportCard';
@@ -28,6 +29,14 @@ export default function OrderTrackingPage() {
   
   const { pendingFiles, removePendingFile } = useFileUploadStore();
   const [isUploading, setIsUploading] = React.useState(false);
+  const [ticketData, setTicketData] = React.useState<any>(null);
+
+  useEffect(() => {
+    if (!orderId) return;
+    workerClient.fetch(`/api/orders/${orderId}/ticket`).then((res) => {
+      if (res?.ticket || res?.order) setTicketData(res);
+    }).catch(() => {});
+  }, [orderId, order?.status]);
   const [uploadProgress, setUploadProgress] = React.useState(0);
   const [isConfirmingDoc, setIsConfirmingDoc] = React.useState(false);
 
@@ -138,6 +147,19 @@ export default function OrderTrackingPage() {
       <OrderHeader orderId={order.id} order={order} />
       
       <main className="flex-1 p-4 flex flex-col gap-5 max-w-lg mx-auto w-full">
+        <CollectionTicketCard
+          orderPublicId={order.id}
+          businessType="printing"
+          fulfilmentMode={ticketData?.order?.fulfilment_mode || (order as any).fulfilment_mode}
+          deliveryBlock={ticketData?.order?.delivery_block || (order as any).delivery_block}
+          pickupLocation={ticketData?.order?.pickup_location || (order as any).pickup_location}
+          amount={ticketData?.order?.grand_total ?? (order as any).priceBreakdown?.total}
+          paymentStatus={ticketData?.order?.payment_status || (order as any).paymentStatus || 'paid'}
+          orderStatus={ticketData?.order?.status || order.status}
+          manualCode={ticketData?.ticket?.manual_code || null}
+          ticketStatus={ticketData?.ticket?.status || null}
+          redeemedAt={ticketData?.ticket?.redeemed_at || null}
+        />
         {isDocumentSubmitted && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
             <div className="flex items-center justify-center gap-1.5 text-green-800 font-black text-sm mb-1">

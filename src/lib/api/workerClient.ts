@@ -219,10 +219,17 @@ export const workerClient = {
   },
 
   // Orders Endpoints (Auth Required)
-  async createOrder(items: unknown[], deliveryDetails: unknown, couponCode?: string | null, offerCode?: string | null) {
+  async createOrder(
+    items: unknown[],
+    deliveryDetails: unknown,
+    couponCode?: string | null,
+    offerCode?: string | null,
+    fulfilmentMode?: string,
+    deliveryBlock?: string | null
+  ) {
     return this.fetch('/api/orders', {
       method: 'POST',
-      body: JSON.stringify({ items, deliveryDetails, couponCode, offerCode })
+      body: JSON.stringify({ items, deliveryDetails, couponCode, offerCode, fulfilmentMode, deliveryBlock })
     });
   },
 

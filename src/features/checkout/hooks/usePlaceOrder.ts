@@ -59,7 +59,9 @@ export const usePlaceOrder = () => {
         itemsPayload, 
         request.checkoutState.deliveryDetails, 
         request.checkoutState.couponCode,
-        (request.checkoutState as any).offerCode
+        (request.checkoutState as any).offerCode,
+        request.checkoutState.fulfilmentMode,
+        request.checkoutState.deliveryBlock
       );
       const orderId = apiResponse.orderId;
 

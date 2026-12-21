@@ -26,7 +26,7 @@ import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedu
 const CheckoutPageContent = () => {
   const router = useRouter();
   const { cart, coupon, offer, deliveryDetails, applyOffer } = useCart();
-  const { state, setDeliveryDetails, setPaymentMethodId, setCouponCode, setStudentNotes, setTermsAccepted, isValid, clearSession } = useCheckout();
+  const { state, setDeliveryDetails, setPaymentMethodId, setCouponCode, setStudentNotes, setTermsAccepted, setFulfilmentMode, setDeliveryBlock, isValid, clearSession } = useCheckout();
   const { placeOrder, isPlacingOrder, error: orderError } = usePlaceOrder();
   const student = useStudent();
   const isProfileCompleted = Boolean(student?.isProfileCompleted);
@@ -70,8 +70,8 @@ const CheckoutPageContent = () => {
     }
   }, [cart, router, successOrderId]);
 
-  const { data: pricingResponse } = useQuery({
-    queryKey: ['checkout_pricing', cart?.items, state.deliveryDetails?.mode, coupon, offer],
+  const { data: pricingResponse, isFetching: isPricingFetching } = useQuery({
+    queryKey: ['checkout_pricing', cart?.items, state.fulfilmentMode, state.deliveryDetails?.mode, coupon, offer],
     queryFn: () => workerClient.calculatePricing({
       items: cart?.items.map(i => ({
         id: i.id,
@@ -84,7 +84,8 @@ const CheckoutPageContent = () => {
           copies: i.quantity
         }
       })) || [],
-      deliveryMethod: state.deliveryDetails?.mode || 'delivery',
+      fulfilmentMode: state.fulfilmentMode || 'quick_print',
+      deliveryMethod: state.fulfilmentMode === 'next_day_block' ? 'delivery' : 'pickup',
       couponCode: state.couponCode || coupon || undefined,
       offerCode: (state.couponCode || coupon) ? 'NONE' : (offer || undefined)
     }),
@@ -113,10 +114,17 @@ const CheckoutPageContent = () => {
       ...state,
       couponCode: state.couponCode || coupon || null,
       offerCode: (state.couponCode || coupon) ? null : (offer || null),
+      fulfilmentMode: state.fulfilmentMode || 'quick_print',
+      deliveryBlock: state.fulfilmentMode === 'next_day_block' ? (state.deliveryBlock || 'A') : undefined,
       deliveryDetails: {
         ...(state.deliveryDetails || {}),
-        mode: 'CLASSROOM',
-        locationName: deliveryDetails ? `College Campus - ${deliveryDetails.building} Room ${deliveryDetails.roomNumber}` : 'College Campus',
+        mode: state.fulfilmentMode === 'next_day_block' ? 'CLASSROOM' : 'PICKUP',
+        locationName:
+          state.fulfilmentMode === 'ravi_xerox'
+            ? 'Ravi Xerox — Beside Campus Vehicle Parking'
+            : state.fulfilmentMode === 'next_day_block'
+              ? `Block ${state.deliveryBlock || 'A'} Collection Point`
+              : 'Campus Quick Print — Campus Xerox Shop',
         building: deliveryDetails?.building,
         roomNumber: deliveryDetails?.roomNumber,
         deliverySnapshot: schedule || undefined

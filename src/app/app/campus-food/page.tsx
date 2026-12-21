@@ -214,21 +214,27 @@ export default function UnifiedCampusFoodPage() {
             <span className="text-[11px] font-bold text-gray-400">2 Active Counters</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
             {/* CHOPSTICKS Card */}
-            <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-zinc-900 to-zinc-800 text-white p-3.5 flex flex-col justify-between shadow-md border border-zinc-700/60 min-h-[140px]">
-              <div className="flex items-start justify-between">
-                <span className="text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF6B00] text-white">
+            <div
+              onClick={() => window.scrollBy({ top: 320, behavior: 'smooth' })}
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#18181B] via-[#1E1E22] to-[#27272A] text-white p-4 flex flex-col justify-between shadow-lg shadow-black/10 border border-white/10 min-h-[148px] cursor-pointer active:scale-[0.98] transition-all group"
+            >
+              <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#FF6B00]/15 blur-2xl pointer-events-none" />
+              <div className="flex items-center justify-between gap-2 relative z-10">
+                <span className="text-[9.5px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF6B00] text-white shadow-xs">
                   Fast Food
                 </span>
-                <span className="text-[10px] text-zinc-300 font-bold">17 Items</span>
+                <span className="text-[10px] text-zinc-400 font-semibold">17 Items</span>
               </div>
-              <div>
-                <h3 className="text-base font-black text-white tracking-tight">CHOPSTICKS</h3>
-                <p className="text-[11px] text-zinc-300 line-clamp-1 mt-0.5">Main Food Court Counter</p>
-                <div className="mt-2.5 flex items-center gap-1 text-[11px] font-black text-orange-400">
-                  <span>Browse items below</span>
-                  <ArrowRight className="w-3 h-3" />
+              <div className="relative z-10 mt-3">
+                <h3 className="text-[15px] sm:text-base font-black text-white tracking-tight group-hover:text-orange-300 transition-colors">
+                  CHOPSTICKS
+                </h3>
+                <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">Main Food Court Counter</p>
+                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-bold text-orange-400">
+                  <span>Browse menu</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
             </div>
@@ -236,20 +242,23 @@ export default function UnifiedCampusFoodPage() {
             {/* RCE MESS Card */}
             <div 
               onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD_MESS || '/app/campus-food/mess')}
-              className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-emerald-950 via-zinc-900 to-zinc-900 text-white p-3.5 flex flex-col justify-between shadow-md border border-emerald-800/40 min-h-[140px] cursor-pointer active:scale-98 transition group"
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#062E22] via-[#0F1F1A] to-[#18181B] text-white p-4 flex flex-col justify-between shadow-lg shadow-black/10 border border-emerald-500/20 min-h-[148px] cursor-pointer active:scale-[0.98] transition-all group"
             >
-              <div className="flex items-start justify-between">
-                <span className="text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+              <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+              <div className="flex items-center justify-between gap-2 relative z-10">
+                <span className="text-[9.5px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
                   College Mess
                 </span>
-                <span className="text-[10px] text-emerald-300 font-bold">Weekly Menu</span>
+                <span className="text-[10px] text-emerald-300/90 font-semibold">Weekly Menu</span>
               </div>
-              <div>
-                <h3 className="text-base font-black text-white tracking-tight group-hover:text-emerald-400 transition-colors">RCE MESS</h3>
-                <p className="text-[11px] text-zinc-300 line-clamp-1 mt-0.5">Dining Hall Counter</p>
-                <div className="mt-2.5 flex items-center gap-1 text-[11px] font-black text-emerald-400 group-hover:translate-x-0.5 transition-transform">
-                  <span>View Schedule</span>
-                  <ArrowRight className="w-3 h-3" />
+              <div className="relative z-10 mt-3">
+                <h3 className="text-[15px] sm:text-base font-black text-white tracking-tight group-hover:text-emerald-300 transition-colors">
+                  RCE MESS
+                </h3>
+                <p className="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">Dining Hall Counter</p>
+                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-bold text-emerald-400">
+                  <span>View schedule</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
             </div>

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { APP_ROUTES } from '@/constants/routes';
 import { workerClient } from '@/lib/api/workerClient';
+import { MessBookingSection } from '@/features/food/components/MessBookingSection';
 
 interface MessDayMenu {
   id: string;
@@ -196,7 +197,10 @@ export default function CollegeMessPage() {
         </span>
       </div>
 
-      {/* 2. Hero Cover Banner */}
+      {/* 2. Student Meal Slot Booking & History */}
+      <MessBookingSection />
+
+      {/* 3. Hero Cover Banner */}
       <section className="relative overflow-hidden rounded-[24px] bg-[#151515] text-white shadow-xl border border-zinc-800">
         <div className="relative h-44 sm:h-52 w-full">
           <Image

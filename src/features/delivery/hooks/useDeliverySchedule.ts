@@ -39,6 +39,8 @@ export function useDeliverySchedule() {
   // Also query bootstrap as immediate fallback/cache
   const { data: bootstrapData } = useQuery({
     queryKey: ['bootstrap'],
+    queryFn: async () => null,
+    enabled: false,
     staleTime: 1000 * 30
   });
 
