@@ -24,6 +24,7 @@ import {
 import { workerClient } from '@/lib/api/workerClient';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { FoodPickupQR } from '@/features/food/components/FoodPickupQR';
+import { FoodUpiUtrPanel } from '@/features/food/components/FoodUpiUtrPanel';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
 
@@ -521,6 +522,17 @@ export default function FoodOrderConfirmationPage() {
               </>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Direct UPI + UTR Submission Panel */}
+      {childOrders[0] && childOrders[0].payment_status !== 'paid' && (
+        <div className="px-4 pb-24">
+          <FoodUpiUtrPanel
+            orderId={childOrders[0].id}
+            amountInr={Number(childOrders[0].total_amount || childOrders[0].grand_total || 0)}
+            initialStatus={childOrders[0].payment_status}
+          />
         </div>
       )}
 

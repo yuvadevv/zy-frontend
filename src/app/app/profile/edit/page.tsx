@@ -21,7 +21,7 @@ const editProfileSchema = z.object({
   academicYearId: z.string().min(1, 'Please select your academic year'),
   sectionId: z.string().min(1, 'Please select your section'),
   blockId: z.string().min(1, 'Block is required'),
-  classroomId: z.string().min(1, 'Classroom is required'),
+  classroomId: z.string().optional(),
   rollNumber: z.string().regex(/^[a-zA-Z0-9]{10}$/, 'Roll number must be exactly 10 characters'),
   deliveryNotes: z.string().optional(),
 });
@@ -95,7 +95,7 @@ export default function EditProfilePage() {
         study_year_id: data.academicYearId,
         section: data.sectionId,
         block_id: data.blockId,
-        classroom_id: data.classroomId,
+        classroom_id: data.classroomId || '',
         roll_number: data.rollNumber.trim().toUpperCase(),
         semester_id: semesterId,
       });
@@ -275,16 +275,6 @@ export default function EditProfilePage() {
                   disabled={isSaving}
                 />
               )}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-black">Classroom Number</label>
-            <input
-              {...register('classroomId')}
-              disabled={!selectedBlockId || isSaving}
-              className={inputClass}
-              placeholder="e.g. 104, Lab 2"
             />
           </div>
 
