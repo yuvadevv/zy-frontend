@@ -42,7 +42,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     if (!isProfileLoading && academic && !deliveryDetails) {
       setDeliveryDetailsState({
         building: academic.branchName || 'Main Block',
-        roomNumber: academic.classroomNumber || academic.section || 'N/A'
+        roomNumber: academic.section || 'N/A'
       });
     }
   }, [academic, isProfileLoading]);

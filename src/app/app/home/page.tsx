@@ -21,7 +21,7 @@ import { KreyaBanner } from '@/features/home/components/KreyaBanner';
 import { NotificationOptInBanner } from '@/components/notifications/NotificationOptInBanner';
 
 import { workerClient } from '@/lib/api/workerClient';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 import { mapCurrentOrder, mapQuickService, mapAnnouncement, mapSupportAction } from '@/features/home/mappers';
 import { STATIC_QUICK_SERVICES, STATIC_SUPPORT_ACTIONS } from '@/features/home/config/staticServices';
 
@@ -42,7 +42,7 @@ const SectionHeader = ({ title, actionLabel, href }: { title: string, actionLabe
 
 const formatETA = (isoString: string | null | undefined, status?: string) => {
   if (status === 'delivered') return 'Delivered to Class';
-  const info = getClassroomDeliveryInfo();
+  const info = getDeliveryInfo();
   return `${info.targetDay} • Class`;
 };
 
@@ -213,7 +213,7 @@ export default function HomeDashboard() {
                  type: o.items?.[0]?.item_type || 'custom',
                  total: `₹${o.grand_total || 0}`,
                  date: o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Today',
-                 eta: o.status === 'delivered' ? 'Delivered' : getClassroomDeliveryInfo().targetDay
+                 eta: o.status === 'delivered' ? 'Delivered' : getDeliveryInfo().targetDay
               }))} />
             </section>
           </Suspense>

@@ -5,7 +5,7 @@ import { QrCode, CheckCircle2, Clock, AlertCircle, XCircle, MapPin } from 'lucid
 
 interface CollectionTicketCardProps {
   orderPublicId: string;
-  businessType?: 'printing' | 'food' | 'mess';
+  businessType?: 'printing' | 'food';
   fulfilmentMode?: string | null;
   deliveryBlock?: string | null;
   pickupLocation?: string | null;

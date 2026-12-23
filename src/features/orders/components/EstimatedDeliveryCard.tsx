@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapPin, Package, Clock, CheckCircle } from 'lucide-react';
 import { DeliveryInformation } from '../types';
-import { getClassroomDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/deliveryInfo';
 
 interface EstimatedDeliveryCardProps {
   deliveryInfo: DeliveryInformation;
@@ -11,14 +11,14 @@ interface EstimatedDeliveryCardProps {
 
 export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus, order }: EstimatedDeliveryCardProps) => {
   const isDelivered = orderStatus === 'delivered';
-  const classroomInfo = getClassroomDeliveryInfo();
+  const deliveryInfoDefault = getDeliveryInfo();
   const snapshotData = parseOrderDeliverySnapshot((order || deliveryInfo) as any);
 
-  const isRoomUnavailable = !deliveryInfo?.classroom || 
-    deliveryInfo.classroom === 'Room details unavailable' || 
-    /^[0-9a-f-]{36}$/i.test(deliveryInfo.classroom);
+  const isRoomUnavailable = !deliveryInfo?.room || 
+    deliveryInfo.room === 'Room details unavailable' || 
+    /^[0-9a-f-]{36}$/i.test(deliveryInfo.room);
   
-  const displayRoom = isRoomUnavailable ? 'Room details from your profile' : `Room ${deliveryInfo.classroom}`;
+  const displayRoom = isRoomUnavailable ? 'Room details from your profile' : `Room ${deliveryInfo.room}`;
 
   const formattedStatus = orderStatus 
     ? orderStatus.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) 
@@ -32,7 +32,7 @@ export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus, order }: Esti
           <div className="w-7 h-7 rounded-lg bg-orange-100 text-[#FF6B00] flex items-center justify-center shrink-0">
             <Package className="w-4 h-4" />
           </div>
-          <span>Classroom Delivery Details</span>
+          <span>Campus Delivery Details</span>
         </h3>
         {formattedStatus && (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary capitalize">
@@ -55,17 +55,17 @@ export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus, order }: Esti
         </div>
         <span className="font-black text-[#FF6B00] text-base">
           {isDelivered 
-            ? 'Delivered Directly to Your Classroom' 
+            ? 'Delivered Directly to Your Block' 
             : `${snapshotData.deliveryLabel || snapshotData.dateLabel} (${snapshotData.timeRange})`}
         </span>
         <span className="text-xs text-gray-700 font-medium">
           {isDelivered 
-            ? 'Your printout has been delivered to your classroom desk.'
-            : (snapshotData.message || classroomInfo.headline)}
+            ? 'Your printout has been delivered to your block.'
+            : (snapshotData.message || deliveryInfoDefault.headline)}
         </span>
       </div>
 
-      {/* Classroom Location Details */}
+      {/* Delivery Location Details */}
       <div className="flex items-start gap-3 bg-muted/20 p-3.5 rounded-xl border border-border/50">
         <div className="mt-0.5 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <MapPin className="w-4 h-4 text-primary" />
@@ -75,7 +75,7 @@ export const EstimatedDeliveryCard = ({ deliveryInfo, orderStatus, order }: Esti
             Delivery Location
           </span>
           <span className="font-black text-foreground text-sm">
-            {snapshotData.location || 'Directly to Your Classroom'}
+            {snapshotData.location || 'Directly to Your Block'}
           </span>
 
           {deliveryInfo.department && deliveryInfo.department !== 'Pending' && (

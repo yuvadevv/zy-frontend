@@ -47,8 +47,8 @@ const defaultSlides: CarouselSlide[] = [
   },
   {
     id: "delivery",
-    title: "Classroom Delivery",
-    description: "Delivered straight to your classroom desk.",
+    title: "Campus Delivery",
+    description: "Delivered straight to your block desk.",
     icon: <MapPin className="w-16 h-16 sm:w-20 sm:h-20 text-orange-500" strokeWidth={1.5} />,
   },
   {

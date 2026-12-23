@@ -23,7 +23,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-semibold mb-3">What Problem Does BLINTZY Solve?</h2>
           <p>
             Students often face long lines, manual file transfers, and last-minute rushes to print essential academic documents like hall tickets and manuals. 
-            BLINTZY eliminates these pain points by allowing students to upload their documents online, customize their print options, and pick up their prints—or even have them delivered directly to the classroom.
+            BLINTZY eliminates these pain points by allowing students to upload their documents online, customize their print options, and pick up their prints—or even have them delivered directly to their block.
           </p>
         </section>
 
@@ -33,7 +33,7 @@ export default function AboutPage() {
             <li><strong>Campus Printing:</strong> Order prints directly from your phone.</li>
             <li><strong>Academic Manuals:</strong> Browse and print required course materials.</li>
             <li><strong>Hall Tickets:</strong> Quick, stress-free printing before exams.</li>
-            <li><strong>Campus Delivery:</strong> Get your printed documents delivered directly to your classroom.</li>
+            <li><strong>Campus Delivery:</strong> Get your printed documents delivered directly to your block.</li>
           </ul>
         </section>
 

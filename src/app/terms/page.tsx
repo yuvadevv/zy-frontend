@@ -30,7 +30,7 @@ export default function TermsPage() {
             <h2 className="text-base font-black text-[#151515]">1. Acceptance of Terms</h2>
             <p>
               By accessing or using BLINTZY (&ldquo;Platform&rdquo;), including our web application, Progressive Web App (PWA),
-              campus printing, academic manual ordering, campus food ordering, and classroom delivery services, you agree to be
+              campus printing, academic manual ordering, campus food ordering, and campus delivery services, you agree to be
               bound by these Terms of Service. If you do not agree, please do not use the Platform.
             </p>
           </section>
@@ -39,7 +39,7 @@ export default function TermsPage() {
             <h2 className="text-base font-black text-[#151515]">2. Eligibility &amp; Student Accounts</h2>
             <p>
               BLINTZY is intended for authorized students, faculty, and campus staff. You are responsible for providing accurate
-              academic details (roll number, branch, year, section) for classroom delivery and for maintaining the confidentiality
+              academic details (roll number, branch, year, section) for campus delivery and for maintaining the confidentiality
               of your account credentials.
             </p>
           </section>
@@ -54,7 +54,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black text-[#151515]">4. Campus Food &amp; Classroom Delivery</h2>
+            <h2 className="text-base font-black text-[#151515]">4. Campus Food &amp; Campus Delivery</h2>
             <p>
               Orders are fulfilled by partnered campus vendors and delivery representatives. Expected delivery dates and time
               windows displayed at checkout are estimates based on the active campus delivery schedule and may vary due to

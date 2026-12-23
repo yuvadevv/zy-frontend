@@ -25,8 +25,8 @@ export const mockStudentData: CombinedStudentData = {
     rollNumber: '21CS3001'
   },
   delivery: {
-    defaultClassroomId: 'ROOM-502',
-    savedClassrooms: [
+    defaultLocationId: 'ROOM-502',
+    savedLocations: [
       {
         id: 'ROOM-502',
         isDefault: true,

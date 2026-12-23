@@ -3,9 +3,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Search, Sparkles, Store } from 'lucide-react';
+import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
+import { isKreyaUnlocked } from '@/features/kreya/unlock';
 import { kreyaApi, KreyaEvent, KreyaStall } from '@/features/kreya/services/kreyaApi';
 
-export default function KreyaPage() {
+function KreyaStalls() {
   const [event, setEvent] = useState<KreyaEvent | null>(null);
   const [stalls, setStalls] = useState<KreyaStall[]>([]);
   const [search, setSearch] = useState('');
@@ -133,4 +135,12 @@ export default function KreyaPage() {
       </div>
     </main>
   );
+}
+
+export default function KreyaPage() {
+  const [unlocked, setUnlocked] = useState(false);
+  const [checked, setChecked] = useState(false);
+  useEffect(() => { setUnlocked(isKreyaUnlocked()); setChecked(true); }, []);
+  if (!checked) return <main className="min-h-[60vh]" />;
+  return unlocked ? <KreyaStalls /> : <KreyaComingSoon onUnlock={() => setUnlocked(true)} />;
 }

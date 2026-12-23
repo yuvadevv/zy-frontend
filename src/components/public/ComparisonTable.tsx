@@ -20,7 +20,7 @@ const comparisonRows = [
   {
     feature: 'Delivery to Class',
     traditional: 'Manual counter pickup required before class',
-    blintzy: 'Direct desk delivery to your classroom or lab',
+    blintzy: 'Direct desk delivery to your block or lab',
   },
   {
     feature: 'Pricing Transparency',

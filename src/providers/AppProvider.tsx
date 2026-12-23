@@ -7,13 +7,14 @@ import { StudentProvider } from "@/features/student/providers/StudentProvider";
 import { OnboardingProvider } from "@/features/student/providers/OnboardingProvider";
 export function AppProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
-    if ('serviceWorker' in navigator) {
+    // Skip in local dev (avoids stale caches and the dev error overlay); production still registers.
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
       navigator.serviceWorker.register('/sw.js').then(
         (registration) => {
           console.log('PWA Service Worker registered with scope: ', registration.scope);
         },
         (err) => {
-          console.error('PWA Service Worker registration failed: ', err);
+          console.warn('PWA Service Worker registration failed: ', err);
         }
       );
     }

@@ -20,7 +20,7 @@ const stakeholders = [
     role: 'Students',
     tag: 'Frictionless Experience',
     desc: 'Skip print shop counter queues, order from your phone, and receive assignments delivered directly to class.',
-    feature: 'Classroom Delivery',
+    feature: 'Campus Delivery',
   },
   {
     icon: GraduationCap,
@@ -38,9 +38,9 @@ const stakeholders = [
   },
   {
     icon: Bike,
-    role: 'Classroom Delivery Fleet',
+    role: 'Campus Delivery Fleet',
     tag: 'Campus Routing',
-    desc: 'Campus runners navigate university departments and blocks for direct handoff to your classroom room number.',
+    desc: 'Campus runners navigate university departments and blocks for direct handoff to your block room number.',
     feature: 'Direct Room Handoff',
   },
   {

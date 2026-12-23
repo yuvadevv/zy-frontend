@@ -89,13 +89,11 @@ export const studentService = {
         semester_id: s.semester_id || s.semester || 's_1',
         section_id: s.section || '',
         block_id: s.block_id || '',
-        classroom_id: s.classroom_id || '',
         colleges: s.college_name ? { id: s.college_id, name: s.college_name } : { id: 'COL-001', name: 'RAMACHANDRA COLLEGE OF ENGINEERING' },
         branches: s.branch_name ? { id: s.branch_id, department_id: '', name: s.branch_name } : undefined,
         academic_years: s.year_label ? { id: s.year, name: s.year_label } : undefined,
         sections: s.section ? { id: s.section, semester_id: '', name: s.section_name || s.section } : undefined,
         blocks: s.block_name ? { id: s.block_id, name: s.block_name } : undefined,
-        classrooms: s.classroom_name ? { id: s.classroom_id, name: s.classroom_name } : (s.classroom_id ? { id: s.classroom_id, name: s.classroom_id } : undefined),
       };
     } catch {
       return null;
@@ -114,7 +112,6 @@ export const studentService = {
     semester_id?: string;
     section: string;
     block_id: string;
-    classroom_id: string;
   }) => {
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
@@ -150,7 +147,6 @@ export const studentService = {
         semester_id: updates.semester_id,
         section: updates.section_id,
         block_id: updates.block_id,
-        classroom_id: updates.classroom_id
       })
     });
     return data?.student;

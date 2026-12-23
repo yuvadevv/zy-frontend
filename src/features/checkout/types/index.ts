@@ -26,7 +26,7 @@ export enum OrderStatus {
 }
 
 export enum DeliveryMode {
-  CLASSROOM = 'CLASSROOM',
+  CAMPUS = 'CAMPUS',
   DEPARTMENT_OFFICE = 'DEPARTMENT_OFFICE',
   PRINT_SHOP = 'PRINT_SHOP',
   HOSTEL = 'HOSTEL',

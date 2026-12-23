@@ -55,7 +55,7 @@ export const generateImportTemplate = () => {
     'Grand Total': '500 (READ ONLY)',
     'Order Status': 'ready_for_pickup (EDITABLE)',
     'ETA': '2026-08-25T10:00:00 (EDITABLE)',
-    'Delivery Type': 'classroom (EDITABLE)',
+    'Delivery Type': 'campus (EDITABLE)',
     'Building': 'Block A (EDITABLE)',
     'Room': 'Room 101 (EDITABLE)'
   }];

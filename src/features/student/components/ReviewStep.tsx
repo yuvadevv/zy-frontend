@@ -39,7 +39,7 @@ export const ReviewStep = () => {
           step1Data,
           step2Data,
           mappedSemesterId,
-          "" // Empty string or omit, since classroom_id is gone.
+          ""
         );
         await refreshProfile();
 
@@ -155,7 +155,6 @@ export const ReviewStep = () => {
             <CardRow label="Academic Year" value={step2ReadableData?.academicYearName} />
             <CardRow label="Section" value={step2ReadableData?.sectionName} />
             <CardRow label="Block" value={step2ReadableData?.blockName} />
-            <CardRow label="Classroom" value={step2ReadableData?.classroomName} />
             <CardRow label="Roll Number" value={step2Data?.rollNumber} />
           </div>
         </div>

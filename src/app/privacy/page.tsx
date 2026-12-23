@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-base font-black text-[#151515]">1. Information We Collect</h2>
             <p>
-              To provide campus printing, food ordering, and classroom delivery, BLINTZY collects:
+              To provide campus printing, food ordering, and campus delivery, BLINTZY collects:
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li><strong>Account &amp; Academic Details:</strong> Name, email, phone number, roll number, branch, academic year, and section.</li>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             <h2 className="text-base font-black text-[#151515]">2. How We Use Your Information</h2>
             <p>We use your information strictly to:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Process, print, prepare, and deliver your campus orders to the correct classroom or pickup point.</li>
+              <li>Process, print, prepare, and deliver your campus orders to the correct block or pickup point.</li>
               <li>Send real-time order updates, delivery schedules, and campus announcements (if opted in).</li>
               <li>Prevent fraud, enforce student account isolation, and provide customer support.</li>
             </ul>

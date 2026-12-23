@@ -12,13 +12,17 @@ const SKIP_PREFIXES = ['/app/onboarding', '/app/login', '/app/otp'];
 
 export const WELCOME_TITLE = 'Welcome to BLINTZY! 🎉';
 export const WELCOME_SUBTITLE =
-  'One quick step: complete your profile so we can deliver your orders to the right classroom. It takes less than a minute.';
+  'One quick step: complete your profile so we can deliver your orders to the right block. It takes less than a minute.';
 
 /**
  * After a student signs in (Google) and lands in the app, automatically opens the profile-completion
  * popup if the SERVER says their academic profile is not complete. Re-appears on the next app launch until completed.
  * Fail-safe: if the check cannot be made (offline / server error) nothing is shown.
  */
+let profileKnownIncomplete = false;
+/** Called after the profile page saves, so the gate stops redirecting. */
+export function markProfileGateComplete() { profileKnownIncomplete = false; }
+
 export function ProfileCompletionGate() {
   const pathname = usePathname() || '';
   const { user, isLoading: authLoading } = useAuthSession();
@@ -29,8 +33,9 @@ export function ProfileCompletionGate() {
     if (authLoading || !user?.id) return;
     if (SKIP_PREFIXES.some((p) => pathname.startsWith(p))) return;
     if (isAcademicModalOpen) return;
+    // Already known to be incomplete: keep sending them to the profile page until they finish it
+    if (profileKnownIncomplete) { openAcademicModal(); return; }
     if (checkedForUser.current === user.id) return;
-    if (typeof window !== 'undefined' && sessionStorage.getItem(DISMISS_KEY) === user.id) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
 
     checkedForUser.current = user.id;
@@ -48,7 +53,8 @@ export function ProfileCompletionGate() {
         needsProfile = msg.includes('not found'); // genuine "no profile yet"; any other error => stay quiet
       }
       if (cancelled || !needsProfile) return;
-      openAcademicModal(undefined, { title: WELCOME_TITLE, subtitle: WELCOME_SUBTITLE });
+      profileKnownIncomplete = true;
+      openAcademicModal();
     })();
 
     return () => {

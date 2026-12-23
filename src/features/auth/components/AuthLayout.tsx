@@ -34,7 +34,7 @@ export const AuthLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="w-full max-w-md z-10 bg-white/50 backdrop-blur-sm border border-gray-100 p-6 rounded-3xl mt-8">
           <div className="flex flex-col gap-3 mb-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <Check className="w-4 h-4 text-green-500" strokeWidth={3} /> Fast Classroom Delivery
+              <Check className="w-4 h-4 text-green-500" strokeWidth={3} /> Fast Campus Delivery
             </div>
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
               <Check className="w-4 h-4 text-green-500" strokeWidth={3} /> Built for Students

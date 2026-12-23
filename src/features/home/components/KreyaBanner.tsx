@@ -33,13 +33,13 @@ export const KreyaBanner: React.FC = () => {
           </h2>
 
           <p className="font-poppins text-xs sm:text-sm text-zinc-300 max-w-xl">
-            Discover stalls, explore and order at KREYA&apos;27.
+            Coming soon · unlocks 29 December.
           </p>
         </div>
 
         <div className="shrink-0">
           <span className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B00] px-4 py-2.5 font-poppins text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors duration-200 group-hover:bg-[#e86000]">
-            <span>Explore KREYA&apos;27</span>
+            <span>See countdown</span>
             <ArrowRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"

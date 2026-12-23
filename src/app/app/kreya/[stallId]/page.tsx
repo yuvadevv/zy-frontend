@@ -2,13 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { isKreyaUnlocked } from '@/features/kreya/unlock';
 import { ArrowLeft, CheckCircle2, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { kreyaApi, KreyaMenuItem, KreyaOrder, KreyaStall } from '@/features/kreya/services/kreyaApi';
 
 export default function KreyaStallPage() {
   const params = useParams<{ stallId: string }>();
   const stallId = params?.stallId || '';
+  const router = useRouter();
+  useEffect(() => { if (!isKreyaUnlocked()) router.replace('/app/kreya'); }, [router]);
 
   const [stall, setStall] = useState<KreyaStall | null>(null);
   const [items, setItems] = useState<KreyaMenuItem[]>([]);

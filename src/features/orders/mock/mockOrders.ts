@@ -26,8 +26,8 @@ export const MOCK_ORDERS: Order[] = [
       }
     ],
     deliveryInfo: {
-      deliveryType: 'classroom',
-      classroom: 'CS-302',
+      deliveryType: 'campus',
+      room: 'CS-302',
       department: 'Computer Science',
       building: 'Block A',
       floor: '3rd Floor',

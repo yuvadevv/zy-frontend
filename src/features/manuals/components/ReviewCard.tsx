@@ -2,7 +2,7 @@ import React from 'react';
 import { Manual, PrintConfig, PriceBreakdown as ManualPriceBreakdown } from '../types';
 import { Button } from '@/design-system/components/buttons/Button/Button';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 interface ReviewCardProps {
   manual: Manual;
@@ -85,7 +85,7 @@ export const ReviewCard = ({
         isApplyingOffer={isApplyingOffer}
       />
       
-      <ClassroomDeliveryBanner variant="full" />
+      <DeliveryBanner variant="full" />
 
       <Button
         onClick={onAddToCart}

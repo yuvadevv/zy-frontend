@@ -93,7 +93,7 @@ export default async function LandingPage() {
         {/* Section 3: Interactive Apple-style 3D Smartphone Printing Workflow */}
         <ProductShowcase />
 
-        {/* Section 4: 4 Simple Steps to Classroom Desk Delivery */}
+        {/* Section 4: 4 Simple Steps to Campus Delivery */}
         <HowItWorks />
 
         {/* Section 5: The Smarter Choice - Traditional vs BLINTZY */}

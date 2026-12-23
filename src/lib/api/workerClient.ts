@@ -353,6 +353,11 @@ export const workerClient = {
     }, false);
   },
 
+  async getFoodPickupSlots(vendorIds: string[]) {
+    const qs = vendorIds.length ? `?vendorIds=${encodeURIComponent(vendorIds.join(','))}` : '';
+    return this.fetch(`/api/food/pickup-slots${qs}`, {}, false);
+  },
+
   async createFoodOrder(payload: {
     items: Array<{ productId: string; quantity: number; cookingNotes?: string }>;
     vendorId?: string;
@@ -360,6 +365,7 @@ export const workerClient = {
     idempotencyKey?: string;
     studentName?: string;
     studentPhone?: string;
+    pickupSlot?: { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string };
   }) {
     return this.fetch('/api/food/orders/create', {
       method: 'POST',
@@ -386,6 +392,10 @@ export const workerClient = {
 
   async getFoodOrder(id: string) {
     return this.fetch(`/api/food/orders/${id}`, {}, true);
+  },
+
+  async cancelFoodOrder(id: string) {
+    return this.fetch(`/api/food/orders/${id}/cancel`, { method: 'POST' }, true);
   },
 
   async reportFoodOrderIssue(id: string, payload: { issueType: string; description: string }) {

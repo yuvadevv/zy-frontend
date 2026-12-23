@@ -31,9 +31,9 @@ const steps = [
   {
     step: '04',
     icon: MapPin,
-    title: 'Classroom Desk Delivery',
+    title: 'Campus Block Delivery',
     tag: 'Direct to Room',
-    desc: 'Your finished order is brought straight to your department and classroom room number before your class starts.',
+    desc: 'Your finished order is brought straight to your department block before your class starts.',
   },
 ];
 

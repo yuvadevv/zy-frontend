@@ -21,6 +21,8 @@ import {
   QrCode,
   Layers
 } from 'lucide-react';
+import { FoodOrderFollowUp } from '@/features/food/components/FoodOrderFollowUp';
+import { normalizeFoodStage, FOOD_STAGE_META, foodStageStep, isTerminalFoodStage } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { FoodPickupQR } from '@/features/food/components/FoodPickupQR';
@@ -100,7 +102,13 @@ export default function FoodOrderConfirmationPage() {
 
   const { activeOrder } = useFoodCart();
 
-  const [orderData, setOrderData] = useState<any>(() => resolveFallbackOrder(orderId, activeOrder));
+  const [orderData, setOrderData] = useState<any>(() => {
+    const cached = resolveFallbackOrder(orderId, activeOrder);
+    // A cached copy saved before payment completed would flash "Awaiting Payment" - show the loader and use the live copy instead
+    const list: any[] = cached?.childOrders?.length ? cached.childOrders : cached?.order ? [cached.order] : [];
+    const stale = list.some((c) => String(c?.order_status || c?.orderStatus || '').toLowerCase() === 'payment_pending');
+    return stale ? null : cached;
+  });
   const [loading, setLoading] = useState(() => !orderData);
   const [error, setError] = useState<string | null>(null);
 
@@ -149,7 +157,53 @@ export default function FoodOrderConfirmationPage() {
 
   useEffect(() => {
     fetchOrder(1);
-  }, [fetchOrder]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId]);
+
+  // Live status: re-check every 8s while the tab is visible, until every counter's order is finished.
+  const orderDataRef = React.useRef(orderData);
+  orderDataRef.current = orderData;
+  useEffect(() => {
+    if (!orderId) return;
+    const allFinished = () => {
+      const d = orderDataRef.current;
+      const list: any[] = d?.childOrders?.length ? d.childOrders : d?.order ? [d.order] : [];
+      return list.length > 0 && list.every((c) => isTerminalFoodStage(normalizeFoodStage(c.order_status || c.orderStatus)));
+    };
+    const silentRefresh = async () => {
+      if (document.visibilityState !== 'visible' || allFinished()) return;
+      try {
+        const res = await workerClient.getFoodOrder(orderId);
+        const resData = res.data || res;
+        setOrderData(resData.order || resData.checkout || resData.childOrders ? resData : { order: resData });
+      } catch {}
+    };
+    const timer = setInterval(silentRefresh, 8000);
+    const onVisible = () => { if (document.visibilityState === 'visible') silentRefresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [orderId]);
+
+  // Student cancels an order before the kitchen starts
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelMessage, setCancelMessage] = useState<string | null>(null);
+  const handleCancelOrder = async (childId: string, orderNumber: string) => {
+    if (cancellingId) return;
+    const ok = window.confirm(`Cancel order #${orderNumber}?`);
+    if (!ok) return;
+    setCancellingId(childId);
+    setCancelMessage(null);
+    try {
+      await workerClient.cancelFoodOrder(childId);
+      await fetchOrder(1);
+      setCancelMessage('Order cancelled.');
+    } catch (err: any) {
+      setCancelMessage(err?.message || 'Could not cancel this order.');
+      await fetchOrder(1);
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   // Support Issue Submission
   const handleReportIssue = async (targetOrderRef: string) => {
@@ -267,7 +321,7 @@ export default function FoodOrderConfirmationPage() {
             <Building2 className="w-4 h-4 text-[#FF6B00] shrink-0" />
             <div className="flex flex-col leading-tight">
               <span className="font-extrabold">{childOrders.length} Campus Counters</span>
-              <span className="text-[10.5px] text-gray-600">Show the respective token & QR code at each counter.</span>
+              <span className="text-[10.5px] text-gray-600">Show the token and pickup code at each counter.</span>
             </div>
           </div>
           <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#FF6B00] border border-orange-300">
@@ -281,18 +335,23 @@ export default function FoodOrderConfirmationPage() {
         {childOrders.map((child, index) => {
           const cOrderNumber = child.order_number || child.orderNumber || child.id;
           const cTokenNumber = child.token_number || child.tokenNumber || 'Token Pending';
-          const cVendorName = child.vendor_name || child.vendorName || (child.vendor_id === 'vendor_college_mess' ? 'College Mess Dining' : 'Campus Canteen Stall');
+          const cVendorName = child.vendor_name || child.vendorName || 'Campus Canteen Stall';
           const cCounterLocation = child.counter_location || child.counterLocation || 'Campus Counter';
           const cPaymentMethod = child.payment_method || child.paymentMethod || parentCheckout?.payment_method || 'ONLINE_UPI';
           const cPaymentStatus = child.payment_status || child.paymentStatus || parentCheckout?.payment_status || 'pending';
           const cOrderStatus = (child.order_status || child.orderStatus || 'confirmed').toLowerCase();
+          const stage = normalizeFoodStage(cOrderStatus);
+          const stageMeta = FOOD_STAGE_META[stage];
+          const stageStep = foodStageStep(stage);
+          const isCancelled = stage === 'cancelled';
+          const isAwaitingPayment = stage === 'awaiting_payment';
           const cPickupOtp = child.pickup_otp || child.pickupOtp || '000000';
           const cPickupQrSecret = child.pickup_qr_secret || child.pickupQrSecret || cOrderNumber;
           const cGrandTotal = child.grand_total ?? child.grandTotal ?? 0;
           const cItems = child.items || [];
 
-          const isCollected = cOrderStatus === 'completed' || cOrderStatus === 'collected' || cOrderStatus === 'picked_up';
-          const isReady = cOrderStatus === 'ready_for_pickup' || cOrderStatus === 'ready';
+          const isCollected = stage === 'collected';
+          const isReady = stage === 'ready';
           const isPaid = cPaymentStatus === 'paid' || cPaymentStatus === 'PAID';
 
           return (
@@ -317,15 +376,9 @@ export default function FoodOrderConfirmationPage() {
                 </div>
 
                 <span
-                  className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                    isCollected
-                      ? 'bg-gray-100 text-gray-700 border-gray-300'
-                      : isReady
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300 animate-pulse'
-                        : 'bg-orange-50 text-[#FF6B00] border-orange-300'
-                  }`}
+                  className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${stageMeta.badge} ${isReady ? 'animate-pulse' : ''}`}
                 >
-                  {isCollected ? 'Picked Up' : isReady ? 'Ready for Pickup' : 'Cooking'}
+                  {stageMeta.label}
                 </span>
               </div>
 
@@ -350,28 +403,52 @@ export default function FoodOrderConfirmationPage() {
                     <span>Order Progress</span>
                   </span>
                   <span className="text-[10px] font-mono text-gray-400">
-                    Status: {cOrderStatus.toUpperCase()}
+                    {stageMeta.label}
                   </span>
                 </div>
 
-                {/* Progress 4 Bars */}
-                <div className="grid grid-cols-4 gap-1.5">
-                  <div className="h-1.5 rounded-full bg-[#FF6B00]" />
-                  <div className={`h-1.5 rounded-full ${cOrderStatus !== 'payment_pending' ? 'bg-[#FF6B00]' : 'bg-gray-200'}`} />
-                  <div className={`h-1.5 rounded-full ${isReady || isCollected ? 'bg-[#FF6B00]' : 'bg-gray-200'}`} />
-                  <div className={`h-1.5 rounded-full ${isCollected ? 'bg-emerald-500' : 'bg-gray-200'}`} />
-                </div>
-
-                <div className="grid grid-cols-4 text-center text-[9px] font-bold text-gray-500">
-                  <span className="text-[#151515]">1. Placed</span>
-                  <span className={cOrderStatus !== 'payment_pending' ? 'text-[#151515]' : ''}>2. Kitchen</span>
-                  <span className={isReady ? 'text-emerald-700 font-black' : ''}>3. Ready</span>
-                  <span className={isCollected ? 'text-emerald-700 font-black' : ''}>4. Picked Up</span>
-                </div>
+                {isCancelled ? (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-800">
+                    This order was cancelled.
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className={`h-1.5 rounded-full transition-colors duration-500 ${i <= stageStep ? (i === 3 ? 'bg-emerald-500' : 'bg-[#FF6B00]') : 'bg-gray-200'}`} />
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-4 text-center text-[9px] font-bold text-gray-500">
+                      {['1. Placed', '2. Cooking', '3. Ready', '4. Picked Up'].map((label, i) => (
+                        <span key={label} className={i <= stageStep ? (i >= 2 ? 'text-emerald-700 font-black' : 'text-[#151515]') : ''}>{label}</span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] font-semibold text-gray-600 text-center pt-0.5">{stageMeta.hint}</p>
+                  </>
+                )}
               </div>
 
+              {(isAwaitingPayment || (stage === 'placed' && !isPaid)) && (
+                <button
+                  onClick={() => handleCancelOrder(child.id, String(cOrderNumber))}
+                  disabled={cancellingId === child.id}
+                  className="w-full py-2.5 rounded-xl border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 text-xs font-black active:scale-[0.98] transition disabled:opacity-50 cursor-pointer"
+                >
+                  {cancellingId === child.id ? 'Cancelling…' : 'Cancel this order'}
+                </button>
+              )}
+              {cancelMessage && index === 0 && (
+                <p className="text-[11px] font-bold text-center text-gray-600">{cancelMessage}</p>
+              )}
+
+              {child.pickup_slot_label && !isCancelled && (
+                <div className="flex items-center justify-center gap-1.5 text-[12px] font-extrabold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+                  <span aria-hidden>🕒</span> Come to pick up: {child.pickup_slot_label}
+                </div>
+              )}
+
               {/* Genuine Pickup QR & 6-Digit Manual Code (Part 11) */}
-              {!isCollected ? (
+              {isCancelled || isAwaitingPayment ? null : !isCollected ? (
                 <div className="flex flex-col gap-1.5">
                   <FoodPickupQR
                     tokenNumber={cTokenNumber}
@@ -380,7 +457,7 @@ export default function FoodOrderConfirmationPage() {
                     orderNumber={cOrderNumber}
                   />
                   <div className="p-2.5 rounded-xl bg-orange-50/70 border border-orange-200/80 text-[10.5px] text-orange-950 flex items-center justify-center text-center font-medium">
-                    <span>Show this QR or 6-digit code to the counter staff to claim your dishes.</span>
+                    <span>Staff can find your order by the token. Give them the 6-digit code to receive your dishes.</span>
                   </div>
                 </div>
               ) : (
@@ -389,6 +466,8 @@ export default function FoodOrderConfirmationPage() {
                   <span>This order has been verified and picked up. Credentials locked.</span>
                 </div>
               )}
+
+              <FoodOrderFollowUp orderId={child.id} items={cItems} isCollected={isCollected} isFinished={isCollected || isCancelled} />
 
               {/* Items in this counter order */}
               <div className="p-3.5 rounded-2xl bg-white border border-gray-150 flex flex-col gap-2">

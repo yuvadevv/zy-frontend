@@ -4,7 +4,7 @@ import React from 'react';
 import { Package, Clock, MapPin, Edit2 } from 'lucide-react';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useRouter } from 'next/navigation';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
 import { useCheckout } from '@/features/checkout/providers/CheckoutProvider';
 

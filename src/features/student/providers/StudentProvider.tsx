@@ -4,8 +4,8 @@ import React, { createContext, useContext, useEffect, useState, useRef, useCallb
 import { StudentProfile, StudentAcademicRecord } from '../types';
 import { useAuthSession } from '../../auth/hooks/useAuthSession';
 import { studentService } from '../services/studentService';
-import { AcademicProfileModal } from '../components/AcademicProfileModal';
-import { ProfileCompletionGate, rememberProfilePromptDismissed } from '../components/ProfileCompletionGate';
+import { useRouter } from 'next/navigation';
+import { ProfileCompletionGate } from '../components/ProfileCompletionGate';
 
 interface StudentContextType {
   profile: StudentProfile | null;
@@ -36,9 +36,7 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
   const [isLoading, setIsLoading] = useState(true);
 
   // Global Academic Profile Modal state
-  const [isAcademicModalOpen, setIsAcademicModalOpen] = useState(false);
-  const modalSuccessCallbackRef = useRef<(() => void) | null>(null);
-  const [modalCopy, setModalCopy] = useState<{ title?: string; subtitle?: string }>({});
+  const isAcademicModalOpen = false;
 
   const fetchStudentData = useCallback(async () => {
     if (!user) {
@@ -76,30 +74,19 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
     academicRecord?.branch_id &&
     academicRecord?.academic_year_id &&
     academicRecord?.section_id &&
-    academicRecord?.block_id &&
-    (academicRecord?.classroom_id || academicRecord?.classrooms?.name)
+    academicRecord?.block_id
   );
 
-  const openAcademicModal = useCallback((onSuccess?: () => void, copy?: { title?: string; subtitle?: string }) => {
-    modalSuccessCallbackRef.current = onSuccess || null;
-    setModalCopy(copy || {});
-    setIsAcademicModalOpen(true);
-  }, []);
+  const router = useRouter();
+  // The profile form is a full page (/app/onboarding), not a popup. `onSuccess` is kept for old callers; after saving,
+  // the student is sent back to the page they came from and continues there.
+  const openAcademicModal = useCallback((_onSuccess?: () => void, _copy?: { title?: string; subtitle?: string }) => {
+    const here = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/app/home';
+    if (here.startsWith('/app/onboarding')) return;
+    router.push(`/app/onboarding?next=${encodeURIComponent(here)}`);
+  }, [router]);
 
-  const closeAcademicModal = useCallback(() => {
-    setIsAcademicModalOpen(false);
-    // If the student closes the popup without finishing, don't nag again until their next app launch
-    rememberProfilePromptDismissed(user?.id);
-  }, [user?.id]);
-
-  const handleModalSuccess = useCallback(async () => {
-    await fetchStudentData();
-    if (modalSuccessCallbackRef.current) {
-      const cb = modalSuccessCallbackRef.current;
-      modalSuccessCallbackRef.current = null;
-      cb();
-    }
-  }, [fetchStudentData]);
+  const closeAcademicModal = useCallback(() => {}, []);
 
   return (
     <StudentContext.Provider
@@ -116,13 +103,6 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
     >
       {children}
       <ProfileCompletionGate />
-      <AcademicProfileModal
-        isOpen={isAcademicModalOpen}
-        onClose={closeAcademicModal}
-        onSuccess={handleModalSuccess}
-        title={modalCopy.title}
-        subtitle={modalCopy.subtitle}
-      />
     </StudentContext.Provider>
   );
 };

@@ -15,7 +15,7 @@ import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
 import { useSupport } from '@/hooks/useSupport';
 import { MessageCircle, Check, ArrowRight } from 'lucide-react';
 import { openWhatsAppChat } from '@/utils/whatsapp';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 interface DocumentUploadFlowProps {
   title: string;

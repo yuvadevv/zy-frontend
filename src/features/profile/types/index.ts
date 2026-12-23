@@ -23,10 +23,9 @@ export interface AcademicProfile {
   semester: number;
   section: string;
   rollNumber: string;
-  classroomNumber?: string;
 }
 
-export interface SavedClassroom {
+export interface SavedLocation {
   id: string;
   isDefault: boolean;
   building: string;
@@ -36,8 +35,8 @@ export interface SavedClassroom {
 }
 
 export interface DeliveryPreference {
-  defaultClassroomId?: string;
-  savedClassrooms: SavedClassroom[];
+  defaultLocationId?: string;
+  savedLocations: SavedLocation[];
 }
 
 export interface ConnectedDevice {

@@ -34,8 +34,7 @@ export const useProfile = () => {
     year: parseInt(academicRecord.academic_years?.name?.replace(/[^0-9]/g, '') || '1') || 1,
     semester: 1,
     section: academicRecord.sections?.name || '',
-    rollNumber: academicRecord.roll_number,
-    classroomNumber: academicRecord.classroom_id
+    rollNumber: academicRecord.roll_number
   } as any : undefined;
 
   return { 

@@ -26,12 +26,12 @@ export const FoodFloatingCartBar: React.FC = () => {
       >
         <button
           onClick={() => router.push(APP_ROUTES.FOOD.CART)}
-          className="w-full bg-[#151515] hover:bg-black text-white p-3 sm:py-3.5 sm:px-4 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.25)] border border-zinc-700/80 flex items-center justify-between gap-3 active:scale-[0.99] transition-all cursor-pointer"
+          className="w-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A2B] text-white px-3.5 py-2.5 rounded-full shadow-[0_10px_28px_rgba(255,107,0,0.40)] border border-white/20 flex items-center justify-between gap-3 active:scale-[0.99] transition-all cursor-pointer"
           aria-label="View Food Cart"
         >
           {/* Left: Cart Info & Counter */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#FF6B00] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-full bg-white/25 text-white flex items-center justify-center shrink-0 shadow-xs">
               <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
             </div>
 
@@ -40,19 +40,19 @@ export const FoodFloatingCartBar: React.FC = () => {
                 <span className="text-xs font-black text-white">
                   {totalCount} {totalCount === 1 ? 'item' : 'items'}
                 </span>
-                <span className="text-zinc-500">•</span>
-                <span className="text-xs font-black text-[#FF6B00]">
+                <span className="text-white/60">•</span>
+                <span className="text-xs font-black text-white">
                   ₹{grandTotal}
                 </span>
               </div>
-              <span className="text-[10px] text-zinc-400 font-medium truncate">
+              <span className="text-[10px] text-white/85 font-medium truncate">
                 {counterLocation || 'Counter Pickup'}
               </span>
             </div>
           </div>
 
           {/* Right: CTA Arrow */}
-          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-white bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-xl border border-white/10 shrink-0">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FF6B00] bg-white px-3.5 py-1.5 rounded-full shrink-0">
             <span>View Cart</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#FF6B00] stroke-[2.5]" />
           </div>

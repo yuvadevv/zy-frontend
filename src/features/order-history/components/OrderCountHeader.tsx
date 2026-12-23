@@ -9,8 +9,9 @@ export const OrderCountHeader = () => {
     return <div className="px-5 pt-4 pb-2 h-[68px]" />; // Placeholder space
   }
 
-  const activeCount = orders.filter(o => ['pending', 'printing', 'ready', 'placed', 'processing'].includes(o.status.toLowerCase())).length;
-  const completedCount = orders.filter(o => ['delivered', 'cancelled', 'refunded'].includes(o.status.toLowerCase())).length;
+  const foodDone = (o: any) => ['collected', 'completed', 'picked_up', 'cancelled', 'rejected', 'expired'].includes(String(o.food?.rawStatus || '').toLowerCase());
+  const activeCount = orders.filter(o => o.kind === 'food' && !foodDone(o)).length + orders.filter(o => o.kind !== 'food' && ['pending', 'printing', 'ready', 'placed', 'processing'].includes(o.status.toLowerCase())).length;
+  const completedCount = orders.filter(o => o.kind === 'food' ? foodDone(o) : ['delivered', 'cancelled', 'refunded'].includes(o.status.toLowerCase())).length;
   const totalCount = orders.length;
 
   return (

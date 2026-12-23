@@ -40,6 +40,9 @@ export interface FoodProduct {
   dietary: DietaryType;
   image: string;
   isAvailable: boolean;
+  stock?: number;
+  rating?: number | null;
+  ratingCount?: number;
   isPopular?: boolean;
   isMeal?: boolean;
   customizationGroups?: CustomizationGroup[];

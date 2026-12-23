@@ -1,25 +1,39 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { ProfileCompletionForm } from '@/features/student/components/ProfileCompletionForm';
+import { markProfileGateComplete } from '@/features/student/components/ProfileCompletionGate';
+import { useStudent } from '@/features/student/providers/StudentProvider';
 
-export default function OnboardingPage() {
+function safeNext(raw: string | null) {
+  // only allow in-app paths (never an external URL)
+  return raw && raw.startsWith('/app') && !raw.startsWith('/app/onboarding') ? raw : '/app/home';
+}
+
+function OnboardingInner() {
   const router = useRouter();
-
-  useEffect(() => {
-    // BLINTZY: Old multi-step onboarding wizard removed.
-    // New Google sign-in users enter the app directly at /app/home.
-    // Academic details are collected separately via the Academic Profile Modal before ordering.
-    router.replace('/app/home');
-  }, [router]);
+  const params = useSearchParams();
+  const { refreshProfile } = useStudent();
+  const next = safeNext(params.get('next'));
 
   return (
-    <div className="h-[100dvh] w-full bg-white flex flex-col items-center justify-center p-6 text-center">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#FF6B00]" />
-        <p className="text-sm font-semibold text-gray-600">Taking you to BLINTZY...</p>
-      </div>
-    </div>
+    <ProfileCompletionForm
+      onSaved={async () => {
+        try { document.cookie = 'bl_profile_completed=true; path=/; max-age=2592000; SameSite=Lax'; } catch {}
+        markProfileGateComplete();
+        await refreshProfile();
+        router.replace(next);
+      }}
+    />
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<div className="h-[100dvh] flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#FF6B00]" /></div>}>
+      <OnboardingInner />
+    </Suspense>
   );
 }

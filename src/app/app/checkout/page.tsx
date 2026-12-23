@@ -30,6 +30,8 @@ const CheckoutPageContent = () => {
   const { placeOrder, isPlacingOrder, error: orderError } = usePlaceOrder();
   const student = useStudent();
   const isProfileCompleted = Boolean(student?.isProfileCompleted);
+  // Always call the LATEST handler after the profile popup finishes (an old closure still thinks the profile is incomplete and reopens the popup)
+  const latestPlaceOrder = React.useRef<() => void>(() => {});
   const handleOpenAcademicModal = (onSuccess?: () => void) => {
     if (student && typeof student.openAcademicModal === 'function') {
       student.openAcademicModal(onSuccess);
@@ -56,7 +58,7 @@ const CheckoutPageContent = () => {
   useEffect(() => {
     if (orderError && (orderError.includes('PROFILE_COMPLETION_REQUIRED') || orderError.includes('academic details'))) {
       handleOpenAcademicModal(() => {
-        handlePlaceOrder();
+        latestPlaceOrder.current();
       });
     }
   }, [orderError, student?.openAcademicModal]);
@@ -104,7 +106,7 @@ const CheckoutPageContent = () => {
     }
     if (!isProfileCompleted) {
       handleOpenAcademicModal(() => {
-        handlePlaceOrder();
+        latestPlaceOrder.current();
       });
       return;
     }
@@ -118,7 +120,7 @@ const CheckoutPageContent = () => {
       deliveryBlock: state.fulfilmentMode === 'next_day_block' ? (state.deliveryBlock || 'A') : undefined,
       deliveryDetails: {
         ...(state.deliveryDetails || {}),
-        mode: state.fulfilmentMode === 'next_day_block' ? 'CLASSROOM' : 'PICKUP',
+        mode: state.fulfilmentMode === 'next_day_block' ? 'CAMPUS' : 'PICKUP',
         locationName:
           state.fulfilmentMode === 'ravi_xerox'
             ? 'Ravi Xerox — Beside Campus Vehicle Parking'
@@ -144,6 +146,7 @@ const CheckoutPageContent = () => {
       setSuccessOrderId(response.orderId);
     }
   };
+  latestPlaceOrder.current = handlePlaceOrder;
 
   if (!displayCart || displayCart.items.length === 0) {
     return <div className="p-8 text-center text-muted-foreground">Cart is empty...</div>;
@@ -200,7 +203,7 @@ const CheckoutPageContent = () => {
                   <AlertCircle className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-bold text-sm">Complete Your Academic Profile</h4>
-                    <p className="text-xs text-orange-800 mt-0.5">Please provide your academic details before placing your first order. This helps us deliver your orders to the correct classroom.</p>
+                    <p className="text-xs text-orange-800 mt-0.5">Please provide your academic details before placing your first order. This helps us deliver your orders to the correct block.</p>
                   </div>
                 </div>
                 <button

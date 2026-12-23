@@ -15,7 +15,7 @@ self.addEventListener('activate', (event) => {
 //  - icons / images / fonts : stale-while-revalidate
 //  - everything else (HTML, API calls, auth) : NOT intercepted -> normal network behaviour, never stale
 // ---------------------------------------------------------------------------
-const STATIC_CACHE = 'blintzy-static-v2';
+const STATIC_CACHE = 'blintzy-static-v3';
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -30,6 +30,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // In local dev, Next.js /_next/static/* chunks are not content-hashed; never cache them or hydration mismatches occur.
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return;
 
   const isImmutableAsset = url.pathname.startsWith('/_next/static/');
   const isMedia = /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname) && !url.pathname.startsWith('/api/');
