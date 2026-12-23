@@ -1,6 +1,6 @@
 // src/features/notifications/providers/NotificationProvider.tsx
 'use client';
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { NotificationItem, NotificationCategory } from '../types';
 import { notificationService } from '../services/notificationService';
 import { useNotificationAnalytics } from '../hooks/useNotificationAnalytics';
@@ -35,29 +35,68 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const { trackNotificationRead } = useNotificationAnalytics();
 
+  // Ids the user has read in this session. Merged into every fetched list so that a slower, older
+  // GET response (refresh / poll / initial load still in flight) can never flip a just-read item back to UNREAD.
+  const locallyReadRef = useRef<Set<string>>(new Set());
+  const markAllAtRef = useRef<number>(0);
+  const fetchSeqRef = useRef(0);
+
+  const applyLocalReads = useCallback((items: NotificationItem[]): NotificationItem[] =>
+    items.map(n => {
+      if (n.status !== 'UNREAD') return n;
+      const readLocally = locallyReadRef.current.has(n.id) ||
+        (markAllAtRef.current > 0 && n.createdAt.getTime() <= markAllAtRef.current);
+      return readLocally ? { ...n, status: 'READ' as const } : n;
+    }), []);
+
+  const syncUnreadCount = useCallback(async () => {
+    try {
+      setUnreadCount(await notificationService.getUnreadCount());
+    } catch {}
+  }, []);
+
+  const sendWithRetry = async (fn: () => Promise<void>) => {
+    let lastErr: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await fn();
+        return;
+      } catch (e) {
+        lastErr = e;
+        await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+      }
+    }
+    throw lastErr;
+  };
+
   const fetchNotifications = useCallback(async (currentPage: number, isLoadMore = false) => {
     try {
       if (!isLoadMore) setIsLoading(true);
       else setIsLoadingMore(true);
 
+      const seq = ++fetchSeqRef.current;
       const response = await notificationService.fetchNotifications(currentPage);
-      
-      setUnreadCount(response.unreadCount);
-      setHasMore(response.items.length > 0 && notifications.length + response.items.length < response.total);
+      // A newer request started after this one: drop this (older) response
+      if (seq !== fetchSeqRef.current) return;
+
+      const items = applyLocalReads(response.items);
+      setHasMore(items.length > 0 && notifications.length + items.length < response.total);
 
       if (isLoadMore) {
-        setNotifications(prev => [...prev, ...response.items]);
+        setNotifications(prev => [...prev, ...items]);
       } else {
-        setNotifications(response.items);
+        setNotifications(items);
       }
       setPage(currentPage);
+      // The list only covers one page; ask the server for the true unread total
+      syncUnreadCount();
     } catch (err: unknown) {
       if (err instanceof Error) setError(err);
     } finally {
       setIsLoading(false);
       setIsLoadingMore(false);
     }
-  }, [notifications.length]);
+  }, [notifications.length, applyLocalReads, syncUnreadCount]);
 
   useEffect(() => {
     let mounted = true;
@@ -114,24 +153,34 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const markAsRead = async (id: string) => {
+    if (locallyReadRef.current.has(id)) return; // already handled
+    const wasUnread = notifications.some(n => n.id === id && n.status === 'UNREAD');
+    locallyReadRef.current.add(id);
+    // Optimistic update
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, status: 'READ' } : n));
+    if (wasUnread) setUnreadCount(prev => Math.max(0, prev - 1));
+
     try {
-      // Optimistic update
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, status: 'READ' } : n));
-      setUnreadCount(prev => Math.max(0, prev - 1));
-      
-      await notificationService.markAsRead(id);
+      await sendWithRetry(() => notificationService.markAsRead(id));
       trackNotificationRead(id);
+      syncUnreadCount();
     } catch (error) {
-      await refresh(); // Rollback on failure
+      // Server really did not save it: undo locally so the UI doesn't lie
+      locallyReadRef.current.delete(id);
+      await refresh();
     }
   };
 
   const markAllAsRead = async () => {
+    const previousMarkAllAt = markAllAtRef.current;
+    markAllAtRef.current = Date.now();
+    setNotifications(prev => prev.map(n => n.status === 'UNREAD' ? { ...n, status: 'READ' } : n));
+    setUnreadCount(0);
     try {
-      setNotifications(prev => prev.map(n => n.status === 'UNREAD' ? { ...n, status: 'READ' } : n));
-      setUnreadCount(0);
-      await notificationService.markAllAsRead();
+      await sendWithRetry(() => notificationService.markAllAsRead());
+      syncUnreadCount();
     } catch (error) {
+      markAllAtRef.current = previousMarkAllAt;
       await refresh();
     }
   };

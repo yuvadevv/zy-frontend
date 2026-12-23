@@ -9,17 +9,43 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// PWA Pass-Through Fetch Handler
+// ---------------------------------------------------------------------------
+// Fast-start caching (conservative on purpose)
+//  - /_next/static/*  : content-hashed & immutable  -> cache-first (instant repeat launches)
+//  - icons / images / fonts : stale-while-revalidate
+//  - everything else (HTML, API calls, auth) : NOT intercepted -> normal network behaviour, never stale
+// ---------------------------------------------------------------------------
+const STATIC_CACHE = 'blintzy-static-v2';
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k.startsWith('blintzy-static-') && k !== STATIC_CACHE).map((k) => caches.delete(k)))
+    )
+  );
+});
+
 self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isImmutableAsset = url.pathname.startsWith('/_next/static/');
+  const isMedia = /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname) && !url.pathname.startsWith('/api/');
+  if (!isImmutableAsset && !isMedia) return;
+
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return new Response("You are currently offline. Please check your internet connection.", {
-        status: 503,
-        statusText: "Service Unavailable",
-        headers: new Headers({
-          'Content-Type': 'text/plain'
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      const cached = await cache.match(req);
+      if (isImmutableAsset && cached) return cached;
+      const network = fetch(req)
+        .then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
         })
-      });
+        .catch(() => cached);
+      return cached || network;
     })
   );
 });

@@ -5,6 +5,7 @@ import { StudentProfile, StudentAcademicRecord } from '../types';
 import { useAuthSession } from '../../auth/hooks/useAuthSession';
 import { studentService } from '../services/studentService';
 import { AcademicProfileModal } from '../components/AcademicProfileModal';
+import { ProfileCompletionGate, rememberProfilePromptDismissed } from '../components/ProfileCompletionGate';
 
 interface StudentContextType {
   profile: StudentProfile | null;
@@ -12,7 +13,7 @@ interface StudentContextType {
   isLoading: boolean;
   isProfileCompleted: boolean;
   isAcademicModalOpen: boolean;
-  openAcademicModal: (onSuccess?: () => void) => void;
+  openAcademicModal: (onSuccess?: () => void, copy?: { title?: string; subtitle?: string }) => void;
   closeAcademicModal: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -37,6 +38,7 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
   // Global Academic Profile Modal state
   const [isAcademicModalOpen, setIsAcademicModalOpen] = useState(false);
   const modalSuccessCallbackRef = useRef<(() => void) | null>(null);
+  const [modalCopy, setModalCopy] = useState<{ title?: string; subtitle?: string }>({});
 
   const fetchStudentData = useCallback(async () => {
     if (!user) {
@@ -78,14 +80,17 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
     (academicRecord?.classroom_id || academicRecord?.classrooms?.name)
   );
 
-  const openAcademicModal = useCallback((onSuccess?: () => void) => {
+  const openAcademicModal = useCallback((onSuccess?: () => void, copy?: { title?: string; subtitle?: string }) => {
     modalSuccessCallbackRef.current = onSuccess || null;
+    setModalCopy(copy || {});
     setIsAcademicModalOpen(true);
   }, []);
 
   const closeAcademicModal = useCallback(() => {
     setIsAcademicModalOpen(false);
-  }, []);
+    // If the student closes the popup without finishing, don't nag again until their next app launch
+    rememberProfilePromptDismissed(user?.id);
+  }, [user?.id]);
 
   const handleModalSuccess = useCallback(async () => {
     await fetchStudentData();
@@ -110,10 +115,13 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
       }}
     >
       {children}
+      <ProfileCompletionGate />
       <AcademicProfileModal
         isOpen={isAcademicModalOpen}
         onClose={closeAcademicModal}
         onSuccess={handleModalSuccess}
+        title={modalCopy.title}
+        subtitle={modalCopy.subtitle}
       />
     </StudentContext.Provider>
   );

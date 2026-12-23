@@ -43,6 +43,16 @@ interface PlatformInfo {
   isStandalone: boolean;
 }
 
+// An install that "finishes" instantly is not believable (and on many Android skins the icon only appears several
+// seconds after the browser reports success). Show real staged progress for at least this long before claiming success.
+const MIN_INSTALL_DISPLAY_MS = 7500;
+const INSTALL_STAGES = [
+  "Preparing BLINTZY",
+  "Installing the app",
+  "Adding to your home screen",
+  "Almost ready",
+];
+
 export default function InstallPage() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [installState, setInstallState] = useState<InstallState>("checking");
@@ -59,6 +69,28 @@ export default function InstallPage() {
 
   const checkingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const pendingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const finishTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const installStartedAtRef = useRef<number | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [iosAdded, setIosAdded] = useState(false);
+
+  // Drives the staged progress UI while the install is running
+  useEffect(() => {
+    if (installState !== "accepted_pending") return;
+    const tick = setInterval(() => {
+      if (installStartedAtRef.current) setElapsedMs(Date.now() - installStartedAtRef.current);
+    }, 250);
+    return () => clearInterval(tick);
+  }, [installState]);
+
+  // Only move to the "installed" screen once the minimum progress time has passed
+  const finishInstallWhenReady = () => {
+    const startedAt = installStartedAtRef.current ?? Date.now();
+    installStartedAtRef.current = startedAt;
+    const remaining = Math.max(0, MIN_INSTALL_DISPLAY_MS - (Date.now() - startedAt));
+    if (finishTimerRef.current) clearTimeout(finishTimerRef.current);
+    finishTimerRef.current = setTimeout(() => setInstallState("installed"), remaining);
+  };
 
   useEffect(() => {
     // 1. Detect platform characteristics
@@ -161,7 +193,9 @@ export default function InstallPage() {
         localStorage.setItem("blintzy_installed", "true");
       } catch (e) {}
       setDeferredPrompt(null);
-      setInstallState("installed");
+      // Browser says it's installed — keep showing real progress until the icon has had time to land
+      setInstallState((prev) => (prev === "installed" ? prev : "accepted_pending"));
+      finishInstallWhenReady();
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -188,6 +222,7 @@ export default function InstallPage() {
       mql.removeEventListener("change", handleDisplayChange);
       if (checkingTimerRef.current) clearTimeout(checkingTimerRef.current);
       if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
+      if (finishTimerRef.current) clearTimeout(finishTimerRef.current);
     };
   }, []);
 
@@ -201,10 +236,10 @@ export default function InstallPage() {
       const choiceResult = await deferredPrompt.userChoice;
 
       if (choiceResult && choiceResult.outcome === "accepted") {
-        try {
-          localStorage.setItem("blintzy_installed", "true");
-        } catch (e) {}
+        // NOTE: do not persist "installed" yet — only the browser's appinstalled event confirms it
         setDeferredPrompt(null);
+        installStartedAtRef.current = Date.now();
+        setElapsedMs(0);
         setInstallState("accepted_pending");
 
         // The browser's native installation process is now running.
@@ -218,7 +253,7 @@ export default function InstallPage() {
             }
             return prev;
           });
-        }, 6000);
+        }, 15000);
       } else {
         // User dismissed the native dialog
         setDeferredPrompt(null);
@@ -265,10 +300,10 @@ export default function InstallPage() {
         {installState === "accepted_pending" ? (
           <>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground mb-2 tracking-tight">
-              BLINTZY is on its way! 🧡
+              Installing BLINTZY…
             </h1>
             <p className="text-muted-foreground mb-8 text-sm sm:text-base font-medium max-w-xs">
-              Your campus essentials are almost one tap away.
+              Please keep this page open. It only takes a few seconds.
             </p>
           </>
         ) : installState === "accepted_unconfirmed" ? (
@@ -283,10 +318,10 @@ export default function InstallPage() {
         ) : installState === "installed" || installState === "already_installed" ? (
           <>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground mb-2 tracking-tight">
-              BLINTZY is Installed! 🎉
+              {installState === "installed" ? "BLINTZY is installed! 🎉" : "BLINTZY is on this phone ✅"}
             </h1>
             <p className="text-muted-foreground mb-8 text-sm sm:text-base font-medium max-w-xs">
-              Please check your phone’s home screen or app drawer to find BLINTZY.
+              Open BLINTZY from your home screen or app drawer.
             </p>
           </>
         ) : (
@@ -306,46 +341,44 @@ export default function InstallPage() {
           {/* STATE: Installed / Already Installed */}
           {(installState === "installed" || installState === "already_installed") && (
             <div className="bg-white border border-border/80 rounded-3xl p-6 sm:p-7 flex flex-col items-center shadow-sm w-full text-center">
-              {/* Premium Success Icon with BLINTZY Orange Accent */}
-              <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#FF6B00] mb-4 shadow-2xs">
+              <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#FF6B00] mb-4">
                 <CheckCircle2 className="w-8 h-8 text-[#FF6B00]" strokeWidth={2.5} />
               </div>
-
-              {/* Card Title */}
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-1.5">
-                <span>Installation Confirmed</span>
-                <span className="text-[#FF6B00] font-extrabold">✓</span>
+              <h2 className="text-xl font-bold text-gray-900 mb-1">
+                {installState === "installed" ? "Installation complete" : "Already installed"}
               </h2>
-
-              {/* Subtitle */}
               <p className="text-gray-600 text-xs sm:text-sm font-medium mb-5 max-w-xs leading-relaxed">
-                Your installation is complete. Please check your notifications and home screen to find the BLINTZY app.
+                {installState === "installed"
+                  ? "BLINTZY has been added to your phone. The icon can take a few seconds to appear."
+                  : "You can open BLINTZY straight from your home screen or app drawer."}
               </p>
 
-              {/* Instructions Box */}
-              <div className="w-full bg-gray-50/90 border border-gray-200/80 rounded-2xl p-4 text-left text-xs sm:text-sm space-y-3 mb-4">
-                <div className="flex items-start gap-3 text-gray-900">
-                  <Smartphone className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">
-                    <strong className="font-semibold text-gray-950">Home Screen:</strong> Look for the BLINTZY app icon on your home screen or in your app drawer.
-                  </span>
-                </div>
-                <div className="flex items-start gap-3 text-gray-900">
-                  <Bell className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">
-                    <strong className="font-semibold text-gray-950">Notifications:</strong> If you don&apos;t see the app yet, please check your notification panel.
-                  </span>
-                </div>
+              <div className="w-full bg-gray-50/90 border border-gray-200/80 rounded-2xl p-4 text-left text-xs sm:text-sm space-y-3.5 mb-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">What to do next</p>
+                {[
+                  { n: 1, title: "Open BLINTZY", body: "Tap the orange BLINTZY icon on your home screen or in your app drawer." },
+                  { n: 2, title: "Continue with Google", body: "Sign in with your Google account — no password needed." },
+                  { n: 3, title: "Complete your profile", body: "Add your roll number and class details so orders reach you." },
+                ].map((step) => (
+                  <div key={step.n} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-[#FF6B00] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {step.n}
+                    </div>
+                    <span className="leading-relaxed text-gray-900">
+                      <strong className="font-semibold text-gray-950 block">{step.title}</strong>
+                      <span className="text-gray-600">{step.body}</span>
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              {/* Brief Waiting Instruction */}
-              <div className="w-full p-3.5 bg-orange-50/70 border border-orange-200/60 rounded-xl text-center mb-1">
-                <p className="text-xs sm:text-[13px] text-gray-800 font-medium leading-relaxed">
-                  Please wait a few seconds and check your notifications. You can also find BLINTZY on your home screen or in your app drawer.
+              <div className="w-full flex items-start gap-2.5 p-3 bg-orange-50/70 border border-orange-200/60 rounded-xl text-left">
+                <Bell className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                <p className="text-xs text-gray-800 font-medium leading-relaxed">
+                  Can&apos;t see it yet? Wait a few seconds, then check your app drawer and notification panel.
                 </p>
               </div>
 
-              {/* Link to manual guide if user needs help */}
               <button
                 onClick={() => setInstallState("manual_guide")}
                 className="mt-4 text-[11px] sm:text-xs font-semibold text-gray-400 hover:text-gray-700 underline underline-offset-4 cursor-pointer transition-colors"
@@ -355,42 +388,42 @@ export default function InstallPage() {
             </div>
           )}
 
-          {/* STATE: Accepted Pending (Waiting for genuine appinstalled event) */}
-          {installState === "accepted_pending" && (
-            <div className="bg-card border border-border rounded-2xl p-6 flex flex-col items-center shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-primary mb-4">
-                <Loader2 className="w-6 h-6 animate-spin text-primary" />
-              </div>
-
-              {/* Subtle animated indeterminate progress bar */}
-              <div className="w-full bg-orange-100/70 h-1.5 rounded-full overflow-hidden my-3 relative">
-                <div className="h-full bg-primary rounded-full animate-indeterminate w-1/2" />
-              </div>
-
-              <p className="text-xs sm:text-sm font-semibold text-foreground mt-2 mb-1">
-                Adding BLINTZY to your device...
-              </p>
-              <p className="text-xs text-muted-foreground text-center mb-6 max-w-xs">
-                Please check your home screen near your apps or in your app list, and check your notifications.
-              </p>
-
-              {/* Primary Guidance & Secondary Action */}
-              <div className="w-full space-y-3">
-                <div className="w-full bg-secondary/80 text-foreground text-xs font-semibold py-3 px-4 rounded-xl border border-border flex items-center justify-center gap-2">
-                  <Smartphone className="w-4 h-4 text-primary" />
-                  <span>Check Your Home Screen &amp; Notifications</span>
+          {/* STATE: Accepted Pending — real staged progress (never claims success early) */}
+          {installState === "accepted_pending" && (() => {
+            const pct = Math.min(95, Math.round((elapsedMs / MIN_INSTALL_DISPLAY_MS) * 100));
+            const stage = Math.min(INSTALL_STAGES.length - 1, Math.floor((elapsedMs / MIN_INSTALL_DISPLAY_MS) * INSTALL_STAGES.length));
+            return (
+              <div className="bg-card border border-border rounded-2xl p-6 flex flex-col items-center shadow-sm w-full" role="status" aria-live="polite">
+                <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mb-4">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
                 </div>
 
-                <Link
-                  href={APP_ROUTES.HOME}
-                  id="continue-browser-pending"
-                  className="w-full bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-bold py-3 px-4 rounded-xl border border-border/60 flex items-center justify-center transition-colors"
-                >
-                  Continue in Browser (Website)
-                </Link>
+                <div className="w-full bg-orange-100/70 h-2 rounded-full overflow-hidden my-2">
+                  <div className="h-full bg-primary rounded-full transition-all duration-300 ease-out" style={{ width: `${Math.max(pct, 6)}%` }} />
+                </div>
+                <p className="text-[11px] font-semibold text-muted-foreground self-end mb-4">{Math.max(pct, 6)}%</p>
+
+                <ul className="w-full space-y-2.5 text-left">
+                  {INSTALL_STAGES.map((label, i) => (
+                    <li key={label} className={`flex items-center gap-2.5 text-sm font-medium ${i <= stage ? "text-foreground" : "text-muted-foreground/60"}`}>
+                      {i < stage ? (
+                        <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                      ) : i === stage ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      ) : (
+                        <span className="w-4 h-4 rounded-full border border-border shrink-0" />
+                      )}
+                      <span>{label}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="text-xs text-muted-foreground text-center mt-5 max-w-xs">
+                  Don&apos;t close this page. We&apos;ll tell you as soon as BLINTZY is ready on your home screen.
+                </p>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* STATE: Accepted Unconfirmed (Prompt accepted, but browser event didn't confirm) */}
           {installState === "accepted_unconfirmed" && (
@@ -501,57 +534,71 @@ export default function InstallPage() {
 
           {/* STATE: iOS Safari Guide */}
           {installState === "ios_guide" && (
-            <div className="bg-card border border-border rounded-2xl p-6 text-left shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Smartphone className="w-5 h-5 text-primary" />
-                <h2 className="text-base font-bold text-foreground">
-                  Add BLINTZY to your Home Screen
-                </h2>
-              </div>
-
-              {platform.isInApp && (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-900 font-medium">
-                  <strong>Notice:</strong> You appear to be in an in-app browser. Tap the menu and select <strong>Open in Safari</strong> to enable Add to Home Screen.
+            <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 text-left shadow-sm">
+              {iosAdded ? (
+                <div className="flex flex-col items-center text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mb-4">
+                    <CheckCircle2 className="w-8 h-8 text-[#FF6B00]" strokeWidth={2.5} />
+                  </div>
+                  <h2 className="text-lg font-bold text-foreground mb-1">Great! Now open BLINTZY</h2>
+                  <p className="text-sm text-muted-foreground mb-5 max-w-xs">
+                    Go to your iPhone <strong>Home Screen</strong> and tap the orange <strong>BLINTZY</strong> icon.
+                  </p>
+                  <ol className="w-full space-y-3 text-sm text-left bg-gray-50 border border-gray-200/80 rounded-2xl p-4">
+                    <li className="flex gap-3"><span className="w-6 h-6 rounded-full bg-[#FF6B00] text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><span><strong>Continue with Google</strong> to sign in</span></li>
+                    <li className="flex gap-3"><span className="w-6 h-6 rounded-full bg-[#FF6B00] text-white text-xs font-bold flex items-center justify-center shrink-0">2</span><span><strong>Complete your profile</strong> (roll number &amp; class)</span></li>
+                  </ol>
+                  <button onClick={() => setIosAdded(false)} className="mt-4 text-xs font-semibold text-muted-foreground underline underline-offset-4">
+                    Back to the steps
+                  </button>
                 </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Smartphone className="w-5 h-5 text-primary" />
+                    <h2 className="text-base font-bold text-foreground">Install on iPhone / iPad</h2>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Apple doesn&apos;t allow a one-tap install button, so it takes 4 quick taps. It&apos;s free and takes ~15 seconds.
+                  </p>
+
+                  {(platform.isInApp || !platform.isSafari) && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-900 font-medium">
+                      <strong>Use Safari:</strong> this works best in <strong>Safari</strong>.{" "}
+                      {platform.isInApp
+                        ? "Tap the ••• menu and choose “Open in Safari”."
+                        : "If you don’t see “Add to Home Screen”, copy this link and open it in Safari."}
+                    </div>
+                  )}
+
+                  <ol className="space-y-3 text-sm font-medium text-foreground">
+                    {[
+                      { icon: <Share className="w-5 h-5 text-primary" />, title: "Tap the Share button", body: "The square with an arrow ⬆️ — at the bottom of Safari (or top-right on iPad)." },
+                      { icon: <ArrowRight className="w-5 h-5 text-primary rotate-90" />, title: "Scroll down the menu", body: "Swipe up inside the Share sheet to see more options." },
+                      { icon: <PlusSquare className="w-5 h-5 text-primary" />, title: "Tap “Add to Home Screen”", body: "Look for the icon with a ➕ inside a square." },
+                      { icon: <Sparkles className="w-5 h-5 text-primary" />, title: "Tap “Add”", body: "Top-right corner. BLINTZY now appears on your Home Screen." },
+                    ].map((step, i) => (
+                      <li key={step.title} className="flex items-start gap-3.5 bg-gray-50 border border-gray-200/70 rounded-2xl p-3.5">
+                        <div className="w-10 h-10 bg-white rounded-xl border border-border/70 flex items-center justify-center shrink-0 relative">
+                          {step.icon}
+                          <span className="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-[#FF6B00] text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                        </div>
+                        <div>
+                          <span className="font-bold text-foreground block">{step.title}</span>
+                          <span className="text-muted-foreground text-xs">{step.body}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <button
+                    onClick={() => setIosAdded(true)}
+                    className="mt-5 w-full bg-primary text-primary-foreground font-bold py-3.5 px-4 rounded-xl shadow-md shadow-primary/20 text-sm active:scale-[0.98] transition-all"
+                  >
+                    I&apos;ve added it — what next?
+                  </button>
+                </>
               )}
-
-              <ol className="space-y-3.5 text-xs sm:text-sm font-medium text-foreground">
-                <li className="flex items-start gap-3.5 border-b border-border/70 pb-3">
-                  <div className="w-8 h-8 bg-secondary rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-                    <Share className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-foreground block">1. Tap Share</span>
-                    <span className="text-muted-foreground text-xs">
-                      Tap the <strong>Share</strong> button at the bottom of Safari.
-                    </span>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3.5 border-b border-border/70 pb-3">
-                  <div className="w-8 h-8 bg-secondary rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-                    <PlusSquare className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-foreground block">2. Add to Home Screen</span>
-                    <span className="text-muted-foreground text-xs">
-                      Scroll down in the share sheet and tap <strong>Add to Home Screen</strong>.
-                    </span>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3.5">
-                  <div className="w-8 h-8 bg-secondary rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-foreground block">3. Tap Add</span>
-                    <span className="text-muted-foreground text-xs">
-                      Confirm by tapping <strong>Add</strong> in the top right corner.
-                    </span>
-                  </div>
-                </li>
-              </ol>
             </div>
           )}
 
