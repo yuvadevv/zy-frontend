@@ -15,14 +15,29 @@ export interface ButtonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 }
 
 export const Button = React.forwardRef<HTMLDivElement, ButtonProps>(
-  ({ className, isLoading, isDisabled, ...props }, ref) => {
+  ({ className, isLoading, isDisabled, onClick, ...props }, ref) => {
+    const disabled = Boolean(isDisabled || isLoading);
     return (
       <motion.div
         ref={ref}
-        className={cn("min-h-[52px] h-[52px] flex items-center justify-center rounded-[18px]", className)}
+        role="button"
+        aria-disabled={disabled}
+        className={cn(
+          "min-h-[52px] h-[52px] flex items-center justify-center rounded-[18px]",
+          disabled && "pointer-events-none opacity-50 cursor-not-allowed",
+          className
+        )}
         {...motionPresets.fade}
-        whileTap={{ scale: 0.98 }}
+        whileTap={disabled ? undefined : { scale: 0.98 }}
         transition={{ duration: 0.12 }}
+        onClick={(e) => {
+          if (disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          onClick?.(e);
+        }}
         {...props}
       >
         {isLoading ? "Loading..." : props.children}

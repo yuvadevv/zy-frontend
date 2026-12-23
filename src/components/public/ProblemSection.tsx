@@ -11,7 +11,7 @@ const iconMap: any = {
   "Waiting in Queue": Clock,
   "Expensive Printing": DollarSign,
   "Last Minute Exam Rush": AlertCircle,
-  "No Classroom Delivery": MapPinOff,
+  "No Campus Delivery": MapPinOff,
   "Manual Process": PencilLine,
   "No Order Tracking": HelpCircle
 };

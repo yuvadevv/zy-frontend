@@ -13,7 +13,6 @@ import toast from 'react-hot-toast';
 
 const editDeliverySchema = z.object({
   block: z.string().min(1, 'Block is required'),
-  classroomNumber: z.string().min(1, 'Classroom is required'),
   deliveryNotes: z.string().optional(),
 });
 
@@ -30,7 +29,6 @@ export default function EditDeliveryPage() {
     resolver: zodResolver(editDeliverySchema),
     defaultValues: {
       block: '',
-      classroomNumber: '',
       deliveryNotes: '',
     },
   });
@@ -39,7 +37,6 @@ export default function EditDeliveryPage() {
     if (profile && academicRecord) {
       reset({
         block: academicRecord.block_id || '',
-        classroomNumber: academicRecord.classroom_id || '',
         deliveryNotes: profile.delivery_notes || '',
       });
     }
@@ -57,7 +54,6 @@ export default function EditDeliveryPage() {
 
       await studentService.updateAcademicRecord(profile.user_id, {
         block_id: data.block,
-        classroom_id: data.classroomNumber,
       });
 
       await refreshProfile();
@@ -190,18 +186,13 @@ export default function EditDeliveryPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-black">Classroom Number</label>
-              <input disabled={isSaving} {...register('classroomNumber')} className={inputClass} placeholder="e.g. SH-213" />
-            </div>
-
-            <div className="space-y-1.5">
               <label className="text-sm font-semibold text-black">Delivery Notes (Optional)</label>
               <textarea 
                 disabled={isSaving}
                 {...register('deliveryNotes')} 
                 className={`${inputClass} h-auto py-3 resize-none`}
                 rows={3}
-                placeholder="e.g. Leave near classroom door."
+                placeholder="e.g. Leave at the block entrance."
               />
             </div>
           </div>

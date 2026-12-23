@@ -21,17 +21,17 @@ export const publicContent = {
     {
       id: "print",
       title: "Print & Documents",
-      tagline: "Academic printing, delivered directly to your classroom.",
+      tagline: "Academic printing, delivered directly to your block.",
       status: "AVAILABLE",
       statusLabel: "Available",
       statusType: "active",
-      description: "Upload PDFs from your phone or computer. Select color, duplex, and binding options. Receive your printed documents right in your classroom with transparent upfront pricing.",
+      description: "Upload PDFs from your phone or computer. Select color, duplex, and binding options. Receive your printed documents right in your block with transparent upfront pricing.",
       features: [
         "PDF upload from phone or laptop",
         "Color and black & white printing",
         "Single-sided and double-sided duplex",
         "Spiral binding and stapled sets",
-        "Classroom room and bench delivery"
+        "Delivery straight to your block"
       ],
       ctaText: "Order Prints Now",
       ctaLink: "/app/login",
@@ -101,7 +101,7 @@ export const publicContent = {
 
   features: [
     { title: "Skip Counter Queues", description: "Submit print requests digitally from your phone or laptop." },
-    { title: "Classroom Desk Delivery", description: "Prints delivered straight to your designated classroom or lab." },
+    { title: "Campus Block Delivery", description: "Prints delivered straight to your designated block or lab." },
     { title: "Transparent Pricing", description: "Upfront per-page breakdown in INR before you confirm." },
     { title: "Protected Document Uploads", description: "Secure cloud upload pipeline with automated file removal." },
     { title: "High-Resolution Output", description: "Clean text, legible schematics, and durable paper stock." },
@@ -113,14 +113,14 @@ export const publicContent = {
   faq: [
     { 
       question: "How does BLINTZY printing work for students?", 
-      answer: "Upload your PDF document, select print preferences (color, duplex, binding, number of copies), and specify your classroom. Your order is printed by a campus print hub and delivered to your designated room." 
+      answer: "Upload your PDF document, select print preferences (color, duplex, binding, number of copies), and specify your block. Your order is printed by a campus print hub and delivered to your designated room." 
     },
     { 
       question: "Which campus services are available right now?", 
-      answer: "Academic printing, lab manual printing, custom PDF uploads, and classroom delivery are active today. Additional campus services like Campus Food and College Bus Tracking are currently in planning and marked Coming Soon." 
+      answer: "Academic printing, lab manual printing, custom PDF uploads, and campus delivery are active today. Additional campus services like Campus Food and College Bus Tracking are currently in planning and marked Coming Soon." 
     },
     { 
-      question: "How does classroom delivery work?", 
+      question: "How does campus delivery work?", 
       answer: "During checkout, specify your department, block, and room number. Deliveries are routed to your designated room before your scheduled class." 
     },
     { 

@@ -15,7 +15,7 @@ export const DEFAULT_LAUNCHER_SERVICES: ServiceLauncherItem[] = [
   {
     id: 'food',
     label: 'Food',
-    supportingText: 'Canteen & Mess ordering',
+    supportingText: 'Campus food ordering',
     icon: 'food',
     href: APP_ROUTES.CAMPUS_FOOD,
     status: 'active',

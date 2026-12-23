@@ -35,11 +35,20 @@ interface FoodCartState {
   clearActiveOrder: () => void;
 
   // Computeds
+  syncAvailability: (live: Array<{ id: string; stock?: number; isAvailable?: boolean; price?: number }>) => { removed: string[]; reduced: string[] };
   getItemQuantity: (productId: string) => number;
   getTotalCount: () => number;
   getSubtotal: () => number;
   getGrandTotal: () => number;
   getVendorGroups: () => FoodVendorGroup[];
+}
+
+/** Most portions of one dish a student may hold: never more than what is in stock, never more than 10. */
+export const MAX_PER_ITEM = 10;
+export function maxQuantityFor(product: Pick<FoodProduct, 'stock' | 'isAvailable'>): number {
+  if (product.isAvailable === false) return 0;
+  if (typeof product.stock === 'number') return Math.max(0, Math.min(MAX_PER_ITEM, product.stock));
+  return MAX_PER_ITEM;
 }
 
 export const useFoodCart = create<FoodCartState>()(
@@ -71,26 +80,31 @@ export const useFoodCart = create<FoodCartState>()(
         const cartItemId = `${product.id}`;
 
         const existingIndex = items.findIndex((item) => item.id === cartItemId);
+        const maxQty = maxQuantityFor(product);
+        if (maxQty <= 0) return; // sold out / switched off: nothing can be added
 
         let newItems: FoodCartItem[];
         if (existingIndex > -1) {
           newItems = [...items];
-          const newQty = newItems[existingIndex].quantity + quantity;
+          const newQty = Math.min(maxQty, newItems[existingIndex].quantity + quantity);
           newItems[existingIndex] = {
             ...newItems[existingIndex],
             quantity: newQty,
             totalPrice: newQty * unitPrice,
+            // a new instruction replaces the old one; adding again without one keeps what was already asked
+            notes: notes && notes.trim() ? notes.trim().slice(0, 150) : newItems[existingIndex].notes,
           };
         } else {
+          const startQty = Math.min(maxQty, quantity);
           const newItem: FoodCartItem = {
             id: cartItemId,
             productId: product.id,
             product,
-            quantity,
+            quantity: startQty,
             selectedOptions,
-            notes,
+            notes: notes ? notes.trim().slice(0, 150) || undefined : undefined,
             unitPrice,
-            totalPrice: unitPrice * quantity,
+            totalPrice: unitPrice * startQty,
           };
           newItems = [...items, newItem];
         }
@@ -122,10 +136,11 @@ export const useFoodCart = create<FoodCartState>()(
 
         const newItems = items.map((item) => {
           if (item.id === cartItemId) {
+            const qty = Math.min(newQuantity, maxQuantityFor(item.product));
             return {
               ...item,
-              quantity: newQuantity,
-              totalPrice: item.unitPrice * newQuantity,
+              quantity: qty,
+              totalPrice: item.unitPrice * qty,
             };
           }
           return item;
@@ -227,6 +242,32 @@ export const useFoodCart = create<FoodCartState>()(
 
       clearActiveOrder: () => set({ activeOrder: null }),
 
+      // Re-check every cart line against live stock; drop sold-out dishes, cut quantities that are too high
+      syncAvailability: (live) => {
+        const byId = new Map(live.map((p) => [p.id, p]));
+        const removed: string[] = [];
+        const reduced: string[] = [];
+        const next: FoodCartItem[] = [];
+        for (const item of get().items) {
+          const p = byId.get(item.productId);
+          if (!p) { next.push(item); continue; } // not in the list (e.g. paused counter): server re-checks at checkout
+          const product = { ...item.product, stock: p.stock ?? item.product.stock, isAvailable: p.isAvailable ?? item.product.isAvailable };
+          const max = maxQuantityFor(product);
+          if (max <= 0) { removed.push(item.product.name); continue; }
+          const qty = Math.min(item.quantity, max);
+          if (qty < item.quantity) reduced.push(`${item.product.name} (only ${max} left)`);
+          next.push({ ...item, product, quantity: qty, totalPrice: item.unitPrice * qty });
+        }
+        if (removed.length || reduced.length || next.length !== get().items.length) {
+          set(next.length === 0
+            ? { items: [], vendorId: null, vendorName: null, counterLocation: null }
+            : { items: next });
+        } else {
+          set({ items: next });
+        }
+        return { removed, reduced };
+      },
+
       getItemQuantity: (productId) => {
         const item = get().items.find((i) => i.productId === productId);
         return item ? item.quantity : 0;
@@ -250,8 +291,8 @@ export const useFoodCart = create<FoodCartState>()(
 
         for (const item of items) {
           const vId = item.product.vendorId || 'vendor_canteen_stall';
-          const vName = item.product.vendorName || (vId === 'vendor_college_mess' ? 'College Mess Dining' : 'Campus Canteen Stall');
-          const vLocation = item.product.counterLocation || (vId === 'vendor_college_mess' ? 'Dining Hall Counter' : 'Counter 1 (Main Food Court)');
+          const vName = item.product.vendorName || 'Campus Canteen Stall';
+          const vLocation = item.product.counterLocation || 'Counter 1 (Main Food Court)';
 
           if (!groupsMap.has(vId)) {
             groupsMap.set(vId, {

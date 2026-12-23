@@ -26,7 +26,7 @@ export const DeliveryPreferencesCard = () => {
         <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
         <div className="flex flex-col gap-1">
           <span className="text-sm font-bold text-foreground flex items-center gap-2">
-            {academicRecord.classrooms?.name || academicRecord.classroom_id || 'Room not set'}
+            {academicRecord.blocks?.name || academicRecord.block_id || 'Block not set'}
             <span className="text-[10px] uppercase bg-primary text-primary-foreground px-1.5 py-0.5 rounded-sm">Default</span>
           </span>
           <span className="text-xs text-muted-foreground">

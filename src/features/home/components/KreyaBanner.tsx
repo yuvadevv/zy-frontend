@@ -1,0 +1,52 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { ArrowRight, Sparkles } from 'lucide-react';
+
+export const KreyaBanner: React.FC = () => {
+  return (
+    <Link
+      href="/app/kreya"
+      aria-label="Explore KREYA'27 — Discover stalls, explore and order at KREYA'27"
+      className="group relative block w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-gradient-to-r from-[#141418] via-[#1b1b24] to-[#141418] p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] focus-visible:ring-offset-2"
+    >
+      {/* Subtle KREYA'27 multicolour + BLINTZY orange ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-gradient-to-br from-[#FF6B00]/30 via-[#EC4899]/20 to-[#8B5CF6]/25 blur-2xl transition-transform duration-300 group-hover:scale-110"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-10 left-1/3 h-36 w-56 rounded-full bg-gradient-to-r from-[#06B6D4]/15 via-[#F59E0B]/15 to-[#FF6B00]/20 blur-2xl"
+      />
+
+      <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FF6B00]">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            <span>Campus Fest</span>
+          </div>
+
+          <h2 className="font-poppins text-xl sm:text-2xl font-bold tracking-tight text-white">
+            KREYA<span className="text-[#FF6B00]">&apos;27</span>
+          </h2>
+
+          <p className="font-poppins text-xs sm:text-sm text-zinc-300 max-w-xl">
+            Coming soon · unlocks 29 December.
+          </p>
+        </div>
+
+        <div className="shrink-0">
+          <span className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B00] px-4 py-2.5 font-poppins text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors duration-200 group-hover:bg-[#e86000]">
+            <span>See countdown</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+};

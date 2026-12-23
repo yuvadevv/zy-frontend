@@ -1,5 +1,5 @@
 // src/features/notifications/components/NotificationCard.tsx
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { NotificationItem } from '../types';
 import { formatNotificationTime } from '../utils/formatters';
@@ -18,6 +18,25 @@ export const NotificationCard = ({ notification }: NotificationCardProps) => {
   const colorClass = CATEGORY_COLORS[notification.category];
   const isUnread = notification.status === 'UNREAD';
 
+  // Reading = seeing it: once at least 60% of an unread card has been on screen for ~1.2s, mark it read.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const markRef = useRef(markAsRead);
+  markRef.current = markAsRead;
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !isUnread || typeof IntersectionObserver === 'undefined') return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!timer) timer = setTimeout(() => { markRef.current(notification.id); }, 1200);
+      } else if (timer) {
+        clearTimeout(timer); timer = null;
+      }
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); if (timer) clearTimeout(timer); };
+  }, [isUnread, notification.id]);
+
   const handleClick = () => {
     if (isUnread) markAsRead(notification.id);
     
@@ -32,6 +51,7 @@ export const NotificationCard = ({ notification }: NotificationCardProps) => {
 
   return (
     <div 
+      ref={cardRef}
       onClick={handleClick}
       className={`relative p-4 flex gap-4 border-b border-border transition-colors cursor-pointer ${
         isUnread ? 'bg-primary/5 hover:bg-primary/10' : 'bg-background hover:bg-muted/30'

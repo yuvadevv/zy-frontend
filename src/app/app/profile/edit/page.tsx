@@ -21,7 +21,6 @@ const editProfileSchema = z.object({
   academicYearId: z.string().min(1, 'Please select your academic year'),
   sectionId: z.string().min(1, 'Please select your section'),
   blockId: z.string().min(1, 'Block is required'),
-  classroomId: z.string().min(1, 'Classroom is required'),
   rollNumber: z.string().regex(/^[a-zA-Z0-9]{10}$/, 'Roll number must be exactly 10 characters'),
   deliveryNotes: z.string().optional(),
 });
@@ -44,7 +43,6 @@ export default function EditProfilePage() {
       academicYearId: '',
       sectionId: '',
       blockId: '',
-      classroomId: '',
       rollNumber: '',
       deliveryNotes: '',
     },
@@ -59,7 +57,6 @@ export default function EditProfilePage() {
         academicYearId: academicRecord.academic_year_id || '',
         sectionId: academicRecord.section_id || '',
         blockId: academicRecord.block_id || '',
-        classroomId: academicRecord.classroom_id || '',
         rollNumber: academicRecord.roll_number || '',
         deliveryNotes: profile.delivery_notes || '',
       });
@@ -79,7 +76,6 @@ export default function EditProfilePage() {
   const validCollege = options?.colleges?.find(c => c.id === academicRecord?.college_id);
   const studentCollegeId = validCollege ? validCollege.id : (options?.colleges?.[0]?.id || 'COL-001');
   const availableBlocks = options?.blocks.filter(b => b.college_id === studentCollegeId) || [];
-  const availableClassrooms = options?.classrooms.filter(c => c.block_id === selectedBlockId) || [];
 
   const onSubmit = async (data: EditProfileData) => {
     setIsSaving(true);
@@ -95,7 +91,6 @@ export default function EditProfilePage() {
         study_year_id: data.academicYearId,
         section: data.sectionId,
         block_id: data.blockId,
-        classroom_id: data.classroomId,
         roll_number: data.rollNumber.trim().toUpperCase(),
         semester_id: semesterId,
       });
@@ -267,7 +262,6 @@ export default function EditProfilePage() {
                   value={field.value}
                   onChange={(v) => {
                     field.onChange(v);
-                    setValue('classroomId', '');
                   }}
                   placeholder="Select Block"
                   searchable={true}
@@ -275,16 +269,6 @@ export default function EditProfilePage() {
                   disabled={isSaving}
                 />
               )}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-black">Classroom Number</label>
-            <input
-              {...register('classroomId')}
-              disabled={!selectedBlockId || isSaving}
-              className={inputClass}
-              placeholder="e.g. 104, Lab 2"
             />
           </div>
 
@@ -309,7 +293,7 @@ export default function EditProfilePage() {
               {...register('deliveryNotes')} 
               className={`${inputClass} h-auto py-3 resize-none`}
               rows={3}
-              placeholder="e.g. Leave near classroom door."
+              placeholder="e.g. Leave at the block entrance."
             />
           </div>
         </form>

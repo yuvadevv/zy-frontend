@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { CheckoutState, DeliveryDetails } from '../types';
+import { CheckoutState, DeliveryBlock, DeliveryDetails, FulfilmentMode } from '../types';
 
 interface CheckoutContextType {
   state: CheckoutState;
@@ -9,6 +9,8 @@ interface CheckoutContextType {
   setCouponCode: (code: string | null) => void;
   setStudentNotes: (notes: string) => void;
   setTermsAccepted: (accepted: boolean) => void;
+  setFulfilmentMode: (mode: FulfilmentMode) => void;
+  setDeliveryBlock: (block: DeliveryBlock | null) => void;
   isValid: boolean;
   clearSession: () => void;
 }
@@ -18,7 +20,9 @@ const defaultState: CheckoutState = {
   paymentMethodId: null,
   couponCode: null,
   studentNotes: '',
-  termsAccepted: false
+  termsAccepted: false,
+  fulfilmentMode: 'quick_print',
+  deliveryBlock: 'A'
 };
 
 const CheckoutContext = createContext<CheckoutContextType | undefined>(undefined);
@@ -59,6 +63,8 @@ export const CheckoutProvider = ({ children }: { children: React.ReactNode }) =>
   const setCouponCode = (code: string | null) => updateState({ couponCode: code });
   const setStudentNotes = (notes: string) => updateState({ studentNotes: notes });
   const setTermsAccepted = (accepted: boolean) => updateState({ termsAccepted: accepted });
+  const setFulfilmentMode = (fulfilmentMode: FulfilmentMode) => updateState({ fulfilmentMode });
+  const setDeliveryBlock = (deliveryBlock: DeliveryBlock | null) => updateState({ deliveryBlock });
   
   const clearSession = () => {
     setState(defaultState);
@@ -80,6 +86,8 @@ export const CheckoutProvider = ({ children }: { children: React.ReactNode }) =>
       setCouponCode,
       setStudentNotes,
       setTermsAccepted,
+      setFulfilmentMode,
+      setDeliveryBlock,
       isValid,
       clearSession
     }}>

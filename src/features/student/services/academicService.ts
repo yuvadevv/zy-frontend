@@ -9,7 +9,6 @@ export interface AcademicOptions {
   semesters: Semester[];
   sections: Section[];
   blocks: { id: string; college_id: string; name: string }[];
-  classrooms: { id: string; block_id: string; name: string }[];
 }
 
 export const academicService = {
@@ -24,7 +23,6 @@ export const academicService = {
       semesters: data.semesters || [],
       sections: data.sections || [],
       blocks: data.blocks || [],
-      classrooms: data.classrooms || []
     };
   }
 };

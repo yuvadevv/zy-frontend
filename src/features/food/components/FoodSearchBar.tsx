@@ -10,6 +10,8 @@ interface FoodSearchBarProps {
   selectedDietary?: DietaryType | 'all';
   onDietaryChange?: (dietary: DietaryType | 'all') => void;
   resultCount?: number;
+  /** 'input' = just the search box (used inside the orange header), 'filters' = just the Veg/Non-Veg pills */
+  part?: 'input' | 'filters' | 'both';
 }
 
 export const FoodSearchBar: React.FC<FoodSearchBarProps> = ({
@@ -18,11 +20,15 @@ export const FoodSearchBar: React.FC<FoodSearchBarProps> = ({
   selectedDietary,
   onDietaryChange,
   resultCount,
+  part = 'both',
 }) => {
+  const showInput = part !== 'filters';
+  const showFilters = part !== 'input';
+  const hero = part === 'input';
   return (
     <div className="w-full flex flex-col gap-2.5 select-none">
       {/* Premium Rounded Search Input */}
-      <div className="relative flex items-center">
+      {showInput && (<div className="relative flex items-center">
         <Search className="absolute left-4 w-4 h-4 text-[#FF6B00] pointer-events-none stroke-[2.4]" />
 
         <input
@@ -30,7 +36,7 @@ export const FoodSearchBar: React.FC<FoodSearchBarProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search meals, biryani, noodles, rolls, snacks..."
-          className="w-full pl-11 pr-10 py-2.5 sm:py-3 rounded-2xl bg-gray-100/90 hover:bg-gray-100 focus:bg-white text-xs sm:text-sm font-semibold text-[#151515] placeholder:text-gray-400 placeholder:font-medium border border-gray-200/60 focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/15 focus:outline-none transition-all shadow-2xs"
+          className={`w-full pl-11 pr-10 ${hero ? "py-4 bg-white shadow-xl shadow-orange-900/10 !border-white" : "py-2.5 sm:py-3 bg-gray-100/90 hover:bg-gray-100"} rounded-2xl focus:bg-white text-xs sm:text-sm font-semibold text-[#151515] placeholder:text-gray-400 placeholder:font-medium border border-gray-200/60 focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/15 focus:outline-none transition-all shadow-2xs`}
         />
 
         {searchQuery && (
@@ -42,10 +48,10 @@ export const FoodSearchBar: React.FC<FoodSearchBarProps> = ({
             <X className="w-4 h-4" />
           </button>
         )}
-      </div>
+      </div>)}
 
       {/* Dietary Quick Filter Pills (Veg / Non-Veg / Egg) */}
-      {onDietaryChange && selectedDietary && (
+      {showFilters && onDietaryChange && selectedDietary && (
         <div className="flex items-center justify-between text-xs px-0.5">
           <div 
             className="flex items-center gap-1.5 overflow-x-auto no-scrollbar hide-scrollbar py-0.5"

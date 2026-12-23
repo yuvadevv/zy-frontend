@@ -9,7 +9,7 @@ import {
   User, 
   Phone, 
   Hash, 
-  DoorClosed, 
+  
   X, 
   AlertCircle, 
   Loader2, 
@@ -33,7 +33,7 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
   onClose,
   onSuccess,
   title = "Complete Your Academic Profile",
-  subtitle = "Please provide your academic details before placing your first order. This helps us deliver your orders to the correct classroom."
+  subtitle = "Please provide your academic details before placing your first order. This helps us deliver your orders to the correct block."
 }) => {
   const { user } = useAuthSession();
 
@@ -47,7 +47,6 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
   const [section, setSection] = useState('');
   const [blockId, setBlockId] = useState('');
   const [rollNumber, setRollNumber] = useState('');
-  const [classroom, setClassroom] = useState('');
 
   // Options State
   const [options, setOptions] = useState<AcademicOptions | null>(null);
@@ -95,11 +94,10 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
             if (academicRecord.roll_number) setRollNumber(academicRecord.roll_number);
             if (academicRecord.branch_id) setBranchId(academicRecord.branch_id);
             if (academicRecord.academic_year_id) setYearId(academicRecord.academic_year_id);
-            if (academicRecord.section_id) setSection(academicRecord.section_id);
+            // The server stores the section as an id; the dropdown uses the letter (A/B/C)
+            const sec = String(academicRecord.sections?.name || academicRecord.section_id || '').replace(/^Section\s+/i, '').toUpperCase();
+            if (['A', 'B', 'C'].includes(sec)) setSection(sec);
             if (academicRecord.block_id) setBlockId(academicRecord.block_id);
-            if (academicRecord.classroom_id || academicRecord.classrooms?.name) {
-              setClassroom(academicRecord.classrooms?.name || academicRecord.classroom_id || '');
-            }
           }
         }
       } catch (err: any) {
@@ -157,7 +155,6 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
     const trimmedName = fullName.trim();
     const cleanPhone = phone.trim().replace(/\D/g, '');
     const cleanRoll = rollNumber.trim().toUpperCase();
-    const cleanClassroom = classroom.trim().toUpperCase();
 
     if (!trimmedName) {
       setErrorMessage('Please enter your full name.');
@@ -187,10 +184,6 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
       setErrorMessage('Please select your campus block.');
       return;
     }
-    if (!cleanClassroom) {
-      setErrorMessage('Classroom number is required (e.g. SH-101, 204).');
-      return;
-    }
 
     setIsSubmitting(true);
 
@@ -209,8 +202,7 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
         study_year_id: yearId,
         semester_id: semesterId,
         section: section,
-        block_id: blockId,
-        classroom_id: cleanClassroom
+        block_id: blockId
       });
 
       setSaveSuccess(true);
@@ -406,8 +398,8 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
               </div>
             </div>
 
-            {/* Block & Classroom Number */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* Block */}
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5 text-gray-400" /> College Block *
@@ -427,19 +419,6 @@ export const AcademicProfileModal: React.FC<AcademicProfileModalProps> = ({
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                  <DoorClosed className="w-3.5 h-3.5 text-gray-400" /> Classroom *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={classroom}
-                  onChange={(e) => setClassroom(e.target.value.toUpperCase())}
-                  placeholder="e.g. SH-101"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 bg-white"
-                />
-              </div>
             </div>
 
             {/* Roll Number */}

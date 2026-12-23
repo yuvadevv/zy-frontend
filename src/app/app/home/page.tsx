@@ -1,5 +1,6 @@
 "use client";
 import React, { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { DASHBOARD_WIDGETS } from '@/features/home/constants';
 import { CurrentOrderHero } from '@/features/home/components/CurrentOrderHero';
 import { QuickServicesGrid } from '@/features/home/components/QuickServicesGrid';
@@ -16,10 +17,11 @@ import { CampaignCarousel } from '@/features/home/components/CampaignCarousel';
 import { CampusFoodPromoBanner } from '@/features/home/components/CampusFoodPromoBanner';
 import { CampusFestSpecials } from '@/features/home/components/CampusFestSpecials';
 import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLauncher';
+import { KreyaBanner } from '@/features/home/components/KreyaBanner';
 import { NotificationOptInBanner } from '@/components/notifications/NotificationOptInBanner';
 
 import { workerClient } from '@/lib/api/workerClient';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 import { mapCurrentOrder, mapQuickService, mapAnnouncement, mapSupportAction } from '@/features/home/mappers';
 import { STATIC_QUICK_SERVICES, STATIC_SUPPORT_ACTIONS } from '@/features/home/config/staticServices';
 
@@ -40,7 +42,7 @@ const SectionHeader = ({ title, actionLabel, href }: { title: string, actionLabe
 
 const formatETA = (isoString: string | null | undefined, status?: string) => {
   if (status === 'delivered') return 'Delivered to Class';
-  const info = getClassroomDeliveryInfo();
+  const info = getDeliveryInfo();
   return `${info.targetDay} • Class`;
 };
 
@@ -119,7 +121,12 @@ export default function HomeDashboard() {
     if (widgetId === 'recent_orders' && !isLoading && recentOrders.length === 0) return null;
     switch (widgetId) {
       case 'service_launcher':
-        return <section><MultiServiceLauncher /></section>;
+        return (
+          <>
+            <section><MultiServiceLauncher /></section>
+            <section><KreyaBanner /></section>
+          </>
+        );
       case 'campus_fest_hero':
         return <section><CampusFestHero /></section>;
       case 'campaign_carousel':
@@ -206,7 +213,7 @@ export default function HomeDashboard() {
                  type: o.items?.[0]?.item_type || 'custom',
                  total: `₹${o.grand_total || 0}`,
                  date: o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Today',
-                 eta: o.status === 'delivered' ? 'Delivered' : getClassroomDeliveryInfo().targetDay
+                 eta: o.status === 'delivered' ? 'Delivered' : getDeliveryInfo().targetDay
               }))} />
             </section>
           </Suspense>
@@ -227,6 +234,7 @@ export default function HomeDashboard() {
   return (
     <DashboardEntry>
       <div className="flex flex-col gap-4 w-full">
+        <IncompleteProfilePopup />
         <NotificationOptInBanner />
         {hasError && (
           <div className="mx-1 px-4 py-3 bg-red-50 text-red-600 rounded-xl flex items-center justify-between shadow-sm">
@@ -245,5 +253,54 @@ export default function HomeDashboard() {
         })}
       </div>
     </DashboardEntry>
+  );
+}
+
+function IncompleteProfilePopup() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    workerClient
+      .request('/api/student/profile')
+      .then((res) => {
+        if (!active) return;
+        const p = res?.profile || res;
+        if (p && !p.roll_number && !p.academic_profile?.roll_number) {
+          setOpen(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4">
+        <h3 className="text-lg font-bold text-[#151515]">Complete Your Profile</h3>
+        <p className="text-sm text-gray-600">
+          Please complete your academic profile (branch, year, section, and roll number) to unlock all campus services.
+        </p>
+        <div className="flex gap-2 justify-end">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="px-4 py-2 text-sm font-semibold text-gray-600 rounded-xl hover:bg-gray-100"
+          >
+            Later
+          </button>
+          <Link
+            href="/app/profile/edit"
+            className="px-4 py-2 text-sm font-semibold text-white bg-[#FF6B00] rounded-xl hover:bg-orange-600"
+          >
+            Complete Profile
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

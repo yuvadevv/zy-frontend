@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Minus } from 'lucide-react';
+import { Plus, Minus, Star, Heart } from 'lucide-react';
+import { useFoodLikes } from '../hooks/useFoodLikes';
 import { FoodProduct } from '../types';
 import { DietaryBadge } from './DietaryBadge';
 import { useFoodCart } from '../store/useFoodCart';
@@ -20,7 +21,11 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 }) => {
   const router = useRouter();
   const { getItemQuantity, addItem, updateQuantity } = useFoodCart();
+  const { isLiked, toggle } = useFoodLikes();
+  const liked = isLiked(product.id);
   const quantity = getItemQuantity(product.id);
+  const soldOut = product.isAvailable === false || (typeof product.stock === 'number' && product.stock <= 0);
+  const fewLeft = !soldOut && typeof product.stock === 'number' && product.stock > 0 && product.stock <= 10;
 
   const handleCardClick = () => {
     if (onOpenDetails) {
@@ -32,11 +37,13 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (soldOut) return;
     addItem(product, 1);
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (soldOut || (typeof product.stock === 'number' && quantity >= product.stock)) return;
     addItem(product, 1);
   };
 
@@ -50,8 +57,6 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
   // Short clean label for counter location
   const counterTag = product.vendorName === 'CHOPSTICKS' || product.counterLocation.includes('Chopsticks')
     ? 'CHOPSTICKS'
-    : product.vendorName === 'RCE MESS' || product.counterLocation.includes('Mess')
-    ? 'RCE MESS'
     : (product.vendorName || 'Counter');
 
   // Guaranteed valid food image URL (falls back to offline SVG vector illustration)
@@ -64,22 +69,49 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="group relative w-full h-full bg-white rounded-2xl border border-gray-150/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-gray-250 transition-all flex flex-col overflow-hidden cursor-pointer select-none"
+      className="group relative w-full h-full bg-white rounded-3xl border border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-lg transition-all flex flex-col overflow-hidden cursor-pointer select-none"
     >
       {/* 1. Food Image with Aspect Ratio & Badges */}
       <div className="relative w-full aspect-[4/3] bg-gray-100 overflow-hidden shrink-0">
         <img
           src={imageSrc}
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${soldOut ? 'grayscale opacity-60' : ''}`}
           loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
         />
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/35 to-transparent" />
 
         {/* Dietary Badge (Top-Left) */}
         <div className="absolute top-2 left-2 z-10 p-1 bg-white/95 backdrop-blur-xs rounded-md shadow-xs flex items-center justify-center">
           <DietaryBadge type={product.dietary} size="sm" />
         </div>
+
+        {/* Sold-out ribbon */}
+        {soldOut && (
+          <div className="absolute inset-x-0 bottom-0 z-10 bg-rose-600 text-white text-center text-[10px] font-black tracking-widest py-1">
+            SOLD OUT
+          </div>
+        )}
+        {/* Stock pill: always shows how many are left */}
+        {!soldOut && typeof product.stock === 'number' && (
+          <div className={`absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-full text-white text-[10px] font-black ${fewLeft ? 'bg-amber-500' : 'bg-black/55 backdrop-blur-xs'}`}>
+            {fewLeft ? `Only ${product.stock} left` : `${product.stock} left`}
+          </div>
+        )}
+
+        {/* Like button */}
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); toggle(product.id); }}
+          aria-label={liked ? 'Remove from favourites' : 'Add to favourites'}
+          aria-pressed={liked}
+          className="absolute bottom-2 right-2 z-10 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center active:scale-90 transition"
+        >
+          <Heart className={`w-4 h-4 ${liked ? 'fill-rose-500 text-rose-500' : 'text-gray-500'}`} />
+        </button>
 
         {/* Counter Tag (Top-Right) */}
         <div className="absolute top-2 right-2 z-10 px-1.5 py-0.5 bg-black/65 backdrop-blur-xs rounded-md text-[9px] font-bold text-white tracking-wide shadow-xs truncate max-w-[85px]">
@@ -87,67 +119,59 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
         </div>
       </div>
 
-      {/* 2 & 3 & 4. Card Content: Name, Description, and Fixed Bottom Action Row */}
-      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
-        <div className="flex flex-col">
-          {/* 2. Product Name (Strict maximum two lines, locked height for alignment) */}
-          <div className="h-[2.25rem] sm:h-[2.5rem] flex items-start overflow-hidden">
-            <h3 className="text-xs sm:text-[13px] font-extrabold text-[#151515] group-hover:text-[#FF6B00] transition-colors leading-[1.125rem] sm:leading-[1.25rem] line-clamp-2">
-              {product.name}
-            </h3>
-          </div>
-
-          {/* 3. Short Description (Strict maximum two lines, locked height for alignment) */}
-          <div className="h-[1.75rem] sm:h-[2rem] flex items-start overflow-hidden mt-1">
-            <p className="text-[10.5px] sm:text-[11px] text-gray-500 font-medium leading-[0.875rem] sm:leading-[1rem] line-clamp-2">
-              {product.description || 'Freshly prepared at campus counter.'}
-            </p>
-          </div>
+      {/* Card content */}
+      <div className="px-3 pt-2.5 pb-3 flex-1 flex flex-col gap-1.5">
+        {/* Name + rating */}
+        <div className="flex flex-col gap-1">
+          <h3 className="text-[13.5px] font-extrabold text-[#151515] group-hover:text-[#FF6B00] transition-colors leading-[1.2] line-clamp-2">
+            {product.name}
+          </h3>
+          {product.rating ? (
+            <span className="self-start inline-flex items-center gap-1 text-[10.5px] font-black text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-1.5 py-px">
+              <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />{product.rating}
+              <span className="text-amber-700/60 font-semibold">({product.ratingCount})</span>
+            </span>
+          ) : (
+            <span className="self-start text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-full px-1.5 py-px">New</span>
+          )}
         </div>
 
-        {/* 4. Action Row (Price & ADD button strictly pushed to bottom row) */}
-        <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between gap-1.5">
-          {/* Price */}
+        {/* Description */}
+        <p className="text-[11px] text-gray-500 font-medium leading-snug line-clamp-2">
+          {product.description || 'Freshly prepared at campus counter.'}
+        </p>
+
+        {/* Price + ADD */}
+        <div className="mt-auto pt-2 flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-1 min-w-0">
-            <span className="text-xs sm:text-sm font-black text-[#151515] truncate">
-              ₹{product.price}
-            </span>
+            <span className="text-base font-black text-[#151515] tracking-tight">₹{product.price}</span>
             {product.isMeal && (
-              <span className="text-[9px] font-bold text-[#FF6B00] bg-orange-50 px-1 py-0.2 rounded border border-orange-200/60 hidden xs:inline">
-                Meal
-              </span>
+              <span className="text-[9px] font-bold text-[#FF6B00] bg-orange-50 px-1 rounded border border-orange-200/60">Meal</span>
             )}
           </div>
 
-          {/* ADD Button / Quantity Stepper */}
           <div className="shrink-0">
-            {quantity === 0 ? (
+            {soldOut ? (
+              <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-400 text-[10.5px] font-black uppercase tracking-wide border border-gray-200">
+                Sold out
+              </span>
+            ) : quantity === 0 ? (
               <button
                 onClick={handleAdd}
-                className="px-3 py-1 bg-[#FF6B00] hover:bg-orange-600 text-white rounded-lg text-[11px] font-black uppercase tracking-wider shadow-xs shadow-orange-500/20 active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
+                className="h-8 pl-3.5 pr-3 bg-[#FF6B00] hover:bg-orange-600 text-white rounded-full text-[11.5px] font-black uppercase tracking-wider shadow-md shadow-orange-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
                 aria-label={`Add ${product.name} to cart`}
               >
-                <span>ADD</span>
-                <Plus className="w-3 h-3 stroke-[2.5]" />
+                <span>Add</span>
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
               </button>
             ) : (
-              <div className="inline-flex items-center bg-[#151515] text-white rounded-lg border border-zinc-700 shadow-2xs text-[11px] sm:text-xs font-bold px-1 py-0.5">
-                <button
-                  onClick={handleDecrement}
-                  className="p-1 hover:text-[#FF6B00] active:scale-90 transition cursor-pointer"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[2.5]" />
+              <div className="h-8 inline-flex items-center bg-[#151515] text-white rounded-full shadow-md text-xs font-bold px-1">
+                <button onClick={handleDecrement} className="w-6 h-6 flex items-center justify-center rounded-full hover:text-[#FF6B00] active:scale-90 transition cursor-pointer" aria-label="Decrease quantity">
+                  <Minus className="w-3 h-3 stroke-[3]" />
                 </button>
-                <span className="px-1.5 font-black text-xs min-w-[18px] text-center">
-                  {quantity}
-                </span>
-                <button
-                  onClick={handleIncrement}
-                  className="p-1 hover:text-[#FF6B00] active:scale-90 transition cursor-pointer"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[2.5]" />
+                <span className="px-1 font-black text-xs min-w-[18px] text-center">{quantity}</span>
+                <button onClick={handleIncrement} className="w-6 h-6 flex items-center justify-center rounded-full hover:text-[#FF6B00] active:scale-90 transition cursor-pointer" aria-label="Increase quantity">
+                  <Plus className="w-3 h-3 stroke-[3]" />
                 </button>
               </div>
             )}

@@ -3,7 +3,7 @@ import { useCart } from '../providers/CartProvider';
 import { Button } from '@/design-system/components/buttons/Button/Button';
 import { X } from 'lucide-react';
 import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 
 export const DeliveryCard = () => {
   const { deliveryDetails, setDeliveryDetails } = useCart();
@@ -78,7 +78,7 @@ export const DeliveryCard = () => {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Room / Classroom</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Location</label>
                 <input
                   type="text"
                   value={tempDetails.roomNumber}

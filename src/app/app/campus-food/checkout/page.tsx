@@ -8,7 +8,6 @@ import {
   Store, 
   Clock, 
   CreditCard, 
-  Banknote, 
   ShieldCheck, 
   AlertCircle,
   ArrowRight,
@@ -28,6 +27,9 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { fetchBootstrapConfig } from '@/features/bootstrap/services/bootstrapService';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
+import { usePickupChoice } from '@/features/food/store/usePickupChoice';
+import { PickupTimePicker } from '@/features/food/components/PickupTimePicker';
+import { useFoodLiveSync } from '@/features/food/hooks/useFoodLiveSync';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { cleanStudentName } from '@/features/food/components/FoodStudentHeader';
@@ -62,11 +64,14 @@ export default function FoodCheckoutPage() {
     clearCart
   } = useFoodCart();
 
+  const { notice: stockNotice, dismiss: dismissStockNotice } = useFoodLiveSync(15000);
   const student = useStudent();
   const profile = student?.profile;
   const academicRecord = student?.academicRecord;
   const isProfileCompleted = Boolean(student?.isProfileCompleted);
 
+  // Always call the LATEST handler after the profile popup finishes (an old closure still thinks the profile is incomplete and reopens the popup)
+  const latestConfirmOrder = React.useRef<() => void>(() => {});
   const handleOpenAcademicModal = (onSuccess?: () => void) => {
     if (student && typeof student.openAcademicModal === 'function') {
       student.openAcademicModal(onSuccess);
@@ -77,6 +82,7 @@ export default function FoodCheckoutPage() {
   const { user } = useAuthSession();
 
   const [paymentMethod, setPaymentMethod] = useState<FoodPaymentMethod>('ONLINE_UPI');
+  const { choice: pickupChoice, setChoice: setPickupChoice } = usePickupChoice();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -115,7 +121,6 @@ export default function FoodCheckoutPage() {
   const academicYear = academicRecord?.academic_years?.name || (academicRecord?.academic_years as any)?.label || academicRecord?.academic_year_id || '';
   const sectionName = academicRecord?.sections?.name || (academicRecord?.section_id ? `Section ${academicRecord.section_id}` : '');
   const blockName = academicRecord?.blocks?.name || academicRecord?.block_id || '';
-  const classroomName = academicRecord?.classrooms?.name || academicRecord?.classroom_id || '';
 
   const hasMissingProfileFields = !isProfileCompleted;
 
@@ -163,7 +168,7 @@ export default function FoodCheckoutPage() {
 
         if (!isProfileCompleted) {
       handleOpenAcademicModal(() => {
-        handleConfirmOrder();
+        latestConfirmOrder.current();
       });
       return;
     }
@@ -191,6 +196,7 @@ if (!isOrdersEnabled) {
         idempotencyKey: idempotencyKeyRef.current,
         studentName,
         studentPhone: phoneNumber,
+        pickupSlot: pickupChoice || undefined,
       });
 
       const resData = createRes.data || createRes;
@@ -201,14 +207,12 @@ if (!isOrdersEnabled) {
         throw new Error(createRes.error?.message || 'Failed to initialize food order.');
       }
 
-      // Clear cart from local state
-      clearCart();
-
       // Target redirect route
       const destinationId = checkoutData?.id || orderData?.id || orderData?.order_number || orderData?.orderNumber;
 
       // Case A: Pay at Counter (CASH_AT_COUNTER)
       if (paymentMethod === 'CASH_AT_COUNTER' || !resData.requiresPayment) {
+        clearCart();
         const orderPayload = {
           ...(orderData || {}),
           checkout_id: checkoutData?.id,
@@ -251,6 +255,7 @@ if (!isOrdersEnabled) {
           providerOrderId: paymentInfo.providerOrderId,
           providerPaymentId: `mock_pay_${Date.now()}`,
         });
+        clearCart();
 
         const verifiedOrder = {
           ...orderData,
@@ -301,6 +306,7 @@ if (!isOrdersEnabled) {
               providerPaymentId: response.razorpay_payment_id,
               providerSignature: response.razorpay_signature,
             });
+            clearCart();
 
             const verifiedOrder = {
               ...orderData,
@@ -351,7 +357,7 @@ if (!isOrdersEnabled) {
 
       const rzp = new (window as any).Razorpay(options);
       rzp.on('payment.failed', function (resp: any) {
-        setErrorMessage(resp.error?.description || 'Payment failed. Please try another UPI app or select Pay at Counter.');
+        setErrorMessage(resp.error?.description || 'Payment failed. Please try another UPI app and pay again.');
         setIsSubmitting(false);
         isRequestInFlight.current = false;
       });
@@ -364,6 +370,7 @@ if (!isOrdersEnabled) {
       isRequestInFlight.current = false;
     }
   };
+  latestConfirmOrder.current = handleConfirmOrder;
 
   if (items.length === 0) {
     return null;
@@ -371,6 +378,12 @@ if (!isOrdersEnabled) {
 
   return (
     <div className="w-full flex flex-col pb-36 select-none relative min-h-screen bg-white">
+      {stockNotice && (
+        <div className="mt-2 mb-1 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] font-semibold text-amber-900 flex items-start justify-between gap-2">
+          <span>{stockNotice}</span>
+          <button onClick={dismissStockNotice} className="shrink-0 font-black text-amber-700" aria-label="Dismiss">✕</button>
+        </div>
+      )}
       {/* 1. TOP HEADER */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
@@ -573,13 +586,16 @@ if (!isOrdersEnabled) {
           </div>
         </section>
 
+        {/* Pickup time */}
+        <PickupTimePicker vendorIds={vendorGroups.map((g) => g.vendorId)} value={pickupChoice} onChange={setPickupChoice} />
+
         {/* 3. Payment Method Selection (Part 4) */}
         <section className="flex flex-col gap-2.5">
           <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 px-0.5">
             Select Payment Method
           </span>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5">
             {/* Option A: Online UPI (Recommended) */}
             <button
               type="button"
@@ -612,35 +628,10 @@ if (!isOrdersEnabled) {
               </div>
             </button>
 
-            {/* Option B: Pay Cash at Counter */}
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('CASH_AT_COUNTER')}
-              className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
-                paymentMethod === 'CASH_AT_COUNTER'
-                  ? 'bg-orange-50/90 border-[#FF6B00] shadow-2xs ring-1 ring-[#FF6B00]'
-                  : 'bg-white border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                paymentMethod === 'CASH_AT_COUNTER'
-                  ? 'bg-[#FF6B00] text-white shadow-2xs'
-                  : 'bg-gray-100 text-gray-500'
-              }`}>
-                <Banknote className="w-4 h-4 stroke-[2.2]" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-[#151515]">
-                    Pay at Counter (Cash/POS)
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-gray-500 font-medium mt-0.5 leading-snug">
-                  Pay directly to staff upon pickup. Token marked paid upon staff confirmation.
-                </p>
-              </div>
-            </button>
           </div>
+          <p className="text-[10.5px] font-semibold text-gray-500 text-center">
+            Orders paid online cannot be cancelled or refunded once the payment is done.
+          </p>
         </section>
 
         {/* 4. Order Summary Card */}
@@ -668,7 +659,7 @@ if (!isOrdersEnabled) {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3.5 bg-white/95 backdrop-blur-xl border-t border-gray-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] z-40 flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">
-            {paymentMethod === 'ONLINE_UPI' ? 'Pay Online' : 'Pay at Counter'}
+            Pay Online
           </span>
           <span className="text-xl sm:text-2xl font-black text-[#151515] tracking-tight mt-0.5">
             ₹{displayTotal}
@@ -677,7 +668,7 @@ if (!isOrdersEnabled) {
 
         <button
           onClick={handleConfirmOrder}
-          disabled={isSubmitting || items.length === 0 || !isOrdersEnabled}
+          disabled={isSubmitting || items.length === 0 || !isOrdersEnabled || !pickupChoice}
           className={`flex-1 max-w-[240px] py-3.5 px-5 rounded-2xl transition-all text-white text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 ${
             !isOrdersEnabled 
               ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed shadow-none' 

@@ -12,7 +12,7 @@ import toast from 'react-hot-toast';
 import { getPdfPageCount, getPdfPageCountFromBuffer } from '../utils/pdfParser';
 import { useFileUploadStore } from '@/features/services/store/useFileUploadStore';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 type FlowState = 'idle' | 'analyzing' | 'analysis_completed' | 'selecting_options' | 'calculating_price' | 'ready_for_cart' | 'uploading' | 'completed' | 'failed' | 'oversized';
 
@@ -579,7 +579,7 @@ export const CodeTantraUploadFlow = () => {
                     isApplyingOffer={isApplyingOffer}
                   />
 
-                  <ClassroomDeliveryBanner variant="full" />
+                  <DeliveryBanner variant="full" />
                 </div>
               )}
 

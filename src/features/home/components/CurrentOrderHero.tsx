@@ -68,12 +68,28 @@ export const CurrentOrderHero = ({ orders, onTrackOrder, onRefresh, refreshingOr
 
             {/* Bottom Row */}
             <div className="flex flex-row flex-nowrap justify-between items-center mt-auto h-[44px] gap-2 overflow-hidden">
-              <div className="flex flex-row items-center justify-between bg-orange-50/50 border border-orange-100/60 px-2 sm:px-3 h-[44px] flex-1 rounded-[16px] min-w-0 overflow-hidden">
-                <span className="text-[12px] font-bold text-[#FF6B00] tracking-tight mr-1 shrink-0 flex items-center gap-1">
-                  <span>📦</span> Delivery
-                </span>
-                <span className="text-[13px] font-bold text-gray-900 whitespace-nowrap tracking-tight overflow-hidden text-ellipsis">{formattedEta}</span>
-              </div>
+              {(() => {
+                const mode = (order as any)?.fulfilment_mode || (order as any)?.fulfilmentMode;
+                const block = (order as any)?.delivery_block || (order as any)?.deliveryBlock;
+                const isPickup = mode === 'quick_print' || mode === 'ravi_xerox';
+                const badgeLabel = isPickup ? 'Pickup' : 'Delivery';
+                const badgeValue =
+                  mode === 'quick_print'
+                    ? 'Campus Shop'
+                    : mode === 'ravi_xerox'
+                      ? 'Ravi Xerox'
+                      : mode === 'next_day_block' && block
+                        ? `Block ${block}`
+                        : formattedEta;
+                return (
+                  <div className="flex flex-row items-center justify-between bg-orange-50/50 border border-orange-100/60 px-2 sm:px-3 h-[44px] flex-1 rounded-[16px] min-w-0 overflow-hidden">
+                    <span className="text-[12px] font-bold text-[#FF6B00] tracking-tight mr-1 shrink-0 flex items-center gap-1">
+                      <span>{isPickup ? '📍' : '📦'}</span> {badgeLabel}
+                    </span>
+                    <span className="text-[13px] font-bold text-gray-900 whitespace-nowrap tracking-tight overflow-hidden text-ellipsis">{badgeValue}</span>
+                  </div>
+                );
+              })()}
               <div className="flex items-center gap-1.5 shrink-0">
                 {onRefresh && (
                   <button

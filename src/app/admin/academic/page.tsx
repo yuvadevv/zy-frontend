@@ -13,7 +13,6 @@ const ENTITIES = [
   { id: 'semesters', label: 'Semesters', fields: ['academic_year_id', 'label', 'value', 'status'] },
   { id: 'sections', label: 'Sections', fields: ['name', 'status'] },
   { id: 'blocks', label: 'Blocks', fields: ['college_id', 'name', 'status'] },
-  { id: 'classrooms', label: 'Classrooms', fields: ['block_id', 'name', 'status'] },
   { id: 'subjects', label: 'Subjects', fields: ['branch_id', 'semester_id', 'code', 'name', 'status'] },
 ];
 
@@ -182,7 +181,7 @@ export default function AcademicManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">Academic Setup</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage colleges, branches, classrooms, and more.</p>
+          <p className="text-sm text-gray-500 mt-1">Manage colleges, branches, blocks, and more.</p>
         </div>
         <button onClick={openAddModal} className="flex items-center space-x-2 px-4 py-2 bg-black text-white rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors">
           <Plus className="w-4 h-4" />

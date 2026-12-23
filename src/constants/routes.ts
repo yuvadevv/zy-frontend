@@ -23,14 +23,12 @@ export const APP_ROUTES = {
   FOOD: {
     LANDING: '/app/campus-food',
     STALL: '/app/campus-food/stall',
-    MESS: '/app/campus-food/mess',
     PRODUCT_DETAIL: (id: string) => `/app/campus-food/${id}`,
     CART: '/app/campus-food/cart',
     CHECKOUT: '/app/campus-food/checkout',
     ORDER_CONFIRMATION: (id: string) => `/app/campus-food/orders/${id}`,
   },
   CAMPUS_FOOD: '/app/campus-food',
-  CAMPUS_FOOD_MESS: '/app/campus-food/mess',
   CHECKOUT: '/app/checkout',
   ORDERS: {
     LIST: '/app/orders',

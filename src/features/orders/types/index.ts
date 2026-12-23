@@ -30,8 +30,8 @@ export interface PrintConfiguration {
 }
 
 export interface DeliveryInformation {
-  deliveryType: 'classroom' | 'pickup' | 'hostel';
-  classroom?: string;
+  deliveryType: 'campus' | 'pickup' | 'hostel';
+  room?: string;
   department?: string;
   building?: string;
   floor?: string;

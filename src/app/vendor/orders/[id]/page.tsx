@@ -296,7 +296,7 @@ export default function VendorOrderDetails() {
         </div>
         <div>
           <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-2">Delivery Info</p>
-          <p className="font-semibold text-gray-900 flex items-center gap-2"><MapPin className="w-4 h-4 text-gray-400" /> {order?.delivery?.type || 'Classroom'} Delivery</p>
+          <p className="font-semibold text-gray-900 flex items-center gap-2"><MapPin className="w-4 h-4 text-gray-400" /> {order?.delivery?.type || 'Campus'} Delivery</p>
           <p className="text-sm text-gray-600 mt-1">Building: {order?.delivery?.building || 'Not specified'}</p>
           <p className="text-sm text-gray-600 mt-1">Room: {order?.delivery?.room || 'Not specified'}</p>
         </div>
