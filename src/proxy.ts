@@ -85,7 +85,10 @@ export async function proxy(request: NextRequest) {
   let refreshedTokens: { access_token: string; refresh_token: string } | null = null;
 
   // If access token is expired or missing, attempt to refresh using the refresh token cookie
-  if (!user) {
+  // Opening the app (/app/*) must never wait on a network call to the auth server: the page opens immediately and the
+  // client refreshes the session itself. Only the public pages (/, /login...) still refresh here so they can redirect.
+  const isAppRoute = request.nextUrl.pathname.startsWith('/app');
+  if (!user && !isAppRoute) {
     const refreshToken = request.cookies.get('bl_refresh_token')?.value;
     if (refreshToken) {
       const refreshed = await refreshSupabaseToken(refreshToken);
