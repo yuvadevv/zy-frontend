@@ -7,7 +7,7 @@ export function SplashScreen() {
     <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-background" {...motionPresets.fade}>
       <motion.div className="flex flex-col items-center" {...motionPresets.slideUp}>
         <div className="text-primary font-bold text-display tracking-tight">BLINTZY</div>
-        <p className="text-muted-foreground mt-4 text-label">Campus Printing. Delivered Smarter.</p>
+        <p className="text-muted-foreground mt-4 text-label">Campus Food & Printing. Zero Queue.</p>
       </motion.div>
     </motion.div>
   );

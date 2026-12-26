@@ -12,10 +12,10 @@ import { usePathname } from 'next/navigation';
 
 const navLinks = [
   { name: 'Services', href: '/#services', hash: 'services' },
-  { name: 'Workflow', href: '/#product', hash: 'product' },
+  { name: "KREYA'27", href: '/#kreya', hash: 'kreya' },
   { name: 'How It Works', href: '/#how-it-works', hash: 'how-it-works' },
-  { name: 'Why BLINTZY', href: '/#why-blintzy', hash: 'why-blintzy' },
-  { name: 'Ecosystem', href: '/#ecosystem', hash: 'ecosystem' },
+  { name: 'Coins', href: '/#coins', hash: 'coins' },
+  { name: 'Install', href: '/#install', hash: 'install' },
   { name: 'FAQ', href: '/#faq', hash: 'faq' },
 ];
 
@@ -171,7 +171,7 @@ export function Navbar() {
               onClick={handleRestrictedAction}
               className="group inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#FF6B00] hover:bg-[#e05e00] transition-all px-4 py-2.5 rounded-full shadow-[0_4px_14px_rgba(255,107,0,0.25)] hover:shadow-[0_6px_20px_rgba(255,107,0,0.35)] active:scale-95"
             >
-              <span>Start Printing</span>
+              <span>Open App</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
@@ -235,7 +235,7 @@ export function Navbar() {
                 }}
                 className="text-base font-bold text-center text-white bg-[#FF6B00] hover:bg-[#e05e00] transition-colors py-3.5 rounded-xl shadow-md"
               >
-                Start Printing Now
+                Open App
               </Link>
             </div>
           </motion.div>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
 const defaultUrl = "https://www.blintzy.com";
+// Note: keep this host the same one the site redirects to, so canonicals and the sitemap agree
 
 export const siteConfig = {
   name: "BLINTZY",
-  description: "BLINTZY is a smart campus printing and academic document service that helps students upload, print, access manuals, obtain hall tickets, and receive documents conveniently.",
+  description: "BLINTZY is the campus app for Ramachandra College of Engineering (RCE), Eluru: order food from campus canteens and KREYA'27 stalls, print documents and lab manuals, get them delivered, and earn coins by referring friends.",
   url: defaultUrl,
   ogImage: `${defaultUrl}/images/og-image.jpg`, // Assuming we place a good image here
   links: {
@@ -23,7 +24,7 @@ type ConstructMetadataProps = {
 };
 
 export function constructMetadata({
-  title = `${siteConfig.name} | Campus Printing & Academic Documents`,
+  title = `${siteConfig.name} | Campus Food, Printing & KREYA'27`,
   description = siteConfig.description,
   image = siteConfig.ogImage,
   icons = "/icon.png",

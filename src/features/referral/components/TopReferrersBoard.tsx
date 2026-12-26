@@ -38,6 +38,7 @@ export function TopReferrersBoard({ compact = false }: { compact?: boolean }) {
             className="inline-flex h-7 items-center gap-1 rounded-full border border-amber-200 bg-white px-2.5 text-[11px] font-bold text-amber-700 active:scale-95 disabled:opacity-60">
             <RefreshCw className={`h-3 w-3 ${busy ? 'animate-spin' : ''}`} />Refresh
           </button>
+          <Link href="/app/refer" className="inline-flex h-7 items-center gap-1 rounded-full bg-[#FF6B00] px-3 text-[11px] font-black text-white shadow-sm shadow-orange-300/60 active:scale-95">Refer &amp; Earn</Link>
           <Link href="/app/leaderboard" aria-label="Full leaderboard" className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-gray-500 border border-gray-200"><ChevronRight className="h-3.5 w-3.5" /></Link>
         </div>
       </div>

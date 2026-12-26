@@ -438,7 +438,7 @@ export function Campus3DHeroCanvas({
       drawPrism(-165, -60, 18, 18, 14, '#FFFFFF', '#EAEAEA', '#DADADA', 0);
       drawPrism(-165, -20, 18, 18, 14, '#FFFFFF', '#EAEAEA', '#DADADA', 0);
 
-      // Food Court Beacon (Amber Coming Soon)
+      // Food Court Beacon (Amber, live)
       const foodBeaconPos = project({ x: -140, y: 36, z: -40 });
       ctx.beginPath();
       ctx.arc(foodBeaconPos.x, foodBeaconPos.y, 4 * zoom, 0, Math.PI * 2);

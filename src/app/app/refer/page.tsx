@@ -53,6 +53,8 @@ const REASON_LABEL: Record<string, string> = {
   admin_adjust: 'Adjustment',
 };
 
+const INSTALL_LINK = 'https://blintzy.com/install';
+
 export default function ReferAndEarnPage() {
   const router = useRouter();
   const [coins, setCoins] = useState<CoinInfo | null>(null);
@@ -82,10 +84,8 @@ export default function ReferAndEarnPage() {
       const res = await workerClient.getReferralDetails();
       if (res) {
         setReferralCode(res.referral_code || '');
-        // Determine canonical base URL
-        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://blintzy.com';
-        const cleanBase = origin.includes('localhost') ? origin : 'https://blintzy.com';
-        setReferralLink(`${cleanBase}/signup?ref=${res.referral_code}`);
+        // Friends install the app first, then type the code when they sign up
+        setReferralLink(INSTALL_LINK);
         if (res.stats) {
           setStats(res.stats);
         }
@@ -131,22 +131,19 @@ export default function ReferAndEarnPage() {
 
   const handleShare = async () => {
     if (!referralLink) return;
-    const shareData = {
-      title: 'Join Blintzy — Campus Services & Printing',
-      text: `Hey! Join BLINTZY (campus food + printing) with my referral code ${referralCode} and we both earn coins:`,
-      url: referralLink
-    };
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch (err) {
-        // User cancelled share dialog
+    // The install link is inside the message itself, so every app (WhatsApp, SMS...) receives it
+    const message = `Hey! Install BLINTZY (campus food + printing) here: ${INSTALL_LINK}\nThen sign up and enter my referral code ${referralCode} — we both earn coins!`;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Join BLINTZY', text: message });
+        return;
       }
-    } else {
-      // Fallback to copy link
-      handleCopyLink();
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return; // user closed the share sheet
     }
+    // Browsers without a share sheet (desktop): open WhatsApp with the message, and copy it too
+    try { await navigator.clipboard.writeText(message); setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000); } catch {}
+    if (typeof window !== 'undefined') window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   };
 
   return (
@@ -210,6 +207,14 @@ export default function ReferAndEarnPage() {
                 </button>
               </div>
             </div>
+          </div>
+
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Install link to share</span>
+            <div className="mt-1.5 flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-orange-50 border border-orange-200">
+              <span className="text-sm font-extrabold text-orange-700 px-2 select-all">blintzy.com/install</span>
+            </div>
+            <p className="mt-1.5 text-[11px] text-gray-500 leading-snug">Friend taps the link, installs the app, signs up, then types your code above.</p>
           </div>
 
           {/* Action Row: Copy Link & Native Share */}

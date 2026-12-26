@@ -12,7 +12,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The server lets slow-refresh sessions through so the app opens fast; if the session turns out to be dead, go to login.
   useEffect(() => {
     const publicAppRoute = pathname === '/app/login' || pathname.startsWith('/app/otp');
-    if (!authLoading && !authUser && !publicAppRoute) window.location.replace('/login');
+    if (!authLoading && !authUser && !publicAppRoute) {
+      // Clear the server-side login cookies first. Otherwise the server still thinks we are signed in, bounces /login
+      // back to /app/home, and the screen flashes on and off in a loop.
+      const go = () => window.location.replace('/login');
+      fetch('/api/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }) })
+        .then(go, go);
+    }
   }, [authLoading, authUser, pathname]);
   const isOnboarding = pathname === '/app/onboarding';
   const isFoodRoute = pathname.startsWith('/app/campus-food');
