@@ -17,6 +17,7 @@ import { CampaignCarousel } from '@/features/home/components/CampaignCarousel';
 import { CampusFoodPromoBanner } from '@/features/home/components/CampusFoodPromoBanner';
 import { CampusFestSpecials } from '@/features/home/components/CampusFestSpecials';
 import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLauncher';
+import { TopReferrersBoard } from '@/features/referral/components/TopReferrersBoard';
 import { KreyaBanner } from '@/features/home/components/KreyaBanner';
 import { NotificationOptInBanner } from '@/components/notifications/NotificationOptInBanner';
 
@@ -125,6 +126,7 @@ export default function HomeDashboard() {
           <>
             <section><MultiServiceLauncher /></section>
             <section><KreyaBanner /></section>
+            <section><TopReferrersBoard compact /></section>
           </>
         );
       case 'campus_fest_hero':
