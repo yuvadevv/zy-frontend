@@ -5,14 +5,20 @@ import { OrderHistoryItem } from '../types';
 import { formatHistoryDate, formatHistoryCurrency } from '../utils/formatters';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderActionsMenu } from './OrderActionsMenu';
+import { FoodOrderCard } from './FoodOrderCard';
 import { APP_ROUTES } from '@/constants/routes';
-import { getClassroomDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo, parseOrderDeliverySnapshot } from '@/features/delivery/utils/deliveryInfo';
 
 interface OrderCardProps {
   order: OrderHistoryItem;
 }
 
 export const OrderCard = ({ order }: OrderCardProps) => {
+  if (order.kind === 'food' && order.food) return <FoodOrderCard order={order} />;
+  return <PrintOrderCard order={order} />;
+};
+
+const PrintOrderCard = ({ order }: OrderCardProps) => {
   const router = useRouter();
   const cardRef = useRef<HTMLDivElement>(null);
   const deliverySnapshot = parseOrderDeliverySnapshot(order as any);
@@ -49,13 +55,13 @@ export const OrderCard = ({ order }: OrderCardProps) => {
         ))}
       </div>
 
-      {/* Classroom Delivery Info */}
+      {/* Campus Delivery Info */}
       <div className="flex items-center justify-between bg-orange-50/60 border border-orange-100/90 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-800 pointer-events-none">
         <div className="flex items-center gap-1.5">
           <span>📦</span>
           <span>
             {order.status === 'delivered' 
-              ? 'Delivered to Classroom' 
+              ? 'Delivered' 
               : order.status === 'cancelled' || order.status === 'rejected'
               ? 'Cancelled'
               : `Expected: ${deliverySnapshot.deliveryLabel || deliverySnapshot.dateLabel}`}
@@ -63,7 +69,7 @@ export const OrderCard = ({ order }: OrderCardProps) => {
         </div>
         <div className="flex items-center gap-1 text-[11px] text-gray-500 font-medium">
           <span>🏫</span>
-          <span>{deliverySnapshot.location || 'Your Classroom'}</span>
+          <span>{deliverySnapshot.location || 'Your Block'}</span>
         </div>
       </div>
 

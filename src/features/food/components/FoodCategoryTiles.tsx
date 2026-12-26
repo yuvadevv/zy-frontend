@@ -3,7 +3,6 @@
 import React from 'react';
 import { FOOD_CATEGORIES } from '../config/categories';
 import { getFoodIllustrationDataUri } from '../utils/foodIllustrations';
-import { Sparkles } from 'lucide-react';
 
 interface FoodCategoryTilesProps {
   selectedCategoryId: string;
@@ -76,6 +75,7 @@ export const FoodCategoryTiles: React.FC<FoodCategoryTilesProps> = ({
                   alt={category.label}
                   className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
                   loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = getFoodIllustrationDataUri(category.id, category.label);
                   }}

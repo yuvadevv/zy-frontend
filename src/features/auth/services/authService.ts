@@ -76,7 +76,7 @@ export const authService = {
     step1Data: OnboardingStep1Data,
     step2Data: OnboardingStep2Data,
     mappedSemesterId: string,
-    mappedClassroomId: string
+    _unused?: string
   ) => {
     try {
       if (!step1Data.fullName?.trim()) {
@@ -108,8 +108,7 @@ export const authService = {
           study_year_id: step2Data.academicYearId,
           semester_id: mappedSemesterId || step2Data.academicYearId,
           section: step2Data.sectionId || null,
-          block_id: step2Data.blockId,
-          classroom_id: step2Data.classroomId || mappedClassroomId
+          block_id: step2Data.blockId
         })
       });
 

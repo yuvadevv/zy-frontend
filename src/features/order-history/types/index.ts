@@ -6,7 +6,7 @@ export interface HistorySearch {
   query: string;
 }
 
-export type HistoryFilterStatus = 'all' | OrderStatus;
+export type HistoryFilterStatus = 'all' | 'food' | OrderStatus;
 export type HistorySortOption = 'newest' | 'oldest' | 'highest_amount' | 'lowest_amount' | 'alphabetical' | 'recent_activity';
 
 export interface HistoryFilter {
@@ -50,6 +50,18 @@ export interface OrderHistoryItem {
   totalPages: number;
   totalAmount: number;
   deliveryDate?: string;
+  /** 'food' for campus-food orders; print orders leave this undefined */
+  kind?: 'print' | 'food';
+  food?: {
+    rawStatus: string;
+    orderNumber: string;
+    token: string;
+    pickupLabel?: string;
+    vendorName: string;
+    counter: string;
+    items: { name: string; quantity: number }[];
+    paymentStatus: string;
+  };
 }
 
 export interface OrderHistoryResponse {

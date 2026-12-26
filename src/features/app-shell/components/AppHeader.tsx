@@ -3,6 +3,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ShoppingCart } from 'lucide-react';
 import { useCart } from '@/features/cart/providers/CartProvider';
 import { APP_ROUTES } from '@/constants/routes';
+import { CoinChip } from '@/features/coins/components/CoinChip';
 
 export function AppHeader({ title }: { title: string }) {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export function AppHeader({ title }: { title: string }) {
   };
 
   return (
-    <header className="sticky top-0 z-0 flex flex-col justify-end w-full bg-[#FF6B00] text-white pt-safe h-[66px] pb-3 px-5 rounded-b-[28px]">
+    <header className="sticky top-0 z-0 flex flex-col justify-end w-full bg-[#FF6B00] text-white pt-safe h-[66px] pb-[18px] px-5 rounded-b-[28px]">
       <div className="flex items-center justify-between w-full relative z-10">
         <div className="flex items-center gap-2.5 z-10">
           {!isHome ? (
@@ -47,6 +48,7 @@ export function AppHeader({ title }: { title: string }) {
         )}
         
         <div className="flex items-center justify-end gap-2 z-10">
+          <CoinChip />
           {!isFoodRoute ? (
             <button 
               onClick={() => router.push(APP_ROUTES.CART)}

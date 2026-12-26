@@ -9,7 +9,7 @@ import { FeaturedServices } from './FeaturedServices';
 import { HelpCard } from './HelpCard';
 import { useServicesAnalytics } from '../analytics/useServicesAnalytics';
 import { useRouter } from 'next/navigation';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 interface ServicesLayoutProps {
   initialServices: Service[];
@@ -99,7 +99,7 @@ export const ServicesLayout = ({ initialServices, initialCategories, initialFeat
         )}
 
         <div className="px-4 mb-3 mt-1">
-          <ClassroomDeliveryBanner variant="compact" />
+          <DeliveryBanner variant="compact" />
         </div>
 
         <ServiceGrid 

@@ -4,101 +4,107 @@ import React from 'react';
 import { Package, Clock, MapPin, Edit2 } from 'lucide-react';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useRouter } from 'next/navigation';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
+import { useCheckout } from '@/features/checkout/providers/CheckoutProvider';
 
 export const DeliveryCard = () => {
   const { profile, academicRecord } = useStudent();
   const router = useRouter();
   const { deliveryInfo } = useDeliverySchedule();
+  let checkoutState: any = null;
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    checkoutState = useCheckout()?.state;
+  } catch {
+    checkoutState = null;
+  }
+  if (!checkoutState && typeof window !== 'undefined') {
+    try {
+      const saved = localStorage.getItem('blintzy_checkout_session');
+      if (saved) checkoutState = JSON.parse(saved);
+    } catch {}
+  }
+  const mode = checkoutState?.fulfilmentMode || 'quick_print';
+  const block = checkoutState?.deliveryBlock || 'A';
 
-  const collegeName = academicRecord?.colleges?.name || 'Campus';
-  const branchName = academicRecord?.branches?.name || academicRecord?.branches?.code || 'Department';
-  const yearName = academicRecord?.academic_years?.name || 'Year';
-  const blockName = academicRecord?.blocks?.name || 'Class Block';
-  const sectionName = academicRecord?.sections?.name || 'Section';
-  const roomName = academicRecord?.classrooms?.name || 'Room';
+  const isPickup = mode === 'quick_print' || mode === 'ravi_xerox';
+  const sectionTitle = isPickup ? 'Pickup Details' : 'Delivery Details';
 
-  const hasClassroomDetails = Boolean(academicRecord?.classrooms?.name || academicRecord?.sections?.name);
+  const methodTitle =
+    mode === 'quick_print'
+      ? 'Campus Quick Print'
+      : mode === 'ravi_xerox'
+        ? 'Ravi Xerox'
+        : 'Next-Day Block Delivery';
+
+  const methodSubtitle =
+    mode === 'quick_print'
+      ? 'Campus pickup'
+      : mode === 'ravi_xerox'
+        ? 'Outside-campus shop pickup.'
+        : 'Delivery to your selected college block.';
+
+  const locationLabel = isPickup ? 'Pickup Location' : 'Delivery Location';
+  const locationValue =
+    mode === 'quick_print'
+      ? 'Campus Xerox Shop'
+      : mode === 'ravi_xerox'
+        ? 'Ravi Xerox, beside the campus vehicle parking area, outside campus.'
+        : `Block ${block}`;
+
+  const collectionInstructions =
+    mode === 'quick_print'
+      ? 'Collect your completed printout directly from the Campus Xerox Shop.'
+      : mode === 'ravi_xerox'
+        ? 'Collect your completed printout directly from Ravi Xerox.'
+        : 'Your printed documents will be prepared and delivered to your selected college block for collection.';
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
+    <div className="bg-white border border-border rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col gap-3.5 font-['Poppins',sans-serif]">
       {/* Header */}
-      <div className="flex justify-between items-center pb-2 border-b border-border/50">
-        <div className="flex items-center gap-2 text-foreground font-black text-sm tracking-tight">
-          <div className="w-7 h-7 rounded-lg bg-orange-100 text-[#FF6B00] flex items-center justify-center shrink-0">
+      <div className="flex justify-between items-center pb-2.5 border-b border-border/50">
+        <div className="flex items-center gap-2.5 text-foreground font-bold text-sm tracking-tight">
+          <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#FF6B00] flex items-center justify-center shrink-0 border border-orange-100">
             <Package className="w-4 h-4" />
           </div>
-          <span>Delivery Details</span>
+          <span>{sectionTitle}</span>
         </div>
-        <button 
-          onClick={() => router.push('/app/profile/edit-delivery')}
-          className="text-xs text-[#FF6B00] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+        <button
+          type="button"
+          onClick={() => router.push('/app/services/hall-tickets')}
+          className="text-xs text-[#FF6B00] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
         >
           <Edit2 className="w-3 h-3" /> Change
         </button>
       </div>
 
-      {/* Direct Delivery Method & Expected Time */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div className="bg-muted/40 rounded-xl p-3 border border-border/40">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
-            Delivery Method
-          </span>
-          <span className="text-xs sm:text-sm font-extrabold text-foreground mt-0.5 block">
-            {deliveryInfo.deliveryMethod}
-          </span>
-        </div>
-
-        <div className="bg-orange-50/80 rounded-xl p-3 border border-orange-200/60">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-orange-800/80 block flex items-center gap-1">
-            <Clock className="w-3 h-3 text-[#FF6B00]" /> Expected Delivery
-          </span>
-          <span className="text-xs sm:text-sm font-black text-[#FF6B00] mt-0.5 block">
-            {deliveryInfo.targetDay}
-          </span>
-          <span className="text-[11px] text-orange-900/80 font-bold block mt-0.5">
-            {deliveryInfo.timeRange}
-          </span>
-        </div>
+      {/* Fulfilment Mode Summary */}
+      <div className="rounded-xl bg-orange-50/70 border border-orange-200/60 px-3.5 py-3">
+        <p className="text-sm font-bold text-foreground leading-snug">{methodTitle}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{methodSubtitle}</p>
       </div>
 
-      {/* Delivery Location / Classroom Info */}
-      <div className="flex flex-col bg-muted/20 p-3.5 rounded-xl border border-border/60">
-        <div className="flex items-start gap-2.5">
-          <MapPin className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Delivery Location:</span>
-              <span className="text-xs font-black text-foreground">Your Classroom</span>
-            </div>
-
-            <span className="font-semibold text-xs text-foreground mt-1">
-              {collegeName} • {branchName} ({yearName})
-            </span>
-            <span className="text-xs text-muted-foreground mt-0.5">
-              {blockName} • Section {sectionName} • Room {roomName}
-            </span>
-
-            {!hasClassroomDetails && (
-              <span className="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md mt-1.5 inline-block font-medium border border-amber-200/60">
-                Tip: Complete your academic profile room details to ensure exact desk delivery.
-              </span>
-            )}
-          </div>
-        </div>
-
-        {profile?.delivery_notes && (
-          <p className="text-xs text-muted-foreground mt-2.5 bg-background p-2 rounded-lg border border-border/50">
-            <span className="font-bold text-foreground">Delivery Notes:</span> {profile.delivery_notes}
+      {/* Location */}
+      <div className="flex items-start gap-2.5 rounded-xl bg-muted/30 border border-border/60 px-3.5 py-3">
+        <MapPin className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+        <div className="min-w-0">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            {locationLabel}
+          </span>
+          <p className="text-xs sm:text-sm font-semibold text-foreground mt-0.5 leading-snug">
+            {locationValue}
           </p>
-        )}
+        </div>
       </div>
 
-      {/* Mandatory Reassurance Message */}
-      <div className="bg-amber-50/60 border border-amber-200/50 rounded-xl px-3 py-2 text-center">
-        <p className="text-xs text-amber-900 font-semibold leading-relaxed">
-          "{deliveryInfo.reassurance}"
+      {/* Collection Instructions */}
+      <div className="rounded-xl bg-muted/20 border border-border/50 px-3.5 py-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+          Collection Instructions
+        </span>
+        <p className="text-xs text-foreground/90 mt-1 leading-relaxed">
+          {collectionInstructions}
         </p>
       </div>
     </div>

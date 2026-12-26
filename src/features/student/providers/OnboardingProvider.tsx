@@ -9,7 +9,6 @@ export interface Step2ReadableData {
   academicYearName: string;
   sectionName: string;
   blockName: string;
-  classroomName: string;
 }
 
 interface OnboardingContextType {

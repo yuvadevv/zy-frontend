@@ -44,7 +44,7 @@ export const ManualCard = ({ manual, onClick }: ManualCardProps) => {
           <span>🌐</span> {manual.language}
         </span>
         <span className="text-[11px] font-semibold text-[#FF6B00] bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-md inline-flex items-center gap-1 w-fit mt-0.5">
-          <span>📦</span> Tomorrow Morning Delivery • Classroom
+          <span>📦</span> Tomorrow Morning Delivery • Campus
         </span>
       </div>
 

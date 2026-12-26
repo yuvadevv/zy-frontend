@@ -44,7 +44,6 @@ export interface DeliveryInfo {
   location: string;
   block: string;
   floor: string;
-  classroom: string;
 }
 
 export interface CartSummary {

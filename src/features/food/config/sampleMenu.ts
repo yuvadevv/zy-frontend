@@ -13,7 +13,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_dum_biryani.jpg',
+    image: '/images/food/chicken_dum_biryani.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -27,7 +27,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_fry_biryani.jpg',
+    image: '/images/food/chicken_fry_biryani.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -41,7 +41,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_mughalai_biryani.jpg',
+    image: '/images/food/chicken_mughalai_biryani.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -55,7 +55,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'veg',
-    image: '/images/food/paneer_biryani.jpg',
+    image: '/images/food/paneer_biryani.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -69,7 +69,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'veg',
-    image: '/images/food/mushroom_biryani.jpg',
+    image: '/images/food/mushroom_biryani.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -83,7 +83,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/prawn_biryani.jpg',
+    image: '/images/food/prawn_biryani.svg',
     isAvailable: true,
     isPopular: false,
   },
@@ -99,7 +99,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_fried_rice.jpg',
+    image: '/images/food/chicken_fried_rice.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -113,7 +113,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/egg_fried_rice.jpg',
+    image: '/images/food/egg_fried_rice.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -127,7 +127,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'veg',
-    image: '/images/food/veg_fried_rice.jpg',
+    image: '/images/food/veg_fried_rice.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -143,7 +143,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_noodles.jpg',
+    image: '/images/food/chicken_noodles.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -157,7 +157,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/egg_noodles.jpg',
+    image: '/images/food/egg_noodles.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -171,7 +171,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'veg',
-    image: '/images/food/veg_noodles.jpg',
+    image: '/images/food/veg_noodles.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -187,7 +187,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_manchurian.jpg',
+    image: '/images/food/chicken_manchurian.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -201,7 +201,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chilli_chicken.jpg',
+    image: '/images/food/chilli_chicken.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -215,7 +215,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/chicken_65.jpg',
+    image: '/images/food/chicken_65.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -229,7 +229,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'non-veg',
-    image: '/images/food/pepper_chicken_dry.jpg',
+    image: '/images/food/pepper_chicken_dry.webp',
     isAvailable: true,
     isPopular: false,
   },
@@ -243,7 +243,7 @@ export const SAMPLE_FOOD_MENU: FoodProduct[] = [
     vendorName: VENDORS_CONFIG.CHOPSTICKS.name,
     counterLocation: VENDORS_CONFIG.CHOPSTICKS.counterLocation,
     dietary: 'veg',
-    image: '/images/food/veg_manchurian.jpg',
+    image: '/images/food/veg_manchurian.webp',
     isAvailable: true,
     isPopular: true,
   },
@@ -255,18 +255,18 @@ export function getProductFallbackImage(productId?: string, categoryId?: string,
     if (item?.image) return item.image;
   }
   const cleanName = (name || '').toLowerCase();
-  if (cleanName.includes('dum biryani')) return '/images/food/chicken_dum_biryani.jpg';
-  if (cleanName.includes('fry biryani')) return '/images/food/chicken_fry_biryani.jpg';
-  if (cleanName.includes('mughalai')) return '/images/food/chicken_mughalai_biryani.jpg';
-  if (cleanName.includes('paneer biryani')) return '/images/food/paneer_biryani.jpg';
-  if (cleanName.includes('mushroom biryani')) return '/images/food/mushroom_biryani.jpg';
-  if (cleanName.includes('prawn biryani')) return '/images/food/prawn_biryani.jpg';
-  if (cleanName.includes('fried rice')) return '/images/food/chicken_fried_rice.jpg';
-  if (cleanName.includes('noodle')) return '/images/food/chicken_noodles.jpg';
-  if (cleanName.includes('manchurian')) return '/images/food/chicken_manchurian.jpg';
-  if (cleanName.includes('65')) return '/images/food/chicken_65.jpg';
-  if (cleanName.includes('chilli')) return '/images/food/chilli_chicken.jpg';
-  if (cleanName.includes('pepper')) return '/images/food/pepper_chicken_dry.jpg';
+  if (cleanName.includes('dum biryani')) return '/images/food/chicken_dum_biryani.webp';
+  if (cleanName.includes('fry biryani')) return '/images/food/chicken_fry_biryani.webp';
+  if (cleanName.includes('mughalai')) return '/images/food/chicken_mughalai_biryani.webp';
+  if (cleanName.includes('paneer biryani')) return '/images/food/paneer_biryani.webp';
+  if (cleanName.includes('mushroom biryani')) return '/images/food/mushroom_biryani.webp';
+  if (cleanName.includes('prawn biryani')) return '/images/food/prawn_biryani.svg';
+  if (cleanName.includes('fried rice')) return '/images/food/chicken_fried_rice.webp';
+  if (cleanName.includes('noodle')) return '/images/food/chicken_noodles.webp';
+  if (cleanName.includes('manchurian')) return '/images/food/chicken_manchurian.webp';
+  if (cleanName.includes('65')) return '/images/food/chicken_65.webp';
+  if (cleanName.includes('chilli')) return '/images/food/chilli_chicken.webp';
+  if (cleanName.includes('pepper')) return '/images/food/pepper_chicken_dry.webp';
   return '/images/food/chopsticks_cover.webp';
 }
 

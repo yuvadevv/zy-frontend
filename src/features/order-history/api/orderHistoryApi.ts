@@ -12,10 +12,19 @@ export const orderHistoryApi = {
     filter?: HistoryFilter,
     sort: HistorySortOption = 'newest'
   ): Promise<OrderHistoryResponse> => {
+    let printError: unknown = null;
     try {
       // Fetch real orders from backend
-      const response = await workerClient.getOrders();
+      const [response, foodResponse] = await Promise.all([
+        workerClient.getOrders().catch((e: unknown) => { printError = e; return { orders: [] as any[] }; }),
+        workerClient.getFoodOrders().catch(() => ({ orders: [] as any[] })),
+      ]);
       const realOrders = response.orders || [];
+      const foodOrders: any[] = (foodResponse?.data?.orders || foodResponse?.orders || []).filter(
+        (fo: any) => String(fo.order_status || '').toLowerCase() !== 'payment_pending'
+      );
+      // Only fail the screen when BOTH lists failed
+      if (printError && foodOrders.length === 0 && realOrders.length === 0) throw printError;
 
       // Map backend orders to frontend OrderHistoryItem format
       const mappedOrders: OrderHistoryItem[] = realOrders.map((ro: any) => ({
@@ -29,14 +38,36 @@ export const orderHistoryApi = {
         documentNames: ['Order Document'],
       }));
 
+      const mappedFood: OrderHistoryItem[] = foodOrders.map((fo: any) => ({
+        id: fo.order_number || fo.id,
+        status: 'pending' as any,
+        kind: 'food' as const,
+        createdAt: new Date(fo.created_at).toISOString(),
+        totalAmount: Number(fo.grand_total) || 0,
+        totalCopies: (fo.items || []).reduce((n: number, i: any) => n + (i.quantity || 0), 0),
+        totalPages: 0,
+        documentNames: (fo.items || []).map((i: any) => `${i.quantity} × ${i.product_name}`),
+        food: {
+          rawStatus: String(fo.order_status || ''),
+          orderNumber: fo.order_number || fo.id,
+          token: fo.token_number || '',
+          pickupLabel: fo.pickup_slot_label || '',
+          vendorName: fo.vendor_name || 'Campus Food',
+          counter: fo.counter_location || '',
+          items: (fo.items || []).map((i: any) => ({ name: i.product_name, quantity: i.quantity })),
+          paymentStatus: String(fo.payment_status || ''),
+        },
+      }));
+
       // Remove mock orders to ensure strict data isolation
-      let results = [...mappedOrders];
+      let results = [...mappedOrders, ...mappedFood];
 
       // Apply Search
       if (search?.query) {
         const q = search.query.toLowerCase();
         results = results.filter(order => 
-          order.id.toLowerCase().includes(q) || 
+          order.id.toLowerCase().includes(q) ||
+          (order.food && (order.food.vendorName.toLowerCase().includes(q) || order.food.token.toLowerCase().includes(q))) ||
           order.documentNames.some(name => name.toLowerCase().includes(q)) ||
           order.status.toLowerCase().includes(q)
         );
@@ -45,10 +76,12 @@ export const orderHistoryApi = {
       // Apply Filter
       if (filter) {
         if (filter.status !== 'all') {
-          if (filter.status === 'accepted') {
-            results = results.filter(o => ['pending', 'accepted', 'printing', 'binding', 'quality_check', 'packed', 'ready_for_pickup', 'out_for_delivery'].includes(o.status));
+          if (filter.status === 'food') {
+            results = results.filter(o => o.kind === 'food');
+          } else if (filter.status === 'accepted') {
+            results = results.filter(o => o.kind !== 'food' && ['pending', 'accepted', 'printing', 'binding', 'quality_check', 'packed', 'ready_for_pickup', 'out_for_delivery'].includes(o.status));
           } else {
-            results = results.filter(o => o.status === filter.status);
+            results = results.filter(o => o.kind !== 'food' && o.status === filter.status);
           }
         }
         

@@ -65,7 +65,7 @@ export function CTA() {
               variants={fadeInUp}
               className="text-base sm:text-lg text-[#A3A3A3] mb-8 max-w-2xl mx-auto leading-relaxed"
             >
-              Upload documents from anywhere, choose custom print specs, and receive them delivered right to your classroom desk before class begins.
+              Upload documents from anywhere, choose custom print specs, and receive them delivered right to your block desk before class begins.
             </motion.p>
 
             {/* Action Buttons */}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { UploadCloud, FileText } from 'lucide-react';
 import { PdfScanner } from './PdfScanner';
 import { PrintConfig } from '@/features/manuals/types';
@@ -15,7 +15,7 @@ import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
 import { useSupport } from '@/hooks/useSupport';
 import { MessageCircle, Check, ArrowRight } from 'lucide-react';
 import { openWhatsAppChat } from '@/utils/whatsapp';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 interface DocumentUploadFlowProps {
   title: string;
@@ -76,10 +76,24 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
   };
   
   const [appliedOffer, setAppliedOffer] = useState<string | null>(null);
+  const [fulfilmentMode, setFulfilmentMode] = useState<'quick_print' | 'next_day_block' | 'ravi_xerox'>('quick_print');
+  const [deliveryBlock, setDeliveryBlock] = useState<'A' | 'B' | 'C'>('A');
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('blintzy_checkout_session');
+      const prev = raw ? JSON.parse(raw) : {};
+      localStorage.setItem('blintzy_checkout_session', JSON.stringify({
+        ...prev,
+        fulfilmentMode,
+        deliveryBlock: fulfilmentMode === 'next_day_block' ? deliveryBlock : null
+      }));
+    } catch {}
+  }, [fulfilmentMode, deliveryBlock]);
   const queryClient = useQueryClient();
 
   const { data: pricingResponse, isFetching: isPricingFetching } = useQuery({
-    queryKey: ['pricing', documentId, pageCount, config, appliedOffer],
+    queryKey: ['pricing', documentId, pageCount, config, appliedOffer, fulfilmentMode],
     queryFn: () => workerClient.calculatePricing({
       items: [{
         id: 'preview',
@@ -88,7 +102,8 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
         pages: pageCount,
         printOptions: config
       }],
-      deliveryMethod: 'delivery',
+      fulfilmentMode,
+      deliveryMethod: fulfilmentMode === 'next_day_block' ? 'delivery' : 'pickup',
       offerCode: appliedOffer || undefined
     }),
     enabled: !!documentId && !!pageCount,
@@ -270,7 +285,75 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
                   />
                 </div>
                 
-                <ClassroomDeliveryBanner variant="full" className="mb-6" />
+                {/* Three-Mode Fulfilment Selector */}
+                <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3 mb-6 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-black text-[#151515]">Select Printing Fulfilment</h3>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        Note: Prices vary by fulfilment option — please check your total above.
+                      </p>
+                    </div>
+                    {isPricingFetching && (
+                      <span className="text-[11px] font-bold text-[#FF6B00] animate-pulse">Updating price...</span>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    {([
+                      { id: 'quick_print', title: 'Campus Quick Print', desc: 'Print and collect from the Campus Xerox Shop.' },
+                      { id: 'next_day_block', title: 'Next-Day Block Delivery', desc: 'Prepared for collection at your selected college block.' },
+                      { id: 'ravi_xerox', title: 'Ravi Xerox', desc: 'Print and collect outside campus beside vehicle parking.' }
+                    ] as const).map((opt) => {
+                      const active = fulfilmentMode === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setFulfilmentMode(opt.id)}
+                          className={`w-full p-3.5 rounded-xl border text-left transition flex items-start gap-3 ${
+                            active
+                              ? 'border-[#FF6B00] bg-orange-50/60 ring-1 ring-[#FF6B00]'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <span
+                            className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                              active ? 'border-[#FF6B00]' : 'border-gray-300'
+                            }`}
+                          >
+                            {active && <span className="w-2 h-2 rounded-full bg-[#FF6B00]" />}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-black text-[#151515]">{opt.title}</div>
+                            <div className="text-[11px] text-gray-500 mt-0.5">{opt.desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {fulfilmentMode === 'next_day_block' && (
+                    <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-3">
+                      <span className="text-xs font-bold text-gray-700">Select College Block:</span>
+                      <div className="flex items-center gap-2">
+                        {(['A', 'B', 'C'] as const).map((blk) => (
+                          <button
+                            key={blk}
+                            type="button"
+                            onClick={() => setDeliveryBlock(blk)}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-black border transition ${
+                              deliveryBlock === blk
+                                ? 'bg-[#FF6B00] text-white border-[#FF6B00]'
+                                : 'bg-white text-gray-700 border-gray-300 hover:border-[#FF6B00]'
+                            }`}
+                          >
+                            Block {blk}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 {/* STEP 2 & STEP 3: Directly open WhatsApp on clicking Send Document on WhatsApp */}
                 {flowStep === 'configure' && (
@@ -278,7 +361,15 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
                     onClick={() => {
                       const waNumber = supportWhatsapp || process.env.NEXT_PUBLIC_BLINTZY_WHATSAPP_NUMBER || '919652929243';
                       const refCode = documentId ? documentId.slice(0, 8).toUpperCase() : 'UPLOAD';
-                      const msg = `Hi BLINTZY 👋\n\nI am sending my document for printing.\n\nUpload Ref: ${refCode}\nDocument: ${finalFile.name}\nPages: ${pageCount}\nCopies: ${config.copies}\nOptions: ${config.color ? 'Colour' : 'B&W'} • ${config.singleSided ? 'Single Sided' : 'Double Sided'} • ${config.bindingType || 'None'}\nEstimated Amount: ₹${pricingResponse?.summary?.grandTotal || breakdown.subtotal || 0}\n\n📎 Please upload your documents here on WhatsApp.\nI am attaching my original PDF file here.`;
+                      const pickupText =
+                        fulfilmentMode === 'quick_print'
+                          ? 'Campus Quick Print (Campus Xerox Shop)'
+                          : fulfilmentMode === 'ravi_xerox'
+                            ? 'Ravi Xerox (Outside Campus, Beside Vehicle Parking)'
+                            : `Block ${deliveryBlock} (Next-Day Delivery)`;
+                      const bindingLabel = config.bindingType && config.bindingType !== 'none' ? ` • ${config.bindingType}` : '';
+                      const totalAmt = Number(pricingResponse?.summary?.grandTotal || breakdown.subtotal || 0).toFixed(2);
+                      const msg = `👋 Hi BLINTZY! I want to place a printing order.\n\n📄 File: ${finalFile.name}\n📑 Pages: ${pageCount} | Copies: ${config.copies}\n🖨️ Print: ${config.color ? 'Color' : 'B&W'} • ${config.singleSided ? 'Single Sided' : 'Double Sided'}${bindingLabel}\n📍 Pickup: ${pickupText}\n💰 Estimated Total: ₹${totalAmt}\n🔖 Order Ref: ${refCode}\n\n📎 NOW, PLEASE ATTACH YOUR ORIGINAL PDF FILE HERE AND SEND IT.\n\n⚠️ Your order will be processed after we receive your PDF.`;
                       
                       setHasOpenedDocWhatsApp(true);
                       openWhatsAppChat(waNumber, msg);
@@ -293,12 +384,15 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
 
                 {flowStep === 'confirm_whatsapp' && (
                   <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
-                    <div className="text-center space-y-1">
-                      <h3 className="text-lg font-bold text-foreground">
-                        Have You Sent Your Document?
+                    <div className="text-center space-y-1.5">
+                      <h3 className="text-lg font-black text-[#151515]">
+                        One Last Step!
                       </h3>
-                      <p className="text-xs text-muted-foreground">
-                        Return to BLINTZY after attaching and sending your original document on WhatsApp.
+                      <p className="text-xs font-semibold text-gray-700">
+                        Your WhatsApp chat is ready.
+                      </p>
+                      <p className="text-xs text-[#FF6B00] font-bold">
+                        📎 Attach your original PDF file in WhatsApp and press Send to complete your request.
                       </p>
                     </div>
 

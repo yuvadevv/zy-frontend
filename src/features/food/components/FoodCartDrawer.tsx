@@ -47,12 +47,9 @@ export const FoodCartDrawer: React.FC<FoodCartDrawerProps> = ({ onOrderPlaced })
   const grandTotal = getGrandTotal();
 
   const handleCheckout = () => {
-    setIsPlacing(true);
-    setTimeout(() => {
-      placeOrder(paymentMethod);
-      setIsPlacing(false);
-      onOrderPlaced();
-    }, 400);
+    if (typeof window !== 'undefined') {
+      window.location.href = '/app/campus-food/checkout';
+    }
   };
 
   return (

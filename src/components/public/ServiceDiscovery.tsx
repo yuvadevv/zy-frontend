@@ -62,7 +62,7 @@ export function ServiceDiscovery() {
             transition={{ delay: 0.2 }}
             className="text-base sm:text-lg text-[#737373] leading-relaxed"
           >
-            BLINTZY unifies college life into one digital platform. Active today with academic printing and classroom delivery, and expanding into campus dining and transit services.
+            BLINTZY unifies college life into one digital platform. Active today with academic printing and campus delivery, and expanding into campus dining and transit services.
           </motion.p>
         </div>
 
@@ -186,7 +186,7 @@ export function ServiceDiscovery() {
           className="mt-12 text-center"
         >
           <p className="text-xs text-[#737373] max-w-2xl mx-auto">
-            <span className="font-bold text-[#171717]">Campus Transparency:</span> Academic document printing and classroom delivery are actively operating today. Campus Food and College Bus Tracking are planned campus services and clearly marked Coming Soon.
+            <span className="font-bold text-[#171717]">Campus Transparency:</span> Academic document printing and campus delivery are actively operating today. Campus Food and College Bus Tracking are planned campus services and clearly marked Coming Soon.
           </p>
         </motion.div>
 

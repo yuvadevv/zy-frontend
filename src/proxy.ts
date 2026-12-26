@@ -36,7 +36,9 @@ async function refreshSupabaseToken(refreshToken: string) {
         'apikey': supabaseAnonKey,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ refresh_token: refreshToken })
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      // Never hold the page (white screen) hostage to a slow auth server
+      signal: AbortSignal.timeout(1200)
     });
 
     if (res.ok) {
@@ -83,7 +85,10 @@ export async function proxy(request: NextRequest) {
   let refreshedTokens: { access_token: string; refresh_token: string } | null = null;
 
   // If access token is expired or missing, attempt to refresh using the refresh token cookie
-  if (!user) {
+  // Opening the app (/app/*) must never wait on a network call to the auth server: the page opens immediately and the
+  // client refreshes the session itself. Only the public pages (/, /login...) still refresh here so they can redirect.
+  const isAppRoute = request.nextUrl.pathname.startsWith('/app');
+  if (!user && !isAppRoute) {
     const refreshToken = request.cookies.get('bl_refresh_token')?.value;
     if (refreshToken) {
       const refreshed = await refreshSupabaseToken(refreshToken);
@@ -115,6 +120,13 @@ export async function proxy(request: NextRequest) {
   }
 
   // If user is not authenticated and tries to access protected /app route, redirect to login
+  // A refresh cookie exists but the quick server-side refresh did not finish (slow network / auth server): open the app
+  // anyway. The app refreshes the session itself and only sends the user to login if the refresh token is really dead.
+  const hasRefreshCookie = Boolean(request.cookies.get('bl_refresh_token')?.value);
+  if (!isPublicRoute && !user && hasRefreshCookie && request.nextUrl.pathname.startsWith('/app')) {
+    return NextResponse.next();
+  }
+
   if (!isPublicRoute && !user && request.nextUrl.pathname.startsWith('/app')) {
     const loginRedirect = NextResponse.redirect(new URL('/login', request.url));
     // If token exists but refresh failed (definitely invalid), clear cookies

@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { workerClient } from '@/lib/api/workerClient';
 import { mapManual } from '@/features/manuals/mappers';
 import { PriceBreakdown } from '@/features/cart/components/PriceBreakdown';
-import { ClassroomDeliveryBanner } from '@/features/delivery/components/ClassroomDeliveryBanner';
+import { DeliveryBanner } from '@/features/delivery/components/DeliveryBanner';
 
 function OptionsSelectionContent() {
   const router = useRouter();
@@ -233,7 +233,7 @@ function OptionsSelectionContent() {
             );
           })()}
           
-          <ClassroomDeliveryBanner variant="full" className="mt-4" />
+          <DeliveryBanner variant="full" className="mt-4" />
         </div>
         </>
         )}

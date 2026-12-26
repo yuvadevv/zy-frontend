@@ -122,10 +122,10 @@ export function ProductShowcase() {
     {
       id: 'delivery',
       badge: 'Step 3 • Logistics',
-      title: 'Classroom Desk Delivery',
-      desc: 'Skip campus print shop counter lines. Select your department, block, and room number. Finished orders are brought directly to your classroom.',
+      title: 'Campus Block Delivery',
+      desc: 'Skip campus print shop counter lines. Select your department, block, and room number. Finished orders are brought directly to your block.',
       screenTitle: 'Delivery Details',
-      screenSubtitle: 'Classroom Destination',
+      screenSubtitle: 'Block Destination',
       renderScreen: () => (
         <div className="p-4 flex flex-col h-full justify-between">
           <div className="space-y-3">
@@ -135,7 +135,7 @@ export function ProductShowcase() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#171717]">Classroom Destination</div>
+                  <div className="text-xs font-bold text-[#171717]">Block Destination</div>
                   <div className="text-[10px] text-[#737373]">Computer Science Engineering</div>
                 </div>
               </div>
@@ -155,7 +155,7 @@ export function ProductShowcase() {
             <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
               <Clock className="w-5 h-5 text-emerald-600 shrink-0" />
               <div>
-                <span className="text-xs font-bold text-emerald-900 block">Classroom Routing</span>
+                <span className="text-xs font-bold text-emerald-900 block">Block Routing</span>
                 <span className="text-[11px] text-emerald-700">Scheduled for Room Delivery</span>
               </div>
             </div>
@@ -171,7 +171,7 @@ export function ProductShowcase() {
       id: 'tracking',
       badge: 'Step 4 • Full Visibility',
       title: 'Live Order Tracking',
-      desc: 'Transparent step-by-step progress from order placement and printing through classroom delivery with distinct order IDs.',
+      desc: 'Transparent step-by-step progress from order placement and printing through campus delivery with distinct order IDs.',
       screenTitle: 'Order Details',
       screenSubtitle: 'Lifecycle Progress',
       renderScreen: () => (
@@ -211,7 +211,7 @@ export function ProductShowcase() {
           </div>
 
           <div className="w-full py-2.5 rounded-xl bg-[#F7F7F5] border border-[#EAEAEA] text-center text-xs font-semibold text-[#171717]">
-            Classroom Delivery
+            Campus Delivery
           </div>
         </div>
       ),
@@ -247,7 +247,7 @@ export function ProductShowcase() {
           </h2>
 
           <p className="text-base sm:text-lg text-[#737373] leading-relaxed">
-            The full BLINTZY printing flow—from your mobile phone to physical classroom delivery in four simple steps.
+            The full BLINTZY printing flow—from your mobile phone to physical campus delivery in four simple steps.
           </p>
         </div>
 

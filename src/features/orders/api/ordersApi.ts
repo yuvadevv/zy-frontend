@@ -40,7 +40,7 @@ export const ordersApi = {
     
     return Array.isArray(ordersList) ? ordersList.map((ro: any) => {
       const isRoomUUID = ro.delivery_room && /^[0-9a-f-]{36}$/i.test(ro.delivery_room);
-      const classroomDisplay = ro.classroom_name || (!isRoomUUID ? ro.delivery_room : null) || 'Room details unavailable';
+      const roomDisplay = (!isRoomUUID ? ro.delivery_room : null) || 'Room details unavailable';
       const buildingDisplay = ro.block_name || (ro.delivery_building && ro.delivery_building.length < 30 ? ro.delivery_building.trim() : 'Campus');
       const departmentDisplay = (ro.branch_name || ro.delivery_building || '').trim() || 'Pending';
 
@@ -52,12 +52,12 @@ export const ordersApi = {
         updatedAt: ro.updated_at ? new Date(ro.updated_at).toISOString() : new Date().toISOString(),
         items: [],
         deliveryInfo: {
-          deliveryType: ro.delivery_type || 'classroom',
-          classroom: classroomDisplay,
+          deliveryType: (ro.delivery_type === 'classroom' ? 'campus' : ro.delivery_type) || 'campus',
+          room: roomDisplay,
           department: departmentDisplay,
           building: buildingDisplay,
           floor: ro.floor || '',
-          roomNumber: ro.classroom_name || 'Pending',
+          roomNumber: ro.delivery_room || 'Pending',
           estimatedArrival: ro.estimated_delivery ? new Date(ro.estimated_delivery).toISOString() : new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
           deliveryInstructions: ro.delivery_instructions || ''
         },
@@ -99,7 +99,7 @@ export const ordersApi = {
       // BUG 2 FIX: Resolve room identifier from backend JOIN
       // Never expose raw database UUIDs. Fallback safely to 'Room details unavailable'
       const isRoomUUID = ro.delivery_room && /^[0-9a-f-]{36}$/i.test(ro.delivery_room);
-      const classroomDisplay = ro.classroom_name || (!isRoomUUID ? ro.delivery_room : null) || 'Room details unavailable';
+      const roomDisplay = (!isRoomUUID ? ro.delivery_room : null) || 'Room details unavailable';
       const buildingDisplay = ro.block_name || (ro.delivery_building && ro.delivery_building.length < 30 ? ro.delivery_building.trim() : 'Campus');
       const departmentDisplay = (ro.branch_name || ro.delivery_building || '').trim() || 'Pending';
 
@@ -133,12 +133,12 @@ export const ordersApi = {
           };
         }),
         deliveryInfo: {
-          deliveryType: ro.delivery_type || 'classroom',
-          classroom: classroomDisplay,
+          deliveryType: (ro.delivery_type === 'classroom' ? 'campus' : ro.delivery_type) || 'campus',
+          room: roomDisplay,
           department: departmentDisplay,
           building: buildingDisplay,
           floor: ro.floor || '',
-          roomNumber: ro.classroom_name || 'Pending',
+          roomNumber: ro.delivery_room || 'Pending',
           estimatedArrival: ro.estimated_delivery ? new Date(ro.estimated_delivery).toISOString() : new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
           deliveryInstructions: ro.delivery_instructions || ''
         },
@@ -165,8 +165,8 @@ export const ordersApi = {
         updatedAt: new Date().toISOString(),
         items: [],
         deliveryInfo: {
-          deliveryType: 'classroom',
-          classroom: 'Room details unavailable',
+          deliveryType: 'campus',
+          room: 'Room details unavailable',
           department: 'Pending',
           building: 'Campus',
           floor: '',

@@ -13,6 +13,7 @@ export interface StudentProfile {
 }
 
 export interface StudentAcademicRecord {
+  user_type?: 'student' | 'faculty';
   student_id: string;
   roll_number: string;
   admission_year?: string;
@@ -23,7 +24,6 @@ export interface StudentAcademicRecord {
   semester_id: string;
   section_id: string;
   block_id?: string;
-  classroom_id?: string;
   created_at?: string;
   updated_at?: string;
   
@@ -33,7 +33,6 @@ export interface StudentAcademicRecord {
   academic_years?: AcademicYear;
   sections?: Section;
   blocks?: AcademicEntity;
-  classrooms?: AcademicEntity;
 }
 
 // Master data types for the dropdowns

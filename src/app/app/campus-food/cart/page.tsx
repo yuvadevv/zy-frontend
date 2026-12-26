@@ -22,6 +22,11 @@ import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { SAMPLE_FOOD_MENU, getProductFallbackImage } from '@/features/food/config/sampleMenu';
 import { APP_ROUTES } from '@/constants/routes';
+import { useFoodLiveSync } from '@/features/food/hooks/useFoodLiveSync';
+import { maxQuantityFor } from '@/features/food/store/useFoodCart';
+
+// Fest orders go back to the KREYA'27 page, campus orders to the campus menu
+const backToMenu = () => (typeof window !== 'undefined' && sessionStorage.getItem('bl_food_origin') === 'kreya' ? '/app/kreya' : APP_ROUTES.CAMPUS_FOOD);
 
 export default function FoodCartPage() {
   const router = useRouter();
@@ -35,6 +40,7 @@ export default function FoodCartPage() {
     getVendorGroups
   } = useFoodCart();
 
+  const { notice, dismiss } = useFoodLiveSync(15000);
   const subtotal = getSubtotal();
   const grandTotal = getGrandTotal();
   const vendorGroups = getVendorGroups();
@@ -42,11 +48,13 @@ export default function FoodCartPage() {
   // Validate cart items against live catalogue data
   const validatedItems = useMemo(() => {
     return items.map((cartItem) => {
-      const liveProduct = SAMPLE_FOOD_MENU.find((p) => p.id === cartItem.productId);
+      // Live availability comes from the product snapshot that useFoodLiveSync keeps fresh
+      const max = maxQuantityFor(cartItem.product);
       return {
         ...cartItem,
-        isAvailable: liveProduct ? liveProduct.isAvailable : true,
-        catalogPrice: liveProduct ? liveProduct.price : cartItem.unitPrice,
+        maxQty: max,
+        isAvailable: max > 0,
+        catalogPrice: cartItem.unitPrice,
       };
     });
   }, [items]);
@@ -60,11 +68,17 @@ export default function FoodCartPage() {
 
   return (
     <div className="w-full flex flex-col pb-36 select-none relative min-h-screen bg-white">
+      {notice && (
+        <div className="mx-0 mt-2 mb-1 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] font-semibold text-amber-900 flex items-start justify-between gap-2">
+          <span>{notice}</span>
+          <button onClick={dismiss} className="shrink-0 font-black text-amber-700" aria-label="Dismiss">✕</button>
+        </div>
+      )}
       {/* 1. TOP HEADER */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(backToMenu())}
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-[#151515] active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Back to food menu"
           >
@@ -103,10 +117,10 @@ export default function FoodCartPage() {
             Your Food Cart is Empty
           </h2>
           <p className="text-xs text-gray-500 font-medium max-w-xs leading-relaxed">
-            You haven't added any campus meals or snacks yet. Browse today's canteen specials and fresh mess plates.
+            You haven't added any campus meals or snacks yet. Browse today's canteen specials.
           </p>
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(backToMenu())}
             className="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FF6B00] hover:bg-orange-600 active:scale-95 transition-all text-white text-xs font-black shadow-md shadow-orange-500/25 cursor-pointer"
           >
             <span>Explore Campus Menu</span>
@@ -142,7 +156,7 @@ export default function FoodCartPage() {
 
             <div className="pt-2 border-t border-orange-200/60 flex items-center gap-1.5 text-[10.5px] text-gray-600 font-medium">
               <Info className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
-              <span>Direct counter collection with secure 6-digit OTP and QR token. Zero extra fees.</span>
+              <span>Direct counter collection with a token and secure 6-digit pickup code. Zero extra fees.</span>
             </div>
           </section>
 
@@ -203,7 +217,7 @@ export default function FoodCartPage() {
                       >
                         {/* Food Image Thumbnail */}
                         <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-250/70 shrink-0 shadow-2xs">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={imageSrc}
                             alt={cartItem.product.name}
                             className="w-full h-full object-cover"
@@ -260,7 +274,7 @@ export default function FoodCartPage() {
                             </span>
                             <button
                               onClick={() => updateQuantity(cartItem.id, cartItem.quantity + 1)}
-                              disabled={cartItem.quantity >= 10}
+                              disabled={cartItem.quantity >= maxQuantityFor(cartItem.product)}
                               className="w-7 h-7 rounded-lg bg-white hover:bg-gray-50 active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center text-[#151515] shadow-2xs cursor-pointer"
                               aria-label="Increase quantity"
                             >
@@ -317,7 +331,7 @@ export default function FoodCartPage() {
           {/* Continue Shopping Button */}
           <div className="flex justify-center pt-1">
             <button
-              onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+              onClick={() => router.push(backToMenu())}
               className="text-xs font-bold text-[#FF6B00] hover:text-orange-700 active:scale-95 transition flex items-center gap-1"
             >
               <span>+ Add More Campus Specials</span>

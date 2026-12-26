@@ -29,7 +29,7 @@ export const DeliveryLocationSelector = ({ onSelect, selectedId }: DeliveryLocat
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-foreground text-sm">{mode.locationName}</h3>
             <p className="text-[#FF6B00] text-xs font-bold mt-0.5">Expected Delivery: {mode.estimatedTime || 'Tomorrow Morning'}</p>
-            <p className="text-muted-foreground text-xs mt-1">Delivered directly to your classroom. No need to visit the print shop.</p>
+            <p className="text-muted-foreground text-xs mt-1">Delivered directly to your block. No need to visit the print shop.</p>
           </div>
           <div className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ml-2 ${
             selectedId === mode.locationId ? 'border-primary' : 'border-muted-foreground/30'

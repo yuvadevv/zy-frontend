@@ -219,10 +219,17 @@ export const workerClient = {
   },
 
   // Orders Endpoints (Auth Required)
-  async createOrder(items: unknown[], deliveryDetails: unknown, couponCode?: string | null, offerCode?: string | null) {
+  async createOrder(
+    items: unknown[],
+    deliveryDetails: unknown,
+    couponCode?: string | null,
+    offerCode?: string | null,
+    fulfilmentMode?: string,
+    deliveryBlock?: string | null
+  ) {
     return this.fetch('/api/orders', {
       method: 'POST',
-      body: JSON.stringify({ items, deliveryDetails, couponCode, offerCode })
+      body: JSON.stringify({ items, deliveryDetails, couponCode, offerCode, fulfilmentMode, deliveryBlock })
     });
   },
 
@@ -304,6 +311,11 @@ export const workerClient = {
     return this.fetch(`/api/referrals/leaderboard?type=${type}&limit=${limit}`, {}, false);
   },
 
+  // BLINTZY Coins
+  async getCoins() {
+    return this.fetch('/api/coins/me');
+  },
+
   async getAmbassadorStatus() {
     return this.fetch('/api/referrals/ambassador-status', {}, false);
   },
@@ -320,8 +332,9 @@ export const workerClient = {
   },
 
   // Campus Food Ordering & Public Discovery Endpoints
-  async getFoodProducts(params?: { vendorId?: string; categoryId?: string; dietary?: string; search?: string }) {
+  async getFoodProducts(params?: { vendorId?: string; categoryId?: string; dietary?: string; search?: string; scope?: 'campus' | 'kreya27' | 'all' }) {
     const query = new URLSearchParams();
+    if (params?.scope && params.scope !== 'campus') query.set('scope', params.scope);
     if (params?.vendorId) query.set('vendorId', params.vendorId);
     if (params?.categoryId) query.set('categoryId', params.categoryId);
     if (params?.dietary) query.set('dietary', params.dietary);
@@ -346,6 +359,20 @@ export const workerClient = {
     }, false);
   },
 
+  async validateFoodCoupon(code: string, items: Array<{ productId: string; quantity: number }>) {
+    return this.fetch('/api/food/coupons/validate', { method: 'POST', body: JSON.stringify({ code, items }) }, true);
+  },
+
+  async getFoodCoupons(vendorIds: string[]) {
+    const qs = vendorIds.length ? `?vendorIds=${encodeURIComponent(vendorIds.join(','))}` : '';
+    return this.fetch(`/api/food/coupons${qs}`, {}, false);
+  },
+
+  async getFoodPickupSlots(vendorIds: string[]) {
+    const qs = vendorIds.length ? `?vendorIds=${encodeURIComponent(vendorIds.join(','))}` : '';
+    return this.fetch(`/api/food/pickup-slots${qs}`, {}, false);
+  },
+
   async createFoodOrder(payload: {
     items: Array<{ productId: string; quantity: number; cookingNotes?: string }>;
     vendorId?: string;
@@ -353,6 +380,9 @@ export const workerClient = {
     idempotencyKey?: string;
     studentName?: string;
     studentPhone?: string;
+    pickupSlot?: { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string };
+    useCoins?: boolean;
+    couponCode?: string;
   }) {
     return this.fetch('/api/food/orders/create', {
       method: 'POST',
@@ -379,6 +409,10 @@ export const workerClient = {
 
   async getFoodOrder(id: string) {
     return this.fetch(`/api/food/orders/${id}`, {}, true);
+  },
+
+  async cancelFoodOrder(id: string) {
+    return this.fetch(`/api/food/orders/${id}/cancel`, { method: 'POST' }, true);
   },
 
   async reportFoodOrderIssue(id: string, payload: { issueType: string; description: string }) {

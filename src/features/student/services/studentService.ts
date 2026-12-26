@@ -81,6 +81,7 @@ export const studentService = {
       }
       return {
         student_id: s.id || userId,
+        user_type: s.user_type === 'faculty' ? 'faculty' : 'student',
         roll_number: s.roll_number,
         college_id: s.college_id || 'COL-001',
         department_id: s.department_id || '',
@@ -89,13 +90,11 @@ export const studentService = {
         semester_id: s.semester_id || s.semester || 's_1',
         section_id: s.section || '',
         block_id: s.block_id || '',
-        classroom_id: s.classroom_id || '',
         colleges: s.college_name ? { id: s.college_id, name: s.college_name } : { id: 'COL-001', name: 'RAMACHANDRA COLLEGE OF ENGINEERING' },
         branches: s.branch_name ? { id: s.branch_id, department_id: '', name: s.branch_name } : undefined,
         academic_years: s.year_label ? { id: s.year, name: s.year_label } : undefined,
         sections: s.section ? { id: s.section, semester_id: '', name: s.section_name || s.section } : undefined,
         blocks: s.block_name ? { id: s.block_id, name: s.block_name } : undefined,
-        classrooms: s.classroom_name ? { id: s.classroom_id, name: s.classroom_name } : (s.classroom_id ? { id: s.classroom_id, name: s.classroom_id } : undefined),
       };
     } catch {
       return null;
@@ -110,11 +109,12 @@ export const studentService = {
     roll_number: string;
     college_id?: string;
     branch_id: string;
-    study_year_id: string;
+    study_year_id?: string;
     semester_id?: string;
-    section: string;
+    section?: string;
     block_id: string;
-    classroom_id: string;
+    user_type?: 'student' | 'faculty';
+    referral_code?: string;
   }) => {
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
@@ -124,7 +124,9 @@ export const studentService = {
         roll_number: payload.roll_number.trim().toUpperCase(),
       })
     });
-    return data?.student || data?.data?.student;
+    const student = data?.student || data?.data?.student;
+    if (student) (student as any).__referral = data?.referral || data?.data?.referral || null;
+    return student;
   },
 
   updateProfile: async (userId: string, updates: Partial<StudentProfile>) => {
@@ -150,7 +152,6 @@ export const studentService = {
         semester_id: updates.semester_id,
         section: updates.section_id,
         block_id: updates.block_id,
-        classroom_id: updates.classroom_id
       })
     });
     return data?.student;

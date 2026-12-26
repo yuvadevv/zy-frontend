@@ -47,7 +47,6 @@ export const AcademicDetailsStep = () => {
     const academicYearName = options?.academicYears.find(y => y.id === data.academicYearId)?.name || '';
     const sectionName = options?.sections.find(s => s.id === data.sectionId)?.name || '';
     const blockName = options?.blocks.find(b => b.id === data.blockId)?.name || '';
-    const classroomName = data.classroomId || '';
 
     setStep2Data(data);
     setStep2ReadableData({
@@ -55,8 +54,7 @@ export const AcademicDetailsStep = () => {
       branchName,
       academicYearName,
       sectionName,
-      blockName,
-      classroomName
+      blockName
     });
     setStep(4);
   };
@@ -70,7 +68,6 @@ export const AcademicDetailsStep = () => {
   const availableSections = options.sections;
 
   const availableBlocks = options.blocks.filter(b => b.college_id === selectedCollegeId);
-  const availableClassrooms = options.classrooms.filter(c => c.block_id === selectedBlockId);
 
   return (
     <motion.div
@@ -171,7 +168,6 @@ export const AcademicDetailsStep = () => {
                   value={field.value}
                   onChange={(v) => {
                     field.onChange(v);
-                    setValue('classroomId', '');
                   }}
                   placeholder="Select Block"
                   searchable={true}
@@ -180,17 +176,6 @@ export const AcademicDetailsStep = () => {
               )}
             />
             {errors.blockId && <p className="text-xs text-red-500 mt-1">{errors.blockId.message}</p>}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-black">Classroom</label>
-            <input
-              {...register('classroomId')}
-              disabled={!selectedBlockId}
-              className={inputClass}
-              placeholder="e.g. 104, Lab 2"
-            />
-            {errors.classroomId && <p className="text-xs text-red-500 mt-1">{errors.classroomId.message}</p>}
           </div>
 
           <div className="space-y-1.5">

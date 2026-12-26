@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MapPin, Bell, ShoppingBag, ChevronDown, ChevronLeft } from 'lucide-react';
+import { MapPin, Bell, ShoppingBag, ChevronLeft } from 'lucide-react';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
 import { useFoodCart } from '../store/useFoodCart';
 import { APP_ROUTES } from '@/constants/routes';
+import { CoinChip } from '@/features/coins/components/CoinChip';
 
 // Robust cleaner to convert messy usernames like "Sai9581353999" into friendly human names like "Sai"
 export const cleanStudentName = (rawName?: string | null, email?: string | null): string => {
@@ -89,60 +89,40 @@ export const FoodStudentHeader: React.FC = () => {
   const studentName = cleanStudentName(rawName, user?.email);
   const collegeName = academicRecord?.colleges?.name || 'Ramachandra College of Engineering';
 
-  // Compute clean initial for avatar
-  const avatarInitial = studentName.charAt(0).toUpperCase() || 'S';
+  const displayName = studentName === 'Student' ? 'there' : studentName;
+
+  const roundBtn = 'relative w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white transition flex items-center justify-center shrink-0 border border-white/20';
 
   return (
-    <header className="w-full bg-white select-none flex flex-col gap-3 pt-1 pb-1">
-      {/* 1. Top Navigation & Action Row (Back, Location Pill, Notifications, Food Cart) */}
-      <div className="flex items-center justify-between gap-2 w-full">
-        {/* Left: Back button + Location Pill */}
-        <div className="flex items-center gap-2 min-w-0">
-          {/* Back button to BLINTZY Home */}
-          <button
-            onClick={() => router.push(APP_ROUTES.HOME)}
-            className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 text-[#151515] transition flex items-center justify-center shrink-0 shadow-2xs"
-            aria-label="Back to BLINTZY Home"
-          >
+    <header className="relative overflow-hidden -mx-3.5 -mt-2 px-4 pt-5 pb-16 rounded-b-[36px] bg-gradient-to-b from-[#FF6B00] to-[#FF8A2B] text-white select-none flex flex-col gap-5 shadow-lg shadow-orange-500/25">
+      {/* soft decorative glows */}
+      <div className="pointer-events-none absolute -right-12 -top-14 w-48 h-48 rounded-full bg-white/15 blur-2xl" />
+      <div className="pointer-events-none absolute -left-14 bottom-2 w-40 h-40 rounded-full bg-white/10 blur-2xl" />
+
+      {/* Row 1: back + college, bell, cart */}
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button onClick={() => router.push(APP_ROUTES.HOME)} className={roundBtn} aria-label="Back to BLINTZY Home">
             <ChevronLeft className="w-5 h-5 stroke-[2.4]" />
           </button>
-
-          {/* Location Dropdown Pill */}
-          <div
-            className="px-2.5 py-1.5 rounded-full bg-gray-100/90 hover:bg-gray-150 border border-gray-200/60 flex items-center gap-1.5 text-xs font-bold text-gray-800 transition shadow-2xs truncate max-w-[210px] sm:max-w-[260px] cursor-pointer"
-            title={collegeName}
-          >
-            <MapPin className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
-            <span className="truncate text-[11px] font-extrabold text-gray-800">
-              {collegeName}
-            </span>
-            <ChevronDown className="w-3 h-3 text-gray-400 shrink-0" />
+          <div className="min-w-0 flex items-center gap-1.5 text-white" title={collegeName}>
+            <MapPin className="w-4 h-4 shrink-0" />
+            <div className="min-w-0 leading-tight">
+              <p className="text-[10px] font-semibold text-white/80 leading-none">Pickup from</p>
+              <p className="text-[12.5px] font-extrabold truncate max-w-[170px] sm:max-w-[240px]">{collegeName}</p>
+            </div>
           </div>
         </div>
-
-        {/* Right: Quick Action Buttons (Notifications + Food Cart) */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Notification Bell */}
-          <button
-            onClick={() => router.push('/app/notifications')}
-            className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 hover:text-black transition flex items-center justify-center relative shadow-2xs"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4.5 h-4.5 stroke-[2]" />
-            {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white animate-pulse" />
-            )}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button onClick={() => router.push('/app/notifications')} className={roundBtn} aria-label="Notifications">
+            <Bell className="w-5 h-5 stroke-[2]" />
+            {unreadCount > 0 && <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-white ring-2 ring-[#FF6B00]" />}
           </button>
-
-          {/* Food Cart Icon */}
-          <button
-            onClick={() => router.push(APP_ROUTES.FOOD.CART)}
-            className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 hover:text-black transition flex items-center justify-center relative shadow-2xs cursor-pointer"
-            aria-label="Open Food Cart"
-          >
-            <ShoppingBag className="w-4.5 h-4.5 stroke-[2]" />
+          <CoinChip />
+          <button onClick={() => router.push(APP_ROUTES.FOOD.CART)} className={roundBtn} aria-label="Open Food Cart">
+            <ShoppingBag className="w-5 h-5 stroke-[2]" />
             {totalCartCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF6B00] text-white text-[10px] font-black flex items-center justify-center shadow-xs ring-2 ring-white">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[#FF6B00] text-[10px] font-black flex items-center justify-center ring-2 ring-[#FF6B00]">
                 {totalCartCount}
               </span>
             )}
@@ -150,53 +130,16 @@ export const FoodStudentHeader: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Personalized Greeting & Student Profile Card */}
-      <div className="flex items-center justify-between gap-3 pt-1 px-0.5">
-        <div className="flex items-center gap-3 min-w-0">
-          {/* Avatar with rich gradient ring */}
-          <Link
-            href="/app/profile"
-            className="relative w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-[#FF6B00] text-white flex items-center justify-center font-black text-sm shrink-0 overflow-hidden shadow-sm ring-2 ring-orange-200/90 hover:scale-105 active:scale-95 transition-transform"
-            aria-label="View Student Profile"
-          >
-            {profile?.avatar_path && profile.avatar_path.trim().length > 0 ? (
-              <img
-                src={profile.avatar_path.trim()}
-                alt={studentName}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span>{avatarInitial}</span>
-            )}
-          </Link>
-
-          {/* Greeting + Formatted Student Name */}
-          <div className="flex flex-col min-w-0 leading-tight">
-            <span className="text-[11px] font-bold text-gray-400 leading-none">
-              {greeting},
-            </span>
-            <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-              <h2 className="text-base sm:text-lg font-black text-[#151515] tracking-tight truncate">
-                {studentName}
-              </h2>
-              <span className="text-sm shrink-0">👋</span>
-            </div>
-            <p className="text-[10.5px] font-medium text-gray-500 mt-0.5">
-              What would you like to eat today?
-            </p>
-          </div>
+      {/* Row 2: greeting */}
+      <div className="relative flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[12px] font-semibold text-white/85">{greeting}</p>
+          <h2 className="text-[26px] leading-tight font-black tracking-tight truncate">Hi, {displayName} 👋</h2>
+          <p className="text-[12.5px] font-medium text-white/90 mt-0.5">What would you like to eat today?</p>
         </div>
-
-        {/* Counter Pickup Badge */}
-        <div className="flex flex-col items-end shrink-0">
-          <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Open</span>
-          </span>
-          <span className="text-[9px] text-gray-400 font-bold mt-0.5">
-            ⚡ 10-15m
-          </span>
-        </div>
+        <span className="shrink-0 mb-1 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-sm">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Open
+        </span>
       </div>
     </header>
   );

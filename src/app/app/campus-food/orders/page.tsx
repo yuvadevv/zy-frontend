@@ -1,5 +1,6 @@
 'use client';
 
+import { foodHome } from '@/features/food/utils/foodOrigin';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -20,6 +21,7 @@ import {
   Sparkles,
   QrCode
 } from 'lucide-react';
+import { normalizeFoodStage, FOOD_STAGE_META } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { APP_ROUTES } from '@/constants/routes';
 
@@ -33,23 +35,24 @@ export default function FoodOrdersListPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Load orders from backend
-  const fetchOrders = async (status: TabType) => {
+  const fetchOrders = async (status: TabType, silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const res = await workerClient.getFoodOrders();
       const resData = res.data || res;
       let orderList = Array.isArray(resData.orders) ? resData.orders : [];
 
-      // Filter locally or by backend query
+      // Filter locally by normalized stage
+      const stageOf = (o: any) => normalizeFoodStage(o.order_status || o.orderStatus || o.status);
       if (status === 'active') {
-        orderList = orderList.filter((o: any) => ['confirmed', 'accepted', 'preparing', 'PLACED', 'PREPARING'].includes(o.order_status || o.orderStatus || o.status));
+        orderList = orderList.filter((o: any) => ['awaiting_payment', 'placed', 'preparing'].includes(stageOf(o)));
       } else if (status === 'ready_for_pickup') {
-        orderList = orderList.filter((o: any) => ['ready_for_pickup', 'ready', 'READY_FOR_PICKUP'].includes(o.order_status || o.orderStatus || o.status));
+        orderList = orderList.filter((o: any) => stageOf(o) === 'ready');
       } else if (status === 'completed') {
-        orderList = orderList.filter((o: any) => ['completed', 'collected', 'picked_up', 'COMPLETED'].includes(o.order_status || o.orderStatus || o.status));
+        orderList = orderList.filter((o: any) => stageOf(o) === 'collected');
       } else if (status === 'cancelled') {
-        orderList = orderList.filter((o: any) => ['cancelled', 'rejected', 'CANCELLED'].includes(o.order_status || o.orderStatus || o.status));
+        orderList = orderList.filter((o: any) => stageOf(o) === 'cancelled');
       }
 
       setOrders(orderList);
@@ -65,6 +68,14 @@ export default function FoodOrdersListPage() {
     fetchOrders(activeTab);
   }, [activeTab]);
 
+  // Keep statuses live while the student has this list open
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchOrders(activeTab, true);
+    }, 15000);
+    return () => clearInterval(t);
+  }, [activeTab]);
+
   const tabs: Array<{ id: TabType; label: string }> = [
     { id: 'all', label: 'All Orders' },
     { id: 'active', label: 'Active' },
@@ -74,45 +85,10 @@ export default function FoodOrdersListPage() {
   ];
 
   const getStatusBadge = (statusStr?: string) => {
-    const s = (statusStr || '').toLowerCase();
-    if (s === 'ready_for_pickup' || s === 'ready') {
-      return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
-          Ready for Pickup
-        </span>
-      );
-    }
-    if (s === 'preparing') {
-      return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
-          Preparing
-        </span>
-      );
-    }
-    if (s === 'confirmed' || s === 'placed' || s === 'accepted') {
-      return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-300">
-          Confirmed
-        </span>
-      );
-    }
-    if (s === 'completed' || s === 'collected' || s === 'picked_up') {
-      return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-300">
-          Picked Up
-        </span>
-      );
-    }
-    if (s === 'cancelled' || s === 'rejected') {
-      return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300">
-          Cancelled
-        </span>
-      );
-    }
+    const meta = FOOD_STAGE_META[normalizeFoodStage(statusStr)];
     return (
-      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gray-100 text-gray-700">
-        {statusStr || 'Placed'}
+      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${meta.badge}`}>
+        {meta.label}
       </span>
     );
   };
@@ -123,7 +99,7 @@ export default function FoodOrdersListPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(foodHome())}
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-[#151515] active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Back to Campus Food"
           >
@@ -134,7 +110,7 @@ export default function FoodOrdersListPage() {
               Food Order History
             </h1>
             <span className="text-[10.5px] font-bold text-gray-400">
-              Campus Canteen & Mess Pickups
+              Campus Food Pickups
             </span>
           </div>
         </div>
@@ -194,10 +170,10 @@ export default function FoodOrdersListPage() {
               No {activeTab === 'all' ? '' : activeTab.replace('_', ' ')} food orders found
             </h2>
             <p className="text-xs text-gray-500 font-medium max-w-xs leading-relaxed">
-              When you order meals or snacks from the canteen or mess, they will appear right here.
+              When you order meals or snacks from a campus counter, they will appear right here.
             </p>
             <button
-              onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+              onClick={() => router.push(foodHome())}
               className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#FF6B00] text-white text-xs font-black shadow-sm"
             >
               <span>Order Food Now</span>
@@ -227,6 +203,11 @@ export default function FoodOrdersListPage() {
                 onClick={() => router.push(`/app/campus-food/orders/${order.id}`)}
                 className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-orange-300 shadow-2xs transition-all flex flex-col gap-3 cursor-pointer group active:scale-[0.99]"
               >
+                {order.pickup_slot_label && (
+                  <div className="flex items-center gap-1.5 -mb-1 text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-100 rounded-lg px-2.5 py-1 self-start">
+                    <span aria-hidden>🕒</span> Pickup: {order.pickup_slot_label}
+                  </div>
+                )}
                 {/* Header: Token + Order Number + Status Badge */}
                 <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
                   <div className="flex items-center gap-2 min-w-0">
@@ -280,7 +261,7 @@ export default function FoodOrdersListPage() {
                   </div>
 
                   <div className="inline-flex items-center gap-1 text-[#FF6B00] font-black text-xs group-hover:translate-x-0.5 transition-transform">
-                    <span>View Token & QR</span>
+                    <span>View Token & Code</span>
                     <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 </div>

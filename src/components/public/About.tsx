@@ -61,7 +61,7 @@ export function About() {
             BLINTZY started with a frustratingly familiar scene: students packed shoulder-to-shoulder in a campus xerox shop before 9 AM, hoping the printer wouldn’t jam before their lab records were due.
           </p>
           <p className="text-[#737373] leading-relaxed text-sm md:text-base">
-            We realized that by building a digital bridge between students, classrooms, and existing print vendors, we could modernize the entire process. No more pen drives. No more exact change disputes. Just tap, print, and receive.
+            We realized that by building a digital bridge between students, campus blocks, and existing print vendors, we could modernize the entire process. No more pen drives. No more exact change disputes. Just tap, print, and receive.
           </p>
           <div className="pt-2 flex items-center gap-6 text-sm font-semibold text-[#171717]">
             <div>
@@ -71,7 +71,7 @@ export function About() {
             <div className="h-8 w-px bg-[#EAEAEA]" />
             <div>
               <span className="block text-2xl font-black text-[#171717]">Direct</span>
-              <span className="text-xs text-[#737373]">Classroom Delivery</span>
+              <span className="text-xs text-[#737373]">Campus Delivery</span>
             </div>
             <div className="h-8 w-px bg-[#EAEAEA]" />
             <div>

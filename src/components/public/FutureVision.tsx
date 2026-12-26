@@ -7,7 +7,7 @@ import { SectionContainer, SectionHeading } from './SectionContainer';
 import { staggerContainer, fadeInUp } from './animations';
 
 const timeline = [
-  { year: "2026", title: "Campus Printing", desc: "Digitizing local campus print shops and enabling classroom delivery.", icon: MapPin },
+  { year: "2026", title: "Campus Printing", desc: "Digitizing local campus print shops and enabling campus delivery.", icon: MapPin },
   { year: "2027", title: "Multi College", desc: "Expanding to regional universities and unifying student printing accounts.", icon: Building2 },
   { year: "2028", title: "Campus Services", desc: "Integrating beyond printing into full digital campus logistics.", icon: Globe },
   { year: "Future", title: "National Platform", desc: "The definitive digital ecosystem for higher education in India.", icon: Rocket }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useKreyaAccess } from '@/features/kreya/hooks';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { 
   Sparkles, 
@@ -33,17 +34,56 @@ interface CampaignCardData {
 // 5 Curated Campus Campaign Definitions with Authentic Student Photography
 const DEFAULT_CAMPAIGNS: CampaignCardData[] = [
   {
-    id: 'camp_fest_30_off',
+    id: 'camp_kreya_fest',
     type: 'campaign',
-    title: 'BLINTZY Campus Fest',
-    message: 'Celebrate campus life! Special student savings on all printing & academic notes.',
-    cta_label: 'View Offers',
-    cta_url: '/app/offers',
-    image_url: '/images/banners/banner_campus_fest.webp',
+    title: "KREYA'27 Fest — RCE Students",
+    message: 'Fest stalls, menus and pre-orders for RCE students. Coming soon — unlocks 29 December!',
+    cta_label: "See countdown",
+    cta_url: '/app/kreya',
+    image_url: '/images/banners/banner_kreya_fest.webp',
     theme: 'orange_fest',
     icon: 'Sparkles',
-    badge: 'CAMPUS FEST',
-    priority: 50,
+    badge: "KREYA'27 · RCE",
+    priority: 60,
+  },
+  {
+    id: 'camp_chopsticks_live',
+    type: 'campaign',
+    title: 'Chopsticks is Live Now!',
+    message: 'Hot biryanis, noodles, fried rice & wok specials ready for campus pickup. Order now!',
+    cta_label: 'Order Now',
+    cta_url: '/app/campus-food',
+    image_url: '/images/banners/banner_chopsticks_live.webp',
+    theme: 'orange_fest',
+    icon: 'Sparkles',
+    badge: 'LIVE NOW',
+    priority: 55,
+  },
+  {
+    id: 'camp_pizzahub_live',
+    type: 'campaign',
+    title: 'Pizza Hub is Live Now!',
+    message: 'Cheesy wood-fired slices, garlic bread & combos are now live on Campus Food. Check it out!',
+    cta_label: 'Check It Out',
+    cta_url: '/app/campus-food',
+    image_url: '/images/banners/banner_pizzahub_live.webp',
+    theme: 'amber_festive',
+    icon: 'Sparkles',
+    badge: 'LIVE NOW',
+    priority: 52,
+  },
+  {
+    id: 'camp_printing_kiosk_soon',
+    type: 'campaign',
+    title: 'BLINTZY Printing Kiosk',
+    message: 'Self-service instant campus printing kiosks are launching soon at RCE. Stay tuned!',
+    cta_label: 'Coming Soon',
+    cta_url: '/app/services',
+    image_url: '/images/banners/banner_printing_kiosk_soon.webp',
+    theme: 'smart_printing',
+    icon: 'Printer',
+    badge: 'COMING SOON',
+    priority: 48,
   },
   {
     id: 'camp_smart_printing',
@@ -57,21 +97,6 @@ const DEFAULT_CAMPAIGNS: CampaignCardData[] = [
     icon: 'Printer',
     badge: 'INSTANT PRINT',
     priority: 45,
-  },
-  {
-    id: 'camp_dussehra_dandiya_special',
-    type: 'campaign',
-    title: 'Dussehra & Dandiya Special',
-    message: 'Celebrate the festive rhythm! Limited-time festive campus offers on all print orders.',
-    cta_label: 'Explore Offers',
-    cta_url: '/app/offers',
-    image_url: '/images/banners/banner_dandiya_festive.webp',
-    theme: 'amber_festive',
-    icon: 'Music2',
-    badge: 'FESTIVE SPECIAL',
-    priority: 40,
-    starts_at: Date.now() - 86400000,
-    expires_at: Date.now() + 14 * 86400000,
   },
   {
     id: 'camp_refer_earn',
@@ -122,7 +147,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-orange-300',
     ctaButton: 'bg-[#FF6B00] text-white hover:bg-orange-600 active:scale-95 shadow-md shadow-orange-950/30',
     accentBorder: 'border-orange-500/20',
-    fallbackFallbackImage: '/images/banners/banner_campus_fest.jpg'
+    fallbackFallbackImage: '/images/banners/banner_campus_fest.webp'
   },
   orange_gradient: {
     scrimGradient: 'from-black/60 via-black/35 to-transparent sm:from-black/55 sm:via-black/28 sm:to-transparent',
@@ -132,7 +157,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-orange-300',
     ctaButton: 'bg-[#FF6B00] text-white hover:bg-orange-600 active:scale-95 shadow-md shadow-orange-950/30',
     accentBorder: 'border-orange-500/20',
-    fallbackFallbackImage: '/images/banners/banner_campus_fest.jpg'
+    fallbackFallbackImage: '/images/banners/banner_campus_fest.webp'
   },
   // 2. Smart Printing
   smart_printing: {
@@ -143,7 +168,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-teal-300',
     ctaButton: 'bg-teal-500 text-white hover:bg-teal-600 active:scale-95 shadow-md shadow-slate-950/30',
     accentBorder: 'border-teal-500/20',
-    fallbackFallbackImage: '/images/banners/banner_smart_printing.jpg'
+    fallbackFallbackImage: '/images/banners/banner_smart_printing.webp'
   },
   charcoal_dark: {
     scrimGradient: 'from-slate-950/62 via-slate-900/35 to-transparent sm:from-slate-950/55 sm:via-slate-900/28 sm:to-transparent',
@@ -153,7 +178,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-teal-300',
     ctaButton: 'bg-teal-500 text-white hover:bg-teal-600 active:scale-95 shadow-md shadow-slate-950/30',
     accentBorder: 'border-teal-500/20',
-    fallbackFallbackImage: '/images/banners/banner_smart_printing.jpg'
+    fallbackFallbackImage: '/images/banners/banner_smart_printing.webp'
   },
   // 3. Dussehra & Dandiya Special
   amber_festive: {
@@ -164,7 +189,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-amber-300',
     ctaButton: 'bg-amber-400 text-amber-950 font-bold hover:bg-amber-300 active:scale-95 shadow-md shadow-amber-950/30',
     accentBorder: 'border-amber-400/30',
-    fallbackFallbackImage: '/images/banners/banner_dandiya_festive.jpg'
+    fallbackFallbackImage: '/images/banners/banner_dandiya_festive.webp'
   },
   // 4. Refer & Earn
   emerald_refer: {
@@ -175,7 +200,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-emerald-300',
     ctaButton: 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95',
     accentBorder: 'border-emerald-500/20',
-    fallbackFallbackImage: '/images/banners/banner_refer_earn.jpg'
+    fallbackFallbackImage: '/images/banners/banner_refer_earn.webp'
   },
   cream_emerald: {
     scrimGradient: 'from-emerald-950/62 via-emerald-950/35 to-transparent sm:from-emerald-950/55 sm:via-emerald-950/28 sm:to-transparent',
@@ -185,7 +210,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-emerald-300',
     ctaButton: 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95',
     accentBorder: 'border-emerald-500/20',
-    fallbackFallbackImage: '/images/banners/banner_refer_earn.jpg'
+    fallbackFallbackImage: '/images/banners/banner_refer_earn.webp'
   },
   // 5. Campus Ambassador
   royal_indigo: {
@@ -196,7 +221,7 @@ const THEME_STYLES: Record<string, CardThemeStyle> = {
     tagColor: 'text-indigo-300',
     ctaButton: 'bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95',
     accentBorder: 'border-indigo-500/20',
-    fallbackFallbackImage: '/images/banners/banner_campus_ambassador.jpg'
+    fallbackFallbackImage: '/images/banners/banner_campus_ambassador.webp'
   }
 };
 
@@ -210,6 +235,9 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 export const CampaignCarousel = () => {
+  const fest = useKreyaAccess();
+  const festLocked = fest.locked;
+  const festMessage = festLocked ? 'Fest stalls, menus and pre-orders for RCE students. Coming soon!' : 'The fest food stalls are open. Order from your seat, skip the queue!';
   const [campaigns, setCampaigns] = useState<CampaignCardData[]>(DEFAULT_CAMPAIGNS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -235,11 +263,11 @@ export const CampaignCarousel = () => {
               const fallback = DEFAULT_CAMPAIGNS[idx % DEFAULT_CAMPAIGNS.length];
               let matchedImage = item.image_key || item.image_url;
               if (!matchedImage) {
-                if (item.id?.includes('fest')) matchedImage = '/images/banners/banner_campus_fest.jpg';
-                else if (item.id?.includes('print') || item.id?.includes('service')) matchedImage = '/images/banners/banner_smart_printing.jpg';
-                else if (item.id?.includes('dussehra') || item.id?.includes('dandiya')) matchedImage = '/images/banners/banner_dandiya_festive.jpg';
-                else if (item.id?.includes('refer')) matchedImage = '/images/banners/banner_refer_earn.jpg';
-                else if (item.id?.includes('ambassador')) matchedImage = '/images/banners/banner_campus_ambassador.jpg';
+                if (item.id?.includes('fest')) matchedImage = '/images/banners/banner_campus_fest.webp';
+                else if (item.id?.includes('print') || item.id?.includes('service')) matchedImage = '/images/banners/banner_smart_printing.webp';
+                else if (item.id?.includes('dussehra') || item.id?.includes('dandiya')) matchedImage = '/images/banners/banner_dandiya_festive.webp';
+                else if (item.id?.includes('refer')) matchedImage = '/images/banners/banner_refer_earn.webp';
+                else if (item.id?.includes('ambassador')) matchedImage = '/images/banners/banner_campus_ambassador.webp';
                 else matchedImage = fallback.image_url;
               }
 
@@ -336,7 +364,8 @@ export const CampaignCarousel = () => {
         className="flex w-full overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none rounded-[20px]"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {campaigns.map((card, idx) => {
+        {campaigns.map((card0, idx) => {
+          const card = card0.id === 'camp_kreya_fest' ? { ...card0, message: festMessage, cta_label: festLocked ? 'See countdown' : 'Order now' } : card0;
           const theme = THEME_STYLES[card.theme] || THEME_STYLES.orange_fest;
           const IconComponent = ICON_MAP[card.icon] || Sparkles;
           const isComingSoon = card.badge?.toLowerCase().includes('coming soon') || !card.cta_url;

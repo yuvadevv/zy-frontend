@@ -26,7 +26,7 @@ export enum OrderStatus {
 }
 
 export enum DeliveryMode {
-  CLASSROOM = 'CLASSROOM',
+  CAMPUS = 'CAMPUS',
   DEPARTMENT_OFFICE = 'DEPARTMENT_OFFICE',
   PRINT_SHOP = 'PRINT_SHOP',
   HOSTEL = 'HOSTEL',
@@ -58,12 +58,17 @@ export interface DeliveryDetails {
   estimatedTime?: string;
 }
 
+export type FulfilmentMode = 'quick_print' | 'next_day_block' | 'ravi_xerox';
+export type DeliveryBlock = 'A' | 'B' | 'C';
+
 export interface CheckoutState {
   deliveryDetails: DeliveryDetails | null;
   paymentMethodId: string | null;
   couponCode: string | null;
   studentNotes: string;
   termsAccepted: boolean;
+  fulfilmentMode?: FulfilmentMode;
+  deliveryBlock?: DeliveryBlock | null;
 }
 
 export interface PlaceOrderRequest {

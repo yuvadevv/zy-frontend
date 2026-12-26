@@ -34,7 +34,7 @@ export const AcademicInformationCard = () => {
         </div>
 
         <p className="text-xs text-gray-600 leading-relaxed mb-4">
-          Please provide your academic details before placing your first order. This helps us deliver your orders to the correct classroom.
+          Please provide your academic details before placing your first order. This helps us deliver your orders to the correct block.
         </p>
 
         <button
@@ -54,7 +54,6 @@ export const AcademicInformationCard = () => {
   const sectionName = academicRecord.sections?.name || (academicRecord.section_id ? `Section ${academicRecord.section_id}` : 'Not set');
   const blockName = academicRecord.blocks?.name || academicRecord.block_id || 'Not set';
   const rollNumber = academicRecord.roll_number || 'Not set';
-  const classroomName = academicRecord.classrooms?.name || academicRecord.classroom_id || 'Not set';
 
   return (
     <div className="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm mt-4">
@@ -122,10 +121,6 @@ export const AcademicInformationCard = () => {
             <span className="font-extrabold text-xs text-gray-900 font-mono tracking-wide">{rollNumber}</span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-gray-50/70 border border-gray-100 col-span-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Classroom Number</span>
-            <span className="font-extrabold text-xs text-[#FF6B00] font-mono tracking-wide">{classroomName}</span>
-          </div>
         </div>
       </div>
     </div>

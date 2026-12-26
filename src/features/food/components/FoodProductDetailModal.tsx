@@ -57,7 +57,7 @@ export const FoodProductDetailModal: React.FC<FoodProductDetailModalProps> = ({
 
           {/* Hero Image */}
           <div className="relative w-full h-52 sm:h-60 bg-gray-900 shrink-0">
-            <img
+            <img loading="lazy" decoding="async"
               src={imageSrc}
               alt={product.name}
               className="w-full h-full object-cover"

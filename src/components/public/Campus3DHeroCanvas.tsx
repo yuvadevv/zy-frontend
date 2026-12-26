@@ -125,7 +125,7 @@ export function Campus3DHeroCanvas({
         name: 'BLINTZY Print Hub',
         category: 'Campus Printing',
         status: 'AVAILABLE',
-        tagline: 'Academic documents delivered to your classroom desk.',
+        tagline: 'Academic documents delivered to your block.',
         description: 'Upload PDFs from your phone or laptop. Configure duplex, color, and spiral binding with transparent upfront pricing.',
         actionText: 'Start Printing',
         actionUrl: '/app/login',
@@ -153,9 +153,9 @@ export function Campus3DHeroCanvas({
         name: 'Academic Complex',
         category: 'Lecture Blocks',
         status: 'ECOSYSTEM',
-        tagline: 'Classrooms, labs, and lecture halls.',
-        description: 'Orders placed on BLINTZY are routed directly to your department and classroom room number.',
-        note: 'Destination for student classroom desk delivery',
+        tagline: 'Academic blocks, labs, and lecture halls.',
+        description: 'Orders placed on BLINTZY are routed directly to your department block.',
+        note: 'Destination for student block delivery',
       },
     };
 

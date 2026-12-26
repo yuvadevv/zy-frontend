@@ -9,7 +9,7 @@ import { workerClient } from '@/lib/api/workerClient';
 import { useSupport } from '@/hooks/useSupport';
 import { toast } from 'react-hot-toast';
 import { openWhatsAppChat } from '@/utils/whatsapp';
-import { getClassroomDeliveryInfo } from '@/features/delivery/utils/classroomDelivery';
+import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
 import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedule';
 
 interface SuccessAnimationProps {
@@ -258,7 +258,7 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
               Your print order is confirmed.
             </p>
 
-            {/* Prominent Classroom Delivery Confirmation */}
+            {/* Prominent Campus Delivery Confirmation */}
             <div className="bg-gradient-to-br from-orange-50 via-white to-amber-50/70 border border-orange-200/90 rounded-2xl p-4 shadow-xs w-full text-left flex flex-col gap-2.5 mb-5">
               <div className="flex items-center gap-2.5 text-sm font-extrabold text-gray-900">
                 <span className="text-base">📦</span>

@@ -59,7 +59,7 @@ export default function ReadyOrdersPage() {
   const getNextActions = (status: string, deliveryType: string) => {
     switch (status) {
       case 'packed': 
-        return deliveryType === 'Classroom' || deliveryType === 'Hostel' 
+        return deliveryType === 'Campus' || deliveryType === 'Hostel' 
           ? [{ label: 'Out for Delivery', next: 'out_for_delivery' }] 
           : [{ label: 'Ready for Pickup', next: 'ready_for_pickup' }];
       case 'ready_for_pickup': 
@@ -138,7 +138,7 @@ export default function ReadyOrdersPage() {
         ) : (
           <div className="divide-y divide-gray-100">
             {orders.map((o: any) => {
-              const actions = getNextActions(o.status, o.delivery?.type || 'Classroom');
+              const actions = getNextActions(o.status, o.delivery?.type || 'Campus');
               return (
                 <div key={o.publicId} className="p-4 md:p-6 hover:bg-emerald-50/20 transition-colors flex flex-col md:flex-row gap-6">
                   <div className="flex-1 space-y-4">
@@ -163,7 +163,7 @@ export default function ReadyOrdersPage() {
                         <Truck className="w-5 h-5 text-gray-400 mt-0.5" />
                       )}
                       <div>
-                        <p className="font-bold text-gray-900">{o.delivery?.type || 'Classroom'} {o.delivery?.type === 'Pickup' ? '' : 'Delivery'}</p>
+                        <p className="font-bold text-gray-900">{o.delivery?.type || 'Campus'} {o.delivery?.type === 'Pickup' ? '' : 'Delivery'}</p>
                         {o.delivery?.type !== 'Pickup' && (
                           <div className="mt-1">
                             <p className="text-sm text-gray-900 font-medium">Building: {o.delivery?.building || 'Not specified'}</p>

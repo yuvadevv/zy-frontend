@@ -1,22 +1,28 @@
 "use client";
 
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { AppHeader } from './AppHeader';
 import { BottomNavigation } from './BottomNavigation';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user: authUser, isLoading: authLoading } = useAuthSession();
+  // The server lets slow-refresh sessions through so the app opens fast; if the session turns out to be dead, go to login.
+  useEffect(() => {
+    const publicAppRoute = pathname === '/app/login' || pathname.startsWith('/app/otp');
+    if (!authLoading && !authUser && !publicAppRoute) window.location.replace('/login');
+  }, [authLoading, authUser, pathname]);
   const isOnboarding = pathname === '/app/onboarding';
   const isFoodRoute = pathname.startsWith('/app/campus-food');
   const isProductDetailPage = isFoodRoute && 
     pathname !== '/app/campus-food' &&
-    pathname !== '/app/campus-food/stall' && 
-    pathname !== '/app/campus-food/mess';
+    pathname !== '/app/campus-food/stall';
 
   const getPageTitle = (path: string) => {
     if (path.includes('/home')) return 'Home';
     if (path === '/app/campus-food/stall') return 'Private Food Stall';
-    if (path === '/app/campus-food/mess') return 'College Mess';
     if (path.includes('/campus-food')) return 'Campus Food';
     if (path.includes('/orders')) return 'Orders';
     if (path.includes('/profile')) return 'Profile';
@@ -32,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (path.includes('/support')) return 'Support';
     if (path.includes('/offers')) return 'Offers & Discounts';
     if (path.includes('/campus-fest')) return 'Campus Fest';
+    if (path.includes('/app/coins')) return 'My Coins';
     if (path.includes('/refer')) return 'Refer & Earn';
     if (path.includes('/leaderboard')) return 'Leaderboards';
     return 'BLINTZY';
