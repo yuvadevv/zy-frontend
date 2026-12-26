@@ -1,14 +1,16 @@
 import { Metadata } from 'next';
+import { constructMetadata } from '@/lib/seo/metadata';
 import { Navbar } from '@/components/public/Navbar';
 import { Footer } from '@/components/public/Footer';
 import { Building2, Printer, Briefcase, Mail, HelpCircle, ArrowRight } from 'lucide-react';
 import { DynamicSupportEmail } from './DynamicSupportEmail';
 import { getPublicPlatformStatus } from '@/lib/api/server/platform';
 
-export const metadata: Metadata = {
-  title: 'Contact | BLINTZY Campus Printing',
-  description: 'Get in touch with BLINTZY for business inquiries, print partnerships, and college integrations.',
-};
+export const metadata: Metadata = constructMetadata({
+  title: 'Contact | BLINTZY',
+  description: 'Get in touch with BLINTZY for business inquiries, print and food partnerships, and college integrations.',
+  canonicalPath: '/contact',
+});
 
 export default async function ContactPage() {
   const status = await getPublicPlatformStatus();

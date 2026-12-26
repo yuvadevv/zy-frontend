@@ -62,10 +62,10 @@ export function Footer({
                 </Link>
               </li>
               <li>
-                <span className="text-[#A3A3A3] flex items-center gap-1.5 cursor-not-allowed">
-                  <span>Campus Food</span>
-                  <span className="text-[9px] bg-amber-50 text-amber-600 font-bold px-1.5 py-0.2 rounded">Soon</span>
-                </span>
+                <Link href="/install" className="text-[#525252] hover:text-[#FF6B00] flex items-center gap-1.5 transition-colors">
+                  <span>Campus Food &amp; KREYA&apos;27</span>
+                  <span className="text-[9px] bg-emerald-50 text-emerald-600 font-bold px-1.5 py-0.2 rounded">Live</span>
+                </Link>
               </li>
               <li>
                 <span className="text-[#A3A3A3] flex items-center gap-1.5 cursor-not-allowed">

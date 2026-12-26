@@ -1,9 +1,11 @@
+import { constructMetadata } from '@/lib/seo/metadata';
 import Link from 'next/link';
 
-export const metadata = {
+export const metadata = constructMetadata({
   title: 'Terms of Service | BLINTZY',
   description: 'Terms and Conditions for using BLINTZY campus printing, food, and delivery services.',
-};
+  canonicalPath: '/terms',
+});
 
 export default function TermsPage() {
   return (

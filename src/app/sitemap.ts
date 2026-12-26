@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/seo/metadata';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const basicRoutes = ['', '/about', '/contact', '/pricing', '/features', '/privacy', '/terms'].map((route) => ({
+  const basicRoutes = ['', '/about', '/contact', '/install', '/privacy', '/terms'].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: new Date().toISOString().split('T')[0],
     changeFrequency: 'weekly' as const,

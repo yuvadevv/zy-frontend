@@ -1,7 +1,7 @@
 import { constructMetadata } from '@/lib/seo/metadata';
 
 export const metadata = constructMetadata({
-  title: 'About BLINTZY | Campus Printing & Academic Documents',
+  title: 'About BLINTZY | Campus Food, Printing & Documents',
   description: 'Learn about BLINTZY, a smart campus platform designed to simplify printing and academic document services for students at Ramachandra College of Engineering (RCE), Eluru.',
   canonicalPath: '/about',
 });

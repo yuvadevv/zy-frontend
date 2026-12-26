@@ -4,7 +4,7 @@ export const publicContent = {
     heading: "Your Campus.",
     headingHighlight: "One Platform.",
     subheadingHeadline: "Everything campus, simplified.",
-    subheading: "From academic printing to everyday campus services, BLINTZY is making college life simpler, smarter and more connected.",
+    subheading: "Print your documents, order food from campus canteens and the KREYA'27 fest stalls, and earn coins when friends join. One app for college life at RCE, Eluru.",
     primaryCTA: "Start Printing",
     secondaryCTA: "Explore Campus Services"
   },
@@ -40,18 +40,19 @@ export const publicContent = {
     {
       id: "food",
       title: "Campus Food",
-      tagline: "Pre-order canteen meals. Skip counter lines.",
-      status: "COMING SOON",
-      statusLabel: "Coming Soon",
-      statusType: "upcoming",
-      description: "Planned campus dining service to browse canteen offerings and pre-order food between lectures to avoid long counter lines.",
+      tagline: "Order ahead. Pick up with a 6-digit code. No queue.",
+      status: "AVAILABLE",
+      statusLabel: "Available",
+      statusType: "active",
+      description: "Order from campus canteens and the KREYA'27 fest food stalls, pay online, and collect with a simple 6-digit pickup code. Use BLINTZY coins to pay less.",
       features: [
-        "Campus canteen meal ordering",
-        "Pre-order before class breaks",
-        "Express counter collection",
-        "Zero counter queue waiting"
+        "Campus canteen and KREYA'27 stall ordering",
+        "Pick a pickup time, skip the line",
+        "Simple one-time 6-digit pickup code",
+        "Coupons and BLINTZY coins on every order"
       ],
-      ctaText: "Coming Soon",
+      ctaText: "Order Food",
+      ctaLink: "/app/login",
       badgeColor: "bg-orange-50 text-orange-700 border-orange-200"
     },
     {
@@ -107,7 +108,7 @@ export const publicContent = {
     { title: "High-Resolution Output", description: "Clean text, legible schematics, and durable paper stock." },
     { title: "Flexible Binding Options", description: "Spiral binding, soft binding, and stapled submissions." },
     { title: "Live Order Status", description: "Follow your order through Received, Printing, and Delivered stages." },
-    { title: "Unified Campus Platform", description: "Expanding to food, bus schedules, and everyday student services." }
+    { title: "Unified Campus Platform", description: "Printing and food ordering are live. Bus schedules and more student services are coming next." }
   ],
 
   faq: [
@@ -117,7 +118,7 @@ export const publicContent = {
     },
     { 
       question: "Which campus services are available right now?", 
-      answer: "Academic printing, lab manual printing, custom PDF uploads, and campus delivery are active today. Additional campus services like Campus Food and College Bus Tracking are currently in planning and marked Coming Soon." 
+      answer: "Academic printing, lab manual printing, custom PDF uploads, campus delivery and Campus Food ordering (including the KREYA'27 fest stalls) are live today. College Bus Tracking is coming soon." 
     },
     { 
       question: "How does campus delivery work?", 
@@ -136,8 +137,12 @@ export const publicContent = {
       answer: "There is no minimum page requirement. You can print a single syllabus sheet or an entire multi-chapter lab record." 
     },
     { 
-      question: "When will Campus Food and Bus Tracking be available?", 
-      answer: "Campus Food and College Bus Tracking are marked Coming Soon as we plan integrations with college cafeterias and transit fleets." 
+      question: "How do I order food and collect it?", 
+      answer: "Open Campus Food or KREYA'27, add dishes, pick a pickup time and pay online. You get a simple 6-digit code. Say it at the counter, the staff match it, and your food is handed over. Each code works only once." 
+    },
+    {
+      question: "How do BLINTZY coins and referrals work?",
+      answer: "Invite friends with your referral code and you earn coins when they join. Coins have a rupee value and can cover part of your next food bill. Install the app at blintzy.com/install, sign up, and enter a friend's code to get your welcome coins."
     },
     { 
       question: "How can print shops or campuses collaborate with BLINTZY?", 

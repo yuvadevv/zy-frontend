@@ -54,7 +54,7 @@ export function CTA() {
               variants={fadeInUp}
               className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight"
             >
-              Never Stand in a Campus Printing Queue Again.
+              Skip the Queue. Eat, Print, Earn.
             </motion.h2>
 
             {/* Supporting Description */}
@@ -65,7 +65,7 @@ export function CTA() {
               variants={fadeInUp}
               className="text-base sm:text-lg text-[#A3A3A3] mb-8 max-w-2xl mx-auto leading-relaxed"
             >
-              Upload documents from anywhere, choose custom print specs, and receive them delivered right to your block desk before class begins.
+              Order food from campus canteens and KREYA'27 stalls, print documents to your block, and earn coins when friends join.
             </motion.p>
 
             {/* Action Buttons */}
@@ -81,14 +81,14 @@ export function CTA() {
                 onClick={handleRestrictedAction}
                 className="group inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-7 text-sm font-bold text-white shadow-[0_4px_20px_rgba(255,107,0,0.4)] transition-all hover:bg-[#e05e00] hover:shadow-[0_8px_25px_rgba(255,107,0,0.5)] active:scale-95"
               >
-                <span>Start Printing Now</span>
+                <span>Open BLINTZY</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#services"
                 className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/10 active:scale-95"
               >
-                Explore Campus Services
+                See what you can do
               </a>
             </motion.div>
 
@@ -96,15 +96,15 @@ export function CTA() {
             <div className="flex flex-wrap items-center justify-center gap-6 pt-6 border-t border-white/10 text-xs text-[#A3A3A3]">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-[#FF6B00]" />
-                <span>Zero Wait Times</span>
+                <span>Zero queues</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Shield className="w-4 h-4 text-[#FF6B00]" />
-                <span>Encrypted Academic Uploads</span>
+                <span>One-time pickup codes</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#FF6B00]" />
-                <span>Verified Campus Runners</span>
+                <span>Secure online payments</span>
               </div>
             </div>
           </div>
