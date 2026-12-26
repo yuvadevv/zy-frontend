@@ -21,6 +21,7 @@ import {
   Crown
 } from 'lucide-react';
 import Link from 'next/link';
+import { TopReferrersBoard } from '@/features/referral/components/TopReferrersBoard';
 import { workerClient } from '@/lib/api/workerClient';
 
 interface ReferralStats {
@@ -184,64 +185,8 @@ export default function ReferAndEarnPage() {
           </div>
         )}
 
-        {/* Hero Card */}
-        <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-5 sm:p-6 shadow-xl shadow-slate-950/10 border border-slate-800">
-          <div className="relative z-10 flex flex-col gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/20 w-fit">
-              <Sparkles className="w-3 h-3" />
-              Campus Referral Programme
-            </span>
-
-            <h2 className="text-2xl font-black tracking-tight text-white mt-1">
-              Invite Friends, Earn Coins
-            </h2>
-            <p className="text-xs text-slate-300 leading-relaxed font-medium">
-              {coins?.enabled
-                ? `You get ${coins.reward_per_referral} coins when a friend places their first order, and they get ${coins.bonus_for_friend}. Use coins to save on food orders.`
-                : 'Share your link with classmates and climb the campus rankings.'}
-            </p>
-
-            {/* Quick Link to Leaderboards */}
-            <div className="pt-2">
-              <Link
-                href="/app/leaderboard"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition group"
-              >
-                <Trophy className="w-4 h-4 text-amber-400" />
-                <span>View Campus Leaderboards</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Coins wallet */}
-        {coins?.enabled && (
-          <div className="p-4 sm:p-5 rounded-[24px] bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-amber-400 text-white flex items-center justify-center shadow-md shadow-amber-500/30"><Coins className="w-5 h-5" /></div>
-                <div className="leading-tight">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/70">Your coins</span>
-                  <div className="text-2xl font-black text-gray-900">{isLoading ? '–' : coins.balance}</div>
-                </div>
-              </div>
-              <div className="text-right text-[11px] font-semibold text-amber-900/80 leading-snug">
-                1 coin = ₹{coins.coin_value_rupees}<br />Save up to {coins.max_percent_per_order}% on an order
-              </div>
-            </div>
-            {history.length > 0 && (
-              <ul className="mt-3 pt-3 border-t border-amber-200/70 space-y-1.5">
-                {history.map((h) => (
-                  <li key={h.id} className="flex items-center justify-between text-[12px]">
-                    <span className="font-semibold text-gray-700 truncate pr-2">{REASON_LABEL[h.reason] || h.note || 'Coins'}</span>
-                    <span className={`font-black tabular-nums ${h.delta > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>{h.delta > 0 ? '+' : ''}{h.delta}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
+        {/* Top 3 referrers (refreshable) */}
+        <TopReferrersBoard />
 
         {/* Share Section: Code & Link */}
         <div className="p-4 sm:p-5 rounded-[24px] bg-white border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col gap-4">
@@ -288,6 +233,71 @@ export default function ReferAndEarnPage() {
             </button>
           </div>
         </div>
+
+        {/* Hero Card */}
+        <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-5 sm:p-6 shadow-xl shadow-slate-950/10 border border-slate-800">
+          <div className="relative z-10 flex flex-col gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/20 w-fit">
+              <Sparkles className="w-3 h-3" />
+              Campus Referral Programme
+            </span>
+
+            <h2 className="text-2xl font-black tracking-tight text-white mt-1">
+              Invite friends, earn coins
+            </h2>
+            <p className="text-xs text-slate-300 leading-relaxed font-medium">
+              {coins?.enabled
+                ? `You get ${coins.reward_per_referral} coins when a friend places their first order, and they get ${coins.bonus_for_friend}. Use coins to save on food orders.`
+                : 'Share your link with classmates and climb the campus rankings.'}
+            </p>
+
+            {coins?.enabled && coins.reward_per_referral > 0 && (
+              <div className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-[12px] font-bold text-amber-200">
+                <Coins className="h-3.5 w-3.5" /> 5 friends = ₹{Math.round(coins.reward_per_referral * coins.coin_value_rupees * 5 * 100) / 100}
+              </div>
+            )}
+
+            {/* Quick Link to Leaderboards */}
+            <div className="pt-2">
+              <Link
+                href="/app/leaderboard"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition group"
+              >
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span>View Campus Leaderboards</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Coins wallet */}
+        {coins?.enabled && (
+          <div className="p-4 sm:p-5 rounded-[24px] bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-amber-400 text-white flex items-center justify-center shadow-md shadow-amber-500/30"><Coins className="w-5 h-5" /></div>
+                <div className="leading-tight">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/70">Your coins</span>
+                  <div className="text-2xl font-black text-gray-900">{isLoading ? '–' : coins.balance}</div>
+                </div>
+              </div>
+              <div className="text-right text-[11px] font-semibold text-amber-900/80 leading-snug">
+                1 coin = ₹{coins.coin_value_rupees}<br />Save up to {coins.max_percent_per_order}% on an order
+              </div>
+            </div>
+            {history.length > 0 && (
+              <ul className="mt-3 pt-3 border-t border-amber-200/70 space-y-1.5">
+                {history.map((h) => (
+                  <li key={h.id} className="flex items-center justify-between text-[12px]">
+                    <span className="font-semibold text-gray-700 truncate pr-2">{REASON_LABEL[h.reason] || h.note || 'Coins'}</span>
+                    <span className={`font-black tabular-nums ${h.delta > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>{h.delta > 0 ? '+' : ''}{h.delta}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         {/* Server-Calculated Referral Statistics */}
         <div className="p-4 sm:p-5 rounded-[24px] bg-white border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col gap-3">
@@ -361,30 +371,6 @@ export default function ReferAndEarnPage() {
               <Trophy className="w-4 h-4 text-amber-500" />
             </div>
           </div>
-        </div>
-
-        {/* Top referrers */}
-        <div className="p-4 sm:p-5 rounded-[24px] bg-white border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-gray-900 tracking-tight flex items-center gap-1.5"><Crown className="w-4 h-4 text-amber-500" />Top referrers</h3>
-            <Link href="/app/leaderboard" className="text-[11px] font-bold text-[#FF6B00]">See all</Link>
-          </div>
-          {top.length === 0 ? (
-            <p className="text-[12px] text-gray-500 font-medium">No referrals yet. Be the first on the board!</p>
-          ) : (
-            <ol className="space-y-2">
-              {top.map((t) => (
-                <li key={t.student_id} className="flex items-center gap-3">
-                  <span className="w-7 text-center text-sm font-black">{t.rank === 1 ? '🥇' : t.rank === 2 ? '🥈' : t.rank === 3 ? '🥉' : `#${t.rank}`}</span>
-                  <div className="flex-1 min-w-0 leading-tight">
-                    <div className="text-[13px] font-extrabold text-gray-900 truncate">{t.display_name}</div>
-                    <div className="text-[10.5px] font-semibold text-gray-500 truncate">{t.branch}</div>
-                  </div>
-                  <span className="text-xs font-black text-gray-900">{t.count} <span className="text-[10px] font-semibold text-gray-400">referred</span></span>
-                </li>
-              ))}
-            </ol>
-          )}
         </div>
 
         {/* How It Works Section */}
