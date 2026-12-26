@@ -1,5 +1,6 @@
 'use client';
 
+import { flyToCart } from '../utils/flyToCart';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Minus, Star, Heart } from 'lucide-react';
@@ -38,12 +39,14 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (soldOut) return;
+    flyToCart(e.currentTarget as HTMLElement, product.image);
     addItem(product, 1);
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (soldOut || (typeof product.stock === 'number' && quantity >= product.stock)) return;
+    flyToCart(e.currentTarget as HTMLElement, product.image);
     addItem(product, 1);
   };
 
@@ -68,6 +71,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 
   return (
     <div
+      data-dish-card
       onClick={handleCardClick}
       className="group relative w-full h-full bg-white rounded-3xl border border-gray-100 shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-lg transition-all flex flex-col overflow-hidden cursor-pointer select-none"
     >
@@ -126,6 +130,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
           <h3 className="text-[13.5px] font-extrabold text-[#151515] group-hover:text-[#FF6B00] transition-colors leading-[1.2] line-clamp-2">
             {product.name}
           </h3>
+          {product.isCombo && product.comboItems?.length ? <p className="text-[10.5px] text-gray-500 line-clamp-2"><b className="text-[#FF6B00]">COMBO{(product.comboSavings || 0) > 0 ? ` · save ₹${product.comboSavings}` : ''}</b> · {product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
           {product.rating ? (
             <span className="self-start inline-flex items-center gap-1 text-[10.5px] font-black text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-1.5 py-px">
               <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />{product.rating}

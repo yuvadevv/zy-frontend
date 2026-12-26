@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { PartyPopper } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -9,7 +10,11 @@ import { useNotifications } from '@/features/notifications/providers/Notificatio
 
 export function BottomNavigation() {
   const pathname = usePathname();
-  const rawTabs = Object.values(APP_ROUTES);
+  const baseTabs = Object.values(APP_ROUTES);
+  const festOn = true; // the KREYA tab is always there; the page shows a countdown while the owner has it locked
+  const rawTabs = festOn
+    ? [baseTabs[0], { title: "KREYA'27", path: '/app/kreya', icon: PartyPopper, requiresAuth: true }, ...baseTabs.slice(1)]
+    : baseTabs;
   const { unreadCount } = useNotifications();
 
   const isFoodSection = pathname.startsWith('/app/campus-food');
@@ -38,6 +43,9 @@ export function BottomNavigation() {
     if (tabPath === '/app/campus-food') {
       return pathname.startsWith('/app/campus-food') && !pathname.startsWith('/app/campus-food/orders');
     }
+    if (tabPath === '/app/kreya') {
+      return pathname.startsWith('/app/kreya');
+    }
     if (tabPath === '/app/notifications') {
       return pathname.startsWith('/app/notifications');
     }
@@ -54,6 +62,7 @@ export function BottomNavigation() {
         pathname.startsWith('/app/leaderboard') ||
         (!pathname.startsWith('/app/orders') &&
          !pathname.startsWith('/app/campus-food') &&
+         !pathname.startsWith('/app/kreya') &&
          !pathname.startsWith('/app/notifications') &&
          !pathname.startsWith('/app/profile'))
       );
@@ -71,6 +80,7 @@ export function BottomNavigation() {
           const isActive = getIsActive(tab.path);
           const Icon = tab.icon!;
           const isNotificationsTab = tab.path === '/app/notifications';
+          const isFestTab = tab.path === '/app/kreya';
 
           return (
             <motion.div
@@ -105,7 +115,7 @@ export function BottomNavigation() {
                   /* Active State: Icon on left, Label on right inside the charcoal capsule */
                   <div className="relative z-10 flex items-center justify-center gap-1.5 px-3.5 py-1.5 whitespace-nowrap">
                     <div className="relative flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-[#FF6B00] stroke-[2.4]" />
+                      {!isFestTab && <Icon className="w-4 h-4 text-[#FF6B00] stroke-[2.4]" />}
                       {/* Notification Badge inside Active State */}
                       {isNotificationsTab && unreadCount > 0 && (
                         <span className="absolute -top-1.5 -right-2 z-20 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[8.5px] font-black leading-none text-white ring-2 ring-[#151515]">
@@ -120,7 +130,9 @@ export function BottomNavigation() {
                 ) : (
                   /* Inactive State: Centred Icon ONLY (Neutral grey) */
                   <div className="relative z-10 flex items-center justify-center py-2">
-                    <Icon className="w-[19px] h-[19px] text-gray-400 group-hover:text-gray-600 transition-colors stroke-[2]" />
+                    {isFestTab
+                      ? <span className="px-1 text-[10.5px] font-black tracking-tight text-[#FF6B00] whitespace-nowrap">{tab.title}</span>
+                      : <Icon className="w-[19px] h-[19px] text-gray-400 group-hover:text-gray-600 transition-colors stroke-[2]" />}
                     {/* Notification Badge on Inactive Icon */}
                     {isNotificationsTab && unreadCount > 0 && (
                       <span className="absolute -top-1 -right-2 z-20 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#FF6B00] px-1 text-[8.5px] font-black leading-none text-white ring-2 ring-white">

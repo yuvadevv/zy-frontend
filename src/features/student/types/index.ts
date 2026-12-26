@@ -13,6 +13,7 @@ export interface StudentProfile {
 }
 
 export interface StudentAcademicRecord {
+  user_type?: 'student' | 'faculty';
   student_id: string;
   roll_number: string;
   admission_year?: string;

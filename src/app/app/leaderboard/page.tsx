@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { workerClient } from '@/lib/api/workerClient';
+import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 
 interface LeaderboardEntry {
   rank: number;
@@ -29,6 +30,8 @@ interface LeaderboardEntry {
 
 export default function LeaderboardsPage() {
   const router = useRouter();
+  const { user } = useAuthSession();
+  const myId = (user as any)?.id as string | undefined;
   const [activeTab, setActiveTab] = useState<'connectors' | 'qualified'>('connectors');
   const [connectorsList, setConnectorsList] = useState<LeaderboardEntry[]>([]);
   const [qualifiedList, setQualifiedList] = useState<LeaderboardEntry[]>([]);
@@ -165,11 +168,11 @@ export default function LeaderboardsPage() {
           <div className="flex-1">
             {activeTab === 'connectors' ? (
               <p>
-                <strong className="text-gray-900 font-bold">Campus Connectors</strong> ranks students by total valid attributed registrations on Blintzy.
+                <strong className="text-gray-900 font-bold">Campus Connectors</strong> ranks people by how many friends joined BLINTZY with their code.
               </p>
             ) : (
               <p>
-                <strong className="text-gray-900 font-bold">Qualified Referrers</strong> ranks students whose referred friends have completed at least one qualifying order of ₹1 or more.
+                <strong className="text-gray-900 font-bold">Qualified Referrers</strong> ranks people whose referred friends have placed their first paid order. Each one earns coins.
               </p>
             )}
           </div>
@@ -214,7 +217,7 @@ export default function LeaderboardsPage() {
               {currentList.map((entry) => (
                 <div 
                   key={entry.student_id} 
-                  className="py-3 flex items-center justify-between gap-3 group hover:bg-gray-50/60 px-2 rounded-xl transition"
+                  className={`py-3 flex items-center justify-between gap-3 group px-2 rounded-xl transition ${entry.student_id === myId ? 'bg-orange-50 ring-1 ring-orange-200' : 'hover:bg-gray-50/60'}`}
                 >
                   <div className="flex items-center gap-3">
                     {getRankBadge(entry.rank)}
@@ -222,6 +225,7 @@ export default function LeaderboardsPage() {
                     <div>
                       <h4 className="text-sm font-bold text-gray-900 leading-tight">
                         {entry.display_name}
+                        {entry.student_id === myId && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-white bg-[#FF6B00] px-1.5 py-0.5 rounded-md align-middle">You</span>}
                       </h4>
                       <p className="text-[11px] text-gray-400 font-medium mt-0.5">
                         {entry.branch} • {entry.college}

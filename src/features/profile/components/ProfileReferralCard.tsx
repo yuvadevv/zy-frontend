@@ -6,7 +6,7 @@ import { Gift, ChevronRight, Sparkles, Users } from 'lucide-react';
 import { workerClient } from '@/lib/api/workerClient';
 
 export const ProfileReferralCard = () => {
-  const [stats, setStats] = useState<{ total: number; qualified: number } | null>(null);
+  const [stats, setStats] = useState<{ total: number; qualified: number; coins: number | null } | null>(null);
 
   useEffect(() => {
     async function loadStats() {
@@ -15,7 +15,8 @@ export const ProfileReferralCard = () => {
         if (res?.stats) {
           setStats({
             total: res.stats.total_attributed || 0,
-            qualified: res.stats.qualified_referrals || 0
+            qualified: res.stats.qualified_referrals || 0,
+            coins: res.coins?.enabled ? Number(res.coins.balance) || 0 : null
           });
         }
       } catch (err) {
@@ -40,7 +41,11 @@ export const ProfileReferralCard = () => {
             <h3 className="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">
               Refer & Earn
             </h3>
-            {stats && stats.total > 0 ? (
+            {stats && stats.coins !== null ? (
+              <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                🪙 {stats.coins} coins
+              </span>
+            ) : stats && stats.total > 0 ? (
               <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                 {stats.total} Invited
               </span>
@@ -52,7 +57,7 @@ export const ProfileReferralCard = () => {
             )}
           </div>
           <p className="text-xs text-gray-500 font-medium mt-0.5">
-            Invite classmates and track your referrals.
+            Invite friends, earn coins, see the top referrers.
           </p>
         </div>
       </div>

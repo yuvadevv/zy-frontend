@@ -55,6 +55,7 @@ export default function UnifiedCampusFoodPage() {
   const [counters, setCounters] = useState<CounterInfo[]>([]);
   const [selectedVendorId, setSelectedVendorId] = useState<string>('all');
 
+  useEffect(() => { sessionStorage.removeItem('bl_food_origin'); }, []);
   useEffect(() => {
     const load = () => workerClient.fetch('/api/food/vendors', {}, false)
       .then((res: any) => setCounters(((res?.data?.vendors || res?.vendors || []) as CounterInfo[]).filter((v: any) => v.vendorType !== 'mess')))

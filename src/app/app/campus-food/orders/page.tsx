@@ -1,5 +1,6 @@
 'use client';
 
+import { foodHome } from '@/features/food/utils/foodOrigin';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -98,7 +99,7 @@ export default function FoodOrdersListPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(foodHome())}
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-[#151515] active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Back to Campus Food"
           >
@@ -172,7 +173,7 @@ export default function FoodOrdersListPage() {
               When you order meals or snacks from a campus counter, they will appear right here.
             </p>
             <button
-              onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+              onClick={() => router.push(foodHome())}
               className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#FF6B00] text-white text-xs font-black shadow-sm"
             >
               <span>Order Food Now</span>

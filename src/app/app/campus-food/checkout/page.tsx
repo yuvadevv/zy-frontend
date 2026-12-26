@@ -1,5 +1,7 @@
 'use client';
 
+import { foodHome } from '@/features/food/utils/foodOrigin';
+import { FoodCouponBox, AppliedCoupon } from '@/features/food/components/FoodCouponBox';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -22,7 +24,8 @@ import {
   Layers,
   Hash,
   ExternalLink,
-  PauseCircle
+  PauseCircle,
+  Coins
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchBootstrapConfig } from '@/features/bootstrap/services/bootstrapService';
@@ -97,8 +100,18 @@ export default function FoodCheckoutPage() {
     : true;
   const ordersPausedMessage = bootstrapData?.data?.orders_paused_message || 'We are temporarily not accepting new orders right now. Please check back soon!';
 
+  // BLINTZY Coins: optional discount using coins earned from referrals
+  const [useCoins, setUseCoins] = useState(false);
+  const [coupon, setCoupon] = useState<AppliedCoupon>(null);
+  const { data: coinData } = useQuery({
+    queryKey: ['coins'],
+    queryFn: () => workerClient.getCoins(),
+    staleTime: 1000 * 20,
+  });
+
   // Live verified backend preview state
   const [verifiedTotal, setVerifiedTotal] = useState<number | null>(null);
+  const [platformFee, setPlatformFee] = useState(0);
   const [isCalculatingPreview, setIsCalculatingPreview] = useState(false);
 
   // Idempotency: generate unique key per checkout session
@@ -108,7 +121,7 @@ export default function FoodCheckoutPage() {
   // If cart is empty, redirect back to campus food
   useEffect(() => {
     if (items.length === 0 && !isRequestInFlight.current) {
-      router.replace(APP_ROUTES.CAMPUS_FOOD);
+      router.replace(foodHome());
     }
   }, [items, router]);
 
@@ -144,6 +157,7 @@ export default function FoodCheckoutPage() {
         const previewData = res.data || res;
         if (isMounted && previewData.grandTotal !== undefined) {
           setVerifiedTotal(previewData.grandTotal);
+          setPlatformFee(Number(previewData.platformFee) || 0);
         }
       } catch (err: any) {
         console.warn('Backend preview check fallback to local computation:', err);
@@ -160,7 +174,22 @@ export default function FoodCheckoutPage() {
   }, [items]);
 
   const clientSubtotal = getSubtotal();
-  const displayTotal = verifiedTotal ?? getGrandTotal();
+  const baseBill = verifiedTotal ?? getGrandTotal();
+  const couponDiscount = coupon ? Math.min(coupon.discount, Math.max(0, baseBill - 1)) : 0;
+  const baseTotal = Math.round((baseBill - couponDiscount) * 100) / 100;
+
+  // Same rule the server enforces: at most coin_max_percent of the bill, never the whole bill (Rs 1 stays payable)
+  const coinBalance: number = Number((coinData as any)?.data?.balance ?? (coinData as any)?.balance ?? 0);
+  const coinRules: any = (coinData as any)?.data?.settings ?? (coinData as any)?.settings ?? null;
+  const coinValue = Number(coinRules?.coin_value_rupees) || 1;
+  const coinsAllowed = (() => {
+    if (!coinRules?.coins_enabled || coinBalance <= 0 || baseTotal <= 1) return 0;
+    const maxDiscount = Math.min(baseTotal - 1, Math.floor((baseTotal * (coinRules.coin_max_percent || 0)) / 100));
+    return Math.max(0, Math.min(coinBalance, Math.floor(maxDiscount / coinValue)));
+  })();
+  const coinsApplied = useCoins ? coinsAllowed : 0;
+  const coinDiscount = Math.round(coinsApplied * coinValue * 100) / 100;
+  const displayTotal = Math.round((baseTotal - coinDiscount + platformFee) * 100) / 100;
 
   // 2. Secure Order Confirmation & Payment Gateway Flow
   const handleConfirmOrder = async () => {
@@ -193,7 +222,9 @@ if (!isOrdersEnabled) {
       const createRes = await workerClient.createFoodOrder({
         items: itemsPayload,
         paymentMethod,
-        idempotencyKey: idempotencyKeyRef.current,
+        idempotencyKey: idempotencyKeyRef.current + (coinsApplied > 0 ? '_c' : '') + (coupon ? `_${coupon.code}` : ''),
+        useCoins: coinsApplied > 0,
+        couponCode: coupon?.code,
         studentName,
         studentPhone: phoneNumber,
         pickupSlot: pickupChoice || undefined,
@@ -634,10 +665,45 @@ if (!isOrdersEnabled) {
           </p>
         </section>
 
+        {/* Coupon */}
+        <FoodCouponBox
+          items={items.map((i) => ({ productId: i.productId, quantity: i.quantity }))}
+          vendorIds={Array.from(new Set(items.map((i: any) => i.product?.vendorId).filter(Boolean))) as string[]}
+          applied={coupon}
+          onChange={setCoupon}
+        />
+
+        {/* Coins */}
+        {coinRules?.coins_enabled && coinBalance > 0 && (
+          <section className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <Coins className="w-[18px] h-[18px]" />
+            </div>
+            <div className="flex-1 min-w-0 leading-tight">
+              <p className="text-xs font-black text-[#151515]">
+                {coinsAllowed > 0 ? `Use ${coinsAllowed} coins · save ₹${Math.round(coinsAllowed * coinValue * 100) / 100}` : 'Coins can’t be used on this order'}
+              </p>
+              <p className="text-[10.5px] font-semibold text-amber-900/80 mt-0.5">
+                You have {coinBalance} coins · up to {coinRules.coin_max_percent}% of an order
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={useCoins}
+              disabled={coinsAllowed <= 0}
+              onClick={() => setUseCoins((v) => !v)}
+              className={`relative w-12 h-7 rounded-full transition-colors shrink-0 disabled:opacity-40 ${useCoins ? 'bg-[#FF6B00]' : 'bg-gray-300'}`}
+            >
+              <span className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${useCoins ? 'translate-x-5' : ''}`} />
+            </button>
+          </section>
+        )}
+
         {/* 4. Order Summary Card */}
         <section className="p-4 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col gap-2.5">
           <div className="flex items-center justify-between text-xs pb-2 border-b border-gray-150">
-            <span className="font-black text-[#151515]">Total Payable</span>
+            <span className="font-black text-[#151515]">Total Payable{couponDiscount > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#FF6B00]">(coupon −₹{couponDiscount})</span>}</span>
             <div className="flex items-center gap-1.5">
               {isCalculatingPreview && (
                 <Loader2 className="w-3 h-3 text-[#FF6B00] animate-spin" />
@@ -648,9 +714,15 @@ if (!isOrdersEnabled) {
             </div>
           </div>
 
+          {coinDiscount > 0 && (
+            <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700">
+              <span>Coins applied ({coinsApplied})</span>
+              <span>− ₹{coinDiscount}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
             <span>Items Count: {items.length}</span>
-            <span>Platform & Delivery Fee: ₹0</span>
+            <span>BLINTZY fee: ₹{platformFee}{platformFee > 0 && items.length > 0 ? ' (per counter)' : ''}</span>
           </div>
         </section>
       </div>

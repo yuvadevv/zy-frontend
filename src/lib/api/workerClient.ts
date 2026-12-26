@@ -311,6 +311,11 @@ export const workerClient = {
     return this.fetch(`/api/referrals/leaderboard?type=${type}&limit=${limit}`, {}, false);
   },
 
+  // BLINTZY Coins
+  async getCoins() {
+    return this.fetch('/api/coins/me');
+  },
+
   async getAmbassadorStatus() {
     return this.fetch('/api/referrals/ambassador-status', {}, false);
   },
@@ -327,8 +332,9 @@ export const workerClient = {
   },
 
   // Campus Food Ordering & Public Discovery Endpoints
-  async getFoodProducts(params?: { vendorId?: string; categoryId?: string; dietary?: string; search?: string }) {
+  async getFoodProducts(params?: { vendorId?: string; categoryId?: string; dietary?: string; search?: string; scope?: 'campus' | 'kreya27' | 'all' }) {
     const query = new URLSearchParams();
+    if (params?.scope && params.scope !== 'campus') query.set('scope', params.scope);
     if (params?.vendorId) query.set('vendorId', params.vendorId);
     if (params?.categoryId) query.set('categoryId', params.categoryId);
     if (params?.dietary) query.set('dietary', params.dietary);
@@ -353,6 +359,15 @@ export const workerClient = {
     }, false);
   },
 
+  async validateFoodCoupon(code: string, items: Array<{ productId: string; quantity: number }>) {
+    return this.fetch('/api/food/coupons/validate', { method: 'POST', body: JSON.stringify({ code, items }) }, true);
+  },
+
+  async getFoodCoupons(vendorIds: string[]) {
+    const qs = vendorIds.length ? `?vendorIds=${encodeURIComponent(vendorIds.join(','))}` : '';
+    return this.fetch(`/api/food/coupons${qs}`, {}, false);
+  },
+
   async getFoodPickupSlots(vendorIds: string[]) {
     const qs = vendorIds.length ? `?vendorIds=${encodeURIComponent(vendorIds.join(','))}` : '';
     return this.fetch(`/api/food/pickup-slots${qs}`, {}, false);
@@ -366,6 +381,8 @@ export const workerClient = {
     studentName?: string;
     studentPhone?: string;
     pickupSlot?: { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string };
+    useCoins?: boolean;
+    couponCode?: string;
   }) {
     return this.fetch('/api/food/orders/create', {
       method: 'POST',

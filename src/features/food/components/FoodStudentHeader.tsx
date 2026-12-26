@@ -8,6 +8,7 @@ import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
 import { useFoodCart } from '../store/useFoodCart';
 import { APP_ROUTES } from '@/constants/routes';
+import { CoinChip } from '@/features/coins/components/CoinChip';
 
 // Robust cleaner to convert messy usernames like "Sai9581353999" into friendly human names like "Sai"
 export const cleanStudentName = (rawName?: string | null, email?: string | null): string => {
@@ -117,6 +118,7 @@ export const FoodStudentHeader: React.FC = () => {
             <Bell className="w-5 h-5 stroke-[2]" />
             {unreadCount > 0 && <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-white ring-2 ring-[#FF6B00]" />}
           </button>
+          <CoinChip />
           <button onClick={() => router.push(APP_ROUTES.FOOD.CART)} className={roundBtn} aria-label="Open Food Cart">
             <ShoppingBag className="w-5 h-5 stroke-[2]" />
             {totalCartCount > 0 && (

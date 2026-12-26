@@ -16,7 +16,9 @@ import {
   ArrowRight, 
   ChevronLeft,
   Sparkles,
-  ShieldCheck
+  ShieldCheck,
+  Coins,
+  Crown
 } from 'lucide-react';
 import Link from 'next/link';
 import { workerClient } from '@/lib/api/workerClient';
@@ -29,8 +31,32 @@ interface ReferralStats {
   qualified_rank: number | null;
 }
 
+interface CoinInfo {
+  balance: number;
+  enabled: boolean;
+  coin_value_rupees: number;
+  reward_per_referral: number;
+  bonus_for_friend: number;
+  max_percent_per_order: number;
+  min_order_amount: number;
+}
+interface TopEntry { rank: number; student_id: string; display_name: string; branch: string; count: number; is_faculty?: boolean }
+interface CoinTxn { id: string; delta: number; reason: string; note: string | null; created_at: number }
+
+const REASON_LABEL: Record<string, string> = {
+  referral_reward: 'Referral reward',
+  referral_bonus: 'Welcome bonus',
+  order_redeem: 'Used on an order',
+  order_refund: 'Returned',
+  referral_reversal: 'Referral cancelled',
+  admin_adjust: 'Adjustment',
+};
+
 export default function ReferAndEarnPage() {
   const router = useRouter();
+  const [coins, setCoins] = useState<CoinInfo | null>(null);
+  const [history, setHistory] = useState<CoinTxn[]>([]);
+  const [top, setTop] = useState<TopEntry[]>([]);
   const [referralCode, setReferralCode] = useState<string>('');
   const [referralLink, setReferralLink] = useState<string>('');
   const [stats, setStats] = useState<ReferralStats>({
@@ -62,7 +88,11 @@ export default function ReferAndEarnPage() {
         if (res.stats) {
           setStats(res.stats);
         }
+        if (res.coins) setCoins(res.coins);
       }
+      // Wallet history + who is referring the most (non-blocking extras)
+      workerClient.getCoins().then((c: any) => setHistory((c?.data?.history ?? c?.history ?? []).slice(0, 6))).catch(() => {});
+      workerClient.getReferralLeaderboard('connectors', 5).then((l: any) => setTop(l?.data?.leaderboard ?? l?.leaderboard ?? [])).catch(() => {});
     } catch (err: any) {
       console.error('Failed to load referral details:', err);
       setErrorMsg(err.message || 'Failed to load fresh referral data. Please try again.');
@@ -102,7 +132,7 @@ export default function ReferAndEarnPage() {
     if (!referralLink) return;
     const shareData = {
       title: 'Join Blintzy — Campus Services & Printing',
-      text: `Hey! Use my referral code ${referralCode} to sign up on Blintzy for instant campus printing & notes:`,
+      text: `Hey! Join BLINTZY (campus food + printing) with my referral code ${referralCode} and we both earn coins on your first order:`,
       url: referralLink
     };
 
@@ -163,10 +193,12 @@ export default function ReferAndEarnPage() {
             </span>
 
             <h2 className="text-2xl font-black tracking-tight text-white mt-1">
-              Invite Friends, Climb the Campus Rankings
+              Invite Friends, Earn Coins
             </h2>
             <p className="text-xs text-slate-300 leading-relaxed font-medium">
-              Share your link with classmates. Track both attributed signups and qualified referrals with verified backend progress.
+              {coins?.enabled
+                ? `You get ${coins.reward_per_referral} coins when a friend places their first order, and they get ${coins.bonus_for_friend}. Use coins to save on food orders.`
+                : 'Share your link with classmates and climb the campus rankings.'}
             </p>
 
             {/* Quick Link to Leaderboards */}
@@ -182,6 +214,34 @@ export default function ReferAndEarnPage() {
             </div>
           </div>
         </div>
+
+        {/* Coins wallet */}
+        {coins?.enabled && (
+          <div className="p-4 sm:p-5 rounded-[24px] bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 shadow-[0_4px_20px_rgb(0,0,0,0.03)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-amber-400 text-white flex items-center justify-center shadow-md shadow-amber-500/30"><Coins className="w-5 h-5" /></div>
+                <div className="leading-tight">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/70">Your coins</span>
+                  <div className="text-2xl font-black text-gray-900">{isLoading ? '–' : coins.balance}</div>
+                </div>
+              </div>
+              <div className="text-right text-[11px] font-semibold text-amber-900/80 leading-snug">
+                1 coin = ₹{coins.coin_value_rupees}<br />Save up to {coins.max_percent_per_order}% on an order
+              </div>
+            </div>
+            {history.length > 0 && (
+              <ul className="mt-3 pt-3 border-t border-amber-200/70 space-y-1.5">
+                {history.map((h) => (
+                  <li key={h.id} className="flex items-center justify-between text-[12px]">
+                    <span className="font-semibold text-gray-700 truncate pr-2">{REASON_LABEL[h.reason] || h.note || 'Coins'}</span>
+                    <span className={`font-black tabular-nums ${h.delta > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>{h.delta > 0 ? '+' : ''}{h.delta}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         {/* Share Section: Code & Link */}
         <div className="p-4 sm:p-5 rounded-[24px] bg-white border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col gap-4">
@@ -270,7 +330,7 @@ export default function ReferAndEarnPage() {
                 {isLoading ? '-' : stats.qualified_referrals}
               </span>
               <span className="text-[10px] text-emerald-600 font-medium mt-0.5">
-                Order ₹1+
+                First order
               </span>
             </div>
           </div>
@@ -301,6 +361,30 @@ export default function ReferAndEarnPage() {
               <Trophy className="w-4 h-4 text-amber-500" />
             </div>
           </div>
+        </div>
+
+        {/* Top referrers */}
+        <div className="p-4 sm:p-5 rounded-[24px] bg-white border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-black text-gray-900 tracking-tight flex items-center gap-1.5"><Crown className="w-4 h-4 text-amber-500" />Top referrers</h3>
+            <Link href="/app/leaderboard" className="text-[11px] font-bold text-[#FF6B00]">See all</Link>
+          </div>
+          {top.length === 0 ? (
+            <p className="text-[12px] text-gray-500 font-medium">No referrals yet. Be the first on the board!</p>
+          ) : (
+            <ol className="space-y-2">
+              {top.map((t) => (
+                <li key={t.student_id} className="flex items-center gap-3">
+                  <span className="w-7 text-center text-sm font-black">{t.rank === 1 ? '🥇' : t.rank === 2 ? '🥈' : t.rank === 3 ? '🥉' : `#${t.rank}`}</span>
+                  <div className="flex-1 min-w-0 leading-tight">
+                    <div className="text-[13px] font-extrabold text-gray-900 truncate">{t.display_name}</div>
+                    <div className="text-[10.5px] font-semibold text-gray-500 truncate">{t.branch}</div>
+                  </div>
+                  <span className="text-xs font-black text-gray-900">{t.count} <span className="text-[10px] font-semibold text-gray-400">referred</span></span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
         {/* How It Works Section */}
@@ -340,9 +424,9 @@ export default function ReferAndEarnPage() {
                 3
               </span>
               <div>
-                <h4 className="text-xs font-bold text-gray-900">First Qualifying Order (₹1+)</h4>
+                <h4 className="text-xs font-bold text-gray-900">Their First Paid Order</h4>
                 <p className="text-[11px] text-gray-500 leading-relaxed mt-0.5">
-                  Once your referred friend completes their first paid print order with a final value of ₹1 or more, the referral transitions to <strong className="text-emerald-700">Qualified</strong> and counts on the <strong className="text-emerald-700">Qualified Referrers</strong> leaderboard.
+                  When your friend pays for their first food or print order{coins ? ` (₹${coins.min_order_amount}+)` : ''}, the referral becomes <strong className="text-emerald-700">Qualified</strong>, you earn <strong className="text-amber-700">{coins?.reward_per_referral ?? ''} coins</strong> and they get <strong className="text-amber-700">{coins?.bonus_for_friend ?? ''} coins</strong>. Spend coins at checkout on food orders.
                 </p>
               </div>
             </div>

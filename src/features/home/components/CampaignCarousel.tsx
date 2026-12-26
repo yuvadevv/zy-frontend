@@ -1,5 +1,6 @@
 'use client';
 
+import { useKreyaAccess } from '@/features/kreya/hooks';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { 
   Sparkles, 
@@ -234,6 +235,9 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 export const CampaignCarousel = () => {
+  const fest = useKreyaAccess();
+  const festLocked = fest.locked;
+  const festMessage = festLocked ? 'Fest stalls, menus and pre-orders for RCE students. Coming soon!' : 'The fest food stalls are open. Order from your seat, skip the queue!';
   const [campaigns, setCampaigns] = useState<CampaignCardData[]>(DEFAULT_CAMPAIGNS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -360,7 +364,8 @@ export const CampaignCarousel = () => {
         className="flex w-full overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none rounded-[20px]"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {campaigns.map((card, idx) => {
+        {campaigns.map((card0, idx) => {
+          const card = card0.id === 'camp_kreya_fest' ? { ...card0, message: festMessage, cta_label: festLocked ? 'See countdown' : 'Order now' } : card0;
           const theme = THEME_STYLES[card.theme] || THEME_STYLES.orange_fest;
           const IconComponent = ICON_MAP[card.icon] || Sparkles;
           const isComingSoon = card.badge?.toLowerCase().includes('coming soon') || !card.cta_url;

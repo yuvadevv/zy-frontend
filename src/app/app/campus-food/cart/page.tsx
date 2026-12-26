@@ -25,6 +25,9 @@ import { APP_ROUTES } from '@/constants/routes';
 import { useFoodLiveSync } from '@/features/food/hooks/useFoodLiveSync';
 import { maxQuantityFor } from '@/features/food/store/useFoodCart';
 
+// Fest orders go back to the KREYA'27 page, campus orders to the campus menu
+const backToMenu = () => (typeof window !== 'undefined' && sessionStorage.getItem('bl_food_origin') === 'kreya' ? '/app/kreya' : APP_ROUTES.CAMPUS_FOOD);
+
 export default function FoodCartPage() {
   const router = useRouter();
   const {
@@ -75,7 +78,7 @@ export default function FoodCartPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(backToMenu())}
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-[#151515] active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Back to food menu"
           >
@@ -117,7 +120,7 @@ export default function FoodCartPage() {
             You haven't added any campus meals or snacks yet. Browse today's canteen specials.
           </p>
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(backToMenu())}
             className="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#FF6B00] hover:bg-orange-600 active:scale-95 transition-all text-white text-xs font-black shadow-md shadow-orange-500/25 cursor-pointer"
           >
             <span>Explore Campus Menu</span>
@@ -328,7 +331,7 @@ export default function FoodCartPage() {
           {/* Continue Shopping Button */}
           <div className="flex justify-center pt-1">
             <button
-              onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+              onClick={() => router.push(backToMenu())}
               className="text-xs font-bold text-[#FF6B00] hover:text-orange-700 active:scale-95 transition flex items-center gap-1"
             >
               <span>+ Add More Campus Specials</span>

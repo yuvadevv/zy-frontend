@@ -1,5 +1,6 @@
 'use client';
 
+import { foodHome } from '@/features/food/utils/foodOrigin';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { 
@@ -260,7 +261,7 @@ export default function FoodOrderConfirmationPage() {
             Retry Loading Order
           </button>
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => router.push(foodHome())}
             className="px-4 py-2.5 rounded-xl bg-[#151515] text-white text-xs font-black active:scale-95 transition"
           >
             Back to Food Menu
@@ -618,7 +619,7 @@ export default function FoodOrderConfirmationPage() {
       {/* 4. STICKY BOTTOM RETURN BAR */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3.5 bg-white/95 backdrop-blur-xl border-t border-gray-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] z-40 flex items-center justify-between gap-3">
         <button
-          onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+          onClick={() => router.push(foodHome())}
           className="flex-1 py-3 px-4 rounded-xl bg-[#151515] hover:bg-black active:scale-98 transition text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs cursor-pointer"
         >
           <span>Return to Campus Food</span>
