@@ -668,22 +668,22 @@ export default function InstallPage() {
                     </div>
                   )}
 
-                  <ol className="space-y-3 text-sm font-medium text-foreground">
+                  <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm font-medium text-foreground">
                     {[
-                      { icon: <Share className="w-5 h-5 text-primary" />, title: "Tap the Share button", body: "The square with an arrow pointing up, in the bottom bar of Safari (top-right on iPad). Open this page in Safari first." },
-                      { icon: <ArrowRight className="w-5 h-5 text-primary rotate-90" />, title: "Scroll down the menu", body: "Swipe up inside the Share sheet to see more options." },
-                      { icon: <PlusSquare className="w-5 h-5 text-primary" />, title: "Tap “Add to Home Screen”", body: "Look for “Add to Home Screen” with a + inside a square. If you can’t see it, scroll further down." },
-                      { icon: <Sparkles className="w-5 h-5 text-primary" />, title: "Tap “Add”", body: "Top-right corner. Then go to your Home Screen — BLINTZY appears near your other apps." },
+                      { icon: <Share className="w-5 h-5 text-primary" />, title: "Tap the Share button", body: "Square with an up arrow, in Safari’s bottom bar." },
+                      { icon: <ArrowRight className="w-5 h-5 text-primary rotate-90" />, title: "Scroll down the menu", body: "Swipe up inside the Share sheet." },
+                      { icon: <PlusSquare className="w-5 h-5 text-primary" />, title: "Tap “Add to Home Screen”", body: "Look for the + in a square." },
+                      { icon: <Sparkles className="w-5 h-5 text-primary" />, title: "Tap “Add”", body: "Top-right. BLINTZY appears on your Home Screen." },
                     ].map((step, i) => (
-                      <li key={step.title} className="flex items-start gap-3.5 bg-gray-50 border border-gray-200/70 rounded-2xl p-3.5">
-                        <div className="w-10 h-10 bg-white rounded-xl border border-border/70 flex items-center justify-center shrink-0 relative">
-                          {step.icon}
-                          <span className="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-[#FF6B00] text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="font-bold text-foreground block">{step.title}</span>
-                          <span className="text-muted-foreground text-xs block mb-2.5">{step.body}</span>
-                          <IosStepArt step={i} />
+                      <li key={step.title} className={`flex flex-col rounded-2xl p-2.5 border-2 ${i === 0 ? "bg-orange-50 border-[#FF6B00] shadow-md shadow-orange-200/60" : "bg-gray-50 border-gray-200/70"}`}>
+                        {i === 0 && <span className="self-start mb-1.5 text-[9px] font-black uppercase tracking-wider bg-[#FF6B00] text-white rounded-full px-2 py-0.5">Start here</span>}
+                        <IosStepArt step={i} />
+                        <div className="flex items-start gap-2 mt-2">
+                          <span className="w-6 h-6 rounded-full bg-[#FF6B00] text-white text-xs font-black flex items-center justify-center shrink-0">{i + 1}</span>
+                          <div className="min-w-0">
+                            <span className="font-extrabold text-foreground text-[13px] leading-tight block">{step.title}</span>
+                            <span className="text-muted-foreground text-[11px] leading-snug block mt-1">{step.body}</span>
+                          </div>
                         </div>
                       </li>
                     ))}
@@ -749,10 +749,19 @@ export default function InstallPage() {
                   <p className="text-muted-foreground">
                     To install BLINTZY on your Android device:
                   </p>
-                  <ol className="list-decimal list-inside space-y-2 text-xs font-medium">
-                    <li>Tap the <strong>three dots (⋮)</strong> in your browser&apos;s top-right corner.</li>
-                    <li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-                    <li>Confirm to place BLINTZY on your device.</li>
+                  <ol className="grid grid-cols-3 gap-2 text-xs font-medium">
+                    {[
+                      ["Tap the three dots", "⋮ in your browser’s top-right corner."],
+                      ["Choose Install app", "Or “Add to Home screen”."],
+                      ["Confirm", "BLINTZY lands on your phone."],
+                    ].map(([t, d], i) => (
+                      <li key={t} className={`rounded-2xl p-2.5 border-2 ${i === 0 ? "bg-orange-50 border-[#FF6B00]" : "bg-gray-50 border-gray-200/70"}`}>
+                        {i === 0 && <span className="inline-block mb-1 text-[9px] font-black uppercase tracking-wider bg-[#FF6B00] text-white rounded-full px-2 py-0.5">Start here</span>}
+                        <span className="w-6 h-6 mb-1.5 rounded-full bg-[#FF6B00] text-white text-xs font-black flex items-center justify-center">{i + 1}</span>
+                        <span className="font-extrabold block leading-tight">{t}</span>
+                        <span className="text-muted-foreground text-[11px] block mt-1 leading-snug">{d}</span>
+                      </li>
+                    ))}
                   </ol>
                 </div>
               )}

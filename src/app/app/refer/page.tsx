@@ -133,7 +133,7 @@ export default function ReferAndEarnPage() {
     if (!referralLink) return;
     const shareData = {
       title: 'Join Blintzy — Campus Services & Printing',
-      text: `Hey! Join BLINTZY (campus food + printing) with my referral code ${referralCode} and we both earn coins on your first order:`,
+      text: `Hey! Join BLINTZY (campus food + printing) with my referral code ${referralCode} and we both earn coins:`,
       url: referralLink
     };
 
@@ -247,7 +247,7 @@ export default function ReferAndEarnPage() {
             </h2>
             <p className="text-xs text-slate-300 leading-relaxed font-medium">
               {coins?.enabled
-                ? `You get ${coins.reward_per_referral} coins when a friend places their first order, and they get ${coins.bonus_for_friend}. Use coins to save on food orders.`
+                ? `You get ${coins.reward_per_referral} coins ${(coins as any).pay_on === 'order' ? 'when a friend places their first order' : 'as soon as a friend joins with your code'}, and they get ${coins.bonus_for_friend}. Use coins to save on food orders.`
                 : 'Share your link with classmates and climb the campus rankings.'}
             </p>
 

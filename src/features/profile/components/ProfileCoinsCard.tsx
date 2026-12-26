@@ -39,7 +39,7 @@ export const ProfileCoinsCard = () => {
         <p>1 coin = <b className="text-gray-900">{money(value)}</b>{maxPct ? <span className="text-gray-500"> · use up to {maxPct}% of a food bill</span> : null}</p>
         {reward > 0 && (
           <p className="flex items-start gap-1.5"><Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-            <span>Each friend who orders = <b className="text-gray-900">{reward} coins ({money(reward * value)})</b>. Refer 5 friends and get <b className="text-emerald-700">{money(reward * value * 5)}</b>.</span></p>
+            <span>{s.referral_pay_on === 'order' ? 'Each friend who orders' : 'Each friend who joins'} = <b className="text-gray-900">{reward} coins ({money(reward * value)})</b>. Refer 5 friends and get <b className="text-emerald-700">{money(reward * value * 5)}</b>.</span></p>
         )}
       </div>
     </div>

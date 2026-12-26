@@ -117,10 +117,12 @@ export default function FoodCheckoutPage() {
   // Idempotency: generate unique key per checkout session
   const idempotencyKeyRef = useRef<string>(`foid_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`);
   const isRequestInFlight = useRef(false);
+  // Set the moment an order is placed: the cart is emptied on purpose, so do NOT bounce back to the food home
+  const orderPlaced = useRef(false);
 
   // If cart is empty, redirect back to campus food
   useEffect(() => {
-    if (items.length === 0 && !isRequestInFlight.current) {
+    if (items.length === 0 && !isRequestInFlight.current && !orderPlaced.current) {
       router.replace(foodHome());
     }
   }, [items, router]);
@@ -243,7 +245,7 @@ if (!isOrdersEnabled) {
 
       // Case A: Pay at Counter (CASH_AT_COUNTER)
       if (paymentMethod === 'CASH_AT_COUNTER' || !resData.requiresPayment) {
-        clearCart();
+        orderPlaced.current = true; clearCart();
         const orderPayload = {
           ...(orderData || {}),
           checkout_id: checkoutData?.id,
@@ -286,7 +288,7 @@ if (!isOrdersEnabled) {
           providerOrderId: paymentInfo.providerOrderId,
           providerPaymentId: `mock_pay_${Date.now()}`,
         });
-        clearCart();
+        orderPlaced.current = true; clearCart();
 
         const verifiedOrder = {
           ...orderData,
@@ -337,7 +339,7 @@ if (!isOrdersEnabled) {
               providerPaymentId: response.razorpay_payment_id,
               providerSignature: response.razorpay_signature,
             });
-            clearCart();
+            orderPlaced.current = true; clearCart();
 
             const verifiedOrder = {
               ...orderData,

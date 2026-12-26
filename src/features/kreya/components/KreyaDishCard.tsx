@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Flame, Minus, Plus, Star } from 'lucide-react';
+import { Flame, Minus, Plus, Star, Store } from 'lucide-react';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
@@ -44,7 +44,7 @@ export function KreyaDishCard({ product, tag, showStall = true, fluid = false }:
       </div>
       <div className="mt-4 flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate font-poppins text-[13px] font-extrabold text-[#151515]">{product.name}</p></div>
       {product.isCombo && product.comboItems?.length ? <p className="truncate font-poppins text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
-      {showStall && <p className="truncate font-poppins text-[11px] text-zinc-500">{product.vendorName}</p>}
+      {showStall && product.vendorName && <p className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-orange-50 px-2 py-0.5 font-poppins text-[10.5px] font-bold text-[#C2410C]"><Store className="h-3 w-3 shrink-0" /><span className="truncate">{product.vendorName}</span></p>}
       <div className="mt-0.5 flex items-center gap-2 font-poppins text-[10.5px] font-bold">
         {product.rating ? <span className="inline-flex items-center gap-0.5 text-[#151515]"><Star className="h-3 w-3 fill-[#FF6B00] text-[#FF6B00]" />{product.rating}</span> : null}
         {product.isCombo && (product.comboSavings || 0) > 0 ? <span className="rounded bg-green-100 px-1.5 py-0.5 text-green-700">Save ₹{product.comboSavings}</span> : null}

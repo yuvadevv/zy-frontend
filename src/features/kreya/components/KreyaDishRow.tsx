@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Minus, Plus, Star } from 'lucide-react';
+import { Minus, Plus, Star, Store } from 'lucide-react';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
@@ -21,6 +21,7 @@ export function KreyaDishRow({ product }: { product: FoodProduct }) {
       <div className="min-w-0 flex-1 cursor-pointer" onClick={() => router.push(APP_ROUTES.FOOD.PRODUCT_DETAIL(product.id))}>
         <div className="flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate font-poppins text-sm font-bold text-[#151515]">{product.name}</p></div>
         <p className="mt-0.5 font-poppins text-sm font-extrabold text-[#151515]">{rupees(product.price)}</p>
+        {product.vendorName && <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-orange-50 px-2 py-0.5 font-poppins text-[10.5px] font-bold text-[#C2410C]"><Store className="h-3 w-3 shrink-0" /><span className="truncate">{product.vendorName}</span></p>}
         {product.isCombo && product.comboItems?.length ? <p className="line-clamp-2 font-poppins text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="font-poppins text-[11px] font-black text-green-700">COMBO · save ₹{product.comboSavings}</p>}
         <p className="mt-0.5 line-clamp-2 font-poppins text-[11px] text-zinc-500">{product.description}</p>

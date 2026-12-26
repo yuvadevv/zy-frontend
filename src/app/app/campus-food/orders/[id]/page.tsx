@@ -26,7 +26,6 @@ import { FoodOrderFollowUp } from '@/features/food/components/FoodOrderFollowUp'
 import { normalizeFoodStage, FOOD_STAGE_META, foodStageStep, isTerminalFoodStage } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
-import { FoodPickupQR } from '@/features/food/components/FoodPickupQR';
 import { FoodUpiUtrPanel } from '@/features/food/components/FoodUpiUtrPanel';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
@@ -383,13 +382,16 @@ export default function FoodOrderConfirmationPage() {
                 </span>
               </div>
 
-              {/* Token Number Hero Card */}
-              <div className="p-4 rounded-2xl bg-[#151515] text-white flex flex-col items-center justify-center gap-1 shadow-md">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                  Pickup Token
+              {/* One simple 6-digit pickup code (unique, works once) */}
+              <div className={`p-4 rounded-2xl text-white flex flex-col items-center justify-center gap-1 shadow-md ${isCollected ? 'bg-zinc-500' : 'bg-[#151515]'}`}>
+                <span className="text-[10px] font-bold text-zinc-300 uppercase tracking-widest">
+                  {isCollected ? 'Pickup code (used)' : 'Your pickup code'}
                 </span>
-                <span className="text-3xl sm:text-4xl font-black text-[#FF6B00] font-mono tracking-wider">
-                  {cTokenNumber}
+                <span className={`text-4xl sm:text-5xl font-black font-mono tracking-[0.18em] ${isCollected ? 'text-zinc-300 line-through' : 'text-[#FF6B00]'}`}>
+                  {isCancelled || isAwaitingPayment ? '——' : cPickupOtp}
+                </span>
+                <span className="text-[11px] text-zinc-300 font-semibold mt-0.5 text-center">
+                  {isCancelled ? 'Order cancelled' : isAwaitingPayment ? 'Your code appears after payment' : isCollected ? 'Already picked up. This code cannot be used again.' : 'Tell this code at the counter. It works only once.'}
                 </span>
                 <span className="text-[10.5px] text-zinc-400 font-mono mt-0.5">
                   Order ID: {cOrderNumber}
@@ -448,20 +450,8 @@ export default function FoodOrderConfirmationPage() {
                 </div>
               )}
 
-              {/* Genuine Pickup QR & 6-Digit Manual Code (Part 11) */}
-              {isCancelled || isAwaitingPayment ? null : !isCollected ? (
-                <div className="flex flex-col gap-1.5">
-                  <FoodPickupQR
-                    tokenNumber={cTokenNumber}
-                    pickupOtp={cPickupOtp}
-                    pickupQrSecret={cPickupQrSecret}
-                    orderNumber={cOrderNumber}
-                  />
-                  <div className="p-2.5 rounded-xl bg-orange-50/70 border border-orange-200/80 text-[10.5px] text-orange-950 flex items-center justify-center text-center font-medium">
-                    <span>Staff can find your order by the token. Give them the 6-digit code to receive your dishes.</span>
-                  </div>
-                </div>
-              ) : (
+              {/* Pickup code is the card above */}
+              {isCancelled || isAwaitingPayment || !isCollected ? null : (
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center gap-2 text-emerald-800 text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>This order has been verified and picked up. Credentials locked.</span>

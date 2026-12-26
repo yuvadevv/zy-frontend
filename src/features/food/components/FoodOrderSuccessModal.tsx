@@ -61,17 +61,17 @@ export const FoodOrderSuccessModal: React.FC<FoodOrderSuccessModalProps> = ({
               Food is being prepared!
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-1">
-              Show your token at the counter when called.
+              Tell this 6-digit code at the counter. It works only once.
             </p>
           </div>
 
           {/* Big Token Number Card */}
           <div className="p-4 rounded-2xl bg-[#151515] text-white flex flex-col items-center justify-center gap-1 shadow-lg">
             <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-              Pickup Token Number
+              Your pickup code
             </span>
             <span className="text-3xl sm:text-4xl font-black tracking-wider text-[#FF6B00]">
-              {activeOrder.tokenNumber}
+              {(activeOrder as any).pickupOtp || activeOrder.tokenNumber}
             </span>
             <div className="flex items-center gap-1.5 mt-1 text-xs text-zinc-300 font-semibold">
               <Store className="w-3.5 h-3.5 text-[#FF6B00]" />
