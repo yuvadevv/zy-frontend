@@ -28,6 +28,7 @@ import { FoodVendorConflictModal } from '@/features/food/components/FoodVendorCo
 import { FoodCartDrawer } from '@/features/food/components/FoodCartDrawer';
 import { FoodOrderSuccessModal } from '@/features/food/components/FoodOrderSuccessModal';
 import { APP_ROUTES } from '@/constants/routes';
+import { foodHome, goBackFood } from '@/features/food/utils/foodOrigin';
 import { workerClient } from '@/lib/api/workerClient';
 import { FoodProduct } from '@/features/food/types';
 
@@ -122,6 +123,10 @@ export default function FoodProductDetailPage() {
     setTimeout(() => setAddedAnimation(false), 1500);
   };
 
+  // Still fetching: show a skeleton, never "not found" (that flashed on every first open)
+  if (!product && isLoading) {
+    return <div className="w-full min-h-[70vh] p-4 space-y-3 animate-pulse"><div className="h-64 rounded-3xl bg-gray-100" /><div className="h-6 w-2/3 rounded bg-gray-100" /><div className="h-4 w-1/2 rounded bg-gray-100" /></div>;
+  }
   // Handle product not found (404 state)
   if (!product) {
     return (
@@ -136,11 +141,11 @@ export default function FoodProductDetailPage() {
           The dish you are looking for may have been updated or is currently not available on the campus menu.
         </p>
         <button
-          onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+          onClick={() => router.push(foodHome())}
           className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#151515] hover:bg-black text-white text-xs font-black shadow-sm active:scale-95 transition-all"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span>Back to Campus Food</span>
+          <span>Back to menu</span>
         </button>
       </div>
     );
@@ -174,7 +179,7 @@ export default function FoodProductDetailPage() {
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-20">
           {/* Back button */}
           <button
-            onClick={() => router.push(APP_ROUTES.CAMPUS_FOOD)}
+            onClick={() => goBackFood(router)}
             className="w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#151515] backdrop-blur-md shadow-md active:scale-95 transition-all flex items-center justify-center cursor-pointer"
             aria-label="Back to Campus Food"
           >
@@ -250,6 +255,12 @@ export default function FoodProductDetailPage() {
               )}
             </div>
 
+            {product.isCombo && product.comboItems?.length ? (
+              <div className="mb-3 rounded-2xl border border-orange-200 bg-orange-50/60 p-3">
+                <p className="text-xs font-black text-[#151515]">Combo includes{(product.comboSavings || 0) > 0 ? <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] text-green-700">You save ₹{product.comboSavings}</span> : null}</p>
+                <ul className="mt-1.5 space-y-1">{product.comboItems.map((c) => <li key={c.id} className="flex justify-between text-xs text-gray-700"><span>{c.qty}× {c.name}</span><span className="text-gray-400 line-through">₹{c.price * c.qty}</span></li>)}</ul>
+              </div>
+            ) : null}
             {/* Short product description */}
             <p className="text-xs sm:text-[13px] text-gray-500 font-medium mt-1 leading-relaxed">
               {product.description || 'Freshly prepared at the campus counter with authentic ingredients.'}

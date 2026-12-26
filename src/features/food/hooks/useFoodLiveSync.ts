@@ -19,7 +19,7 @@ export function useFoodLiveSync(intervalMs = 20000) {
     running.current = true;
     try {
       if (useFoodCart.getState().items.length === 0) return;
-      const res: any = await workerClient.getFoodProducts();
+      const res: any = await workerClient.getFoodProducts({ scope: 'all' });
       const list = res?.data?.products;
       if (!res?.success || !Array.isArray(list)) return;
       const { removed, reduced } = syncAvailability(list);

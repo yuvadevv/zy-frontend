@@ -81,6 +81,7 @@ export const studentService = {
       }
       return {
         student_id: s.id || userId,
+        user_type: s.user_type === 'faculty' ? 'faculty' : 'student',
         roll_number: s.roll_number,
         college_id: s.college_id || 'COL-001',
         department_id: s.department_id || '',
@@ -108,10 +109,12 @@ export const studentService = {
     roll_number: string;
     college_id?: string;
     branch_id: string;
-    study_year_id: string;
+    study_year_id?: string;
     semester_id?: string;
-    section: string;
+    section?: string;
     block_id: string;
+    user_type?: 'student' | 'faculty';
+    referral_code?: string;
   }) => {
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
@@ -121,7 +124,9 @@ export const studentService = {
         roll_number: payload.roll_number.trim().toUpperCase(),
       })
     });
-    return data?.student || data?.data?.student;
+    const student = data?.student || data?.data?.student;
+    if (student) (student as any).__referral = data?.referral || data?.data?.referral || null;
+    return student;
   },
 
   updateProfile: async (userId: string, updates: Partial<StudentProfile>) => {

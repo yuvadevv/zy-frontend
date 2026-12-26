@@ -3,15 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CalendarDays, Lock, Sparkles, Store, UtensilsCrossed, Ticket } from 'lucide-react';
-import { KREYA_UNLOCK_AT, KREYA_UNLOCK_LABEL } from '../unlock';
 
-function useCountdown(target: number) {
+function useCountdown(target: number, skew = 0) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    setNow(Date.now() + skew);
+    const t = setInterval(() => setNow(Date.now() + skew), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [skew]);
   const diff = Math.max(0, target - (now ?? target));
   return {
     ready: now !== null,
@@ -22,10 +21,15 @@ function useCountdown(target: number) {
   };
 }
 
-export function KreyaComingSoon({ onUnlock }: { onUnlock?: () => void }) {
-  const c = useCountdown(KREYA_UNLOCK_AT);
+export function KreyaComingSoon({ onUnlock, openAt = 0, message = '', skew = 0, mode }: { onUnlock?: () => void; openAt?: number; message?: string; skew?: number; mode?: string }) {
+  const hasDate = mode !== 'locked' && openAt > Date.now() + skew;
+  const KREYA_UNLOCK_AT = openAt;
+  const when = hasDate ? new Date(openAt) : null;
+  const KREYA_UNLOCK_LABEL = when ? when.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }) : '';
+  const KREYA_UNLOCK_TIME = when ? when.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
+  const c = useCountdown(KREYA_UNLOCK_AT, skew);
   useEffect(() => {
-    if (c.ready && c.days === 0 && c.hours === 0 && c.minutes === 0 && c.seconds === 0) onUnlock?.();
+    if (hasDate && c.ready && c.days === 0 && c.hours === 0 && c.minutes === 0 && c.seconds === 0) onUnlock?.();
   }, [c, onUnlock]);
 
   const units = [
@@ -62,11 +66,10 @@ export function KreyaComingSoon({ onUnlock }: { onUnlock?: () => void }) {
           </div>
 
           <p className="mt-4 max-w-sm text-sm sm:text-base text-zinc-300 leading-relaxed">
-            The fest is almost here. Stalls, menus and pre-orders unlock on{' '}
-            <strong className="text-white">{KREYA_UNLOCK_LABEL}</strong>.
+            {message || (hasDate ? 'The fest is almost here. Stalls, menus and pre-orders unlock on' : 'Ordering is closed right now. It opens as soon as the organisers switch it on.')}{hasDate && !message ? <>{' '}<strong className="text-white">{KREYA_UNLOCK_LABEL}</strong>.</> : null}
           </p>
 
-          <div className="mt-7 grid w-full max-w-sm grid-cols-4 gap-2.5" role="timer" aria-label={`Time left until KREYA'27 unlocks on ${KREYA_UNLOCK_LABEL}`}>
+          {hasDate && <div className="mt-7 grid w-full max-w-sm grid-cols-4 gap-2.5" role="timer" aria-label={`Time left until KREYA'27 unlocks on ${KREYA_UNLOCK_LABEL}`}>
             {units.map((u) => (
               <div key={u.label} className="rounded-2xl border border-white/10 bg-white/5 py-3.5 backdrop-blur-sm">
                 <div className="text-2xl sm:text-3xl font-extrabold tabular-nums">
@@ -75,12 +78,12 @@ export function KreyaComingSoon({ onUnlock }: { onUnlock?: () => void }) {
                 <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">{u.label}</div>
               </div>
             ))}
-          </div>
+          </div>}
 
-          <div className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-zinc-300">
+          {hasDate && <div className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-zinc-300">
             <CalendarDays className="h-4 w-4 text-[#FF6B00]" aria-hidden="true" />
-            <span>Unlocks {KREYA_UNLOCK_LABEL} · 12:00 AM</span>
-          </div>
+            <span>Opens {KREYA_UNLOCK_LABEL} · {KREYA_UNLOCK_TIME}</span>
+          </div>}
         </div>
       </section>
 

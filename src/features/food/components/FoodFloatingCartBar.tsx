@@ -22,7 +22,7 @@ export const FoodFloatingCartBar: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 30 }}
         transition={{ type: 'spring', damping: 20, stiffness: 260 }}
-        className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-40 select-none"
+        className="fixed bottom-20 inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[406px] z-40 select-none"
       >
         <button
           onClick={() => router.push(APP_ROUTES.FOOD.CART)}
@@ -31,7 +31,7 @@ export const FoodFloatingCartBar: React.FC = () => {
         >
           {/* Left: Cart Info & Counter */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-white/25 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div data-cart-target className="w-9 h-9 rounded-full bg-white/25 text-white flex items-center justify-center shrink-0 shadow-xs">
               <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
             </div>
 

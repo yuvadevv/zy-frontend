@@ -1,146 +1,158 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, Sparkles, Store } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronRight, Flame, Leaf, Package, Sparkles, Timer, Trophy, LayoutGrid, Megaphone, Share2, Store, UtensilsCrossed, Zap } from 'lucide-react';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
-import { isKreyaUnlocked } from '@/features/kreya/unlock';
-import { kreyaApi, KreyaEvent, KreyaStall } from '@/features/kreya/services/kreyaApi';
+import { KreyaBannerCarousel } from '@/features/kreya/components/KreyaBannerCarousel';
+import { KreyaTopFoodies } from '@/features/kreya/components/KreyaTopFoodies';
+import { KreyaDishCard } from '@/features/kreya/components/KreyaDishCard';
+import { KreyaOffersRail } from '@/features/kreya/components/KreyaOffersRail';
+import { KreyaSectionTitle } from '@/features/kreya/components/KreyaSectionTitle';
+import { KreyaStallBigCard } from '@/features/kreya/components/KreyaStallBigCard';
+import { KreyaDishGrid } from '@/features/kreya/components/KreyaDishGrid';
+import { KreyaDishRow } from '@/features/kreya/components/KreyaDishRow';
+import { useKreya, useKreyaAccess, catLabel } from '@/features/kreya/hooks';
+import { rupees } from '@/features/kreya/services/kreyaApi';
+import { FoodFloatingCartBar } from '@/features/food/components/FoodFloatingCartBar';
+import { ActiveFoodOrdersStrip } from '@/features/food/components/ActiveFoodOrdersStrip';
+import { useRouter } from 'next/navigation';
 
-function KreyaStalls() {
-  const [event, setEvent] = useState<KreyaEvent | null>(null);
-  const [stalls, setStalls] = useState<KreyaStall[]>([]);
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const TILES = [
+  { href: '/app/kreya/zone/all', label: 'Food Zone', icon: UtensilsCrossed },
+  { href: '/app/kreya/zone/all?view=stalls', label: 'Stalls', icon: Store },
+  { href: '#top-foodies', label: 'Top Foodies', icon: Trophy },
+  { href: '/app/kreya/zone/all', label: 'All', icon: LayoutGrid },
+];
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        setLoading(true);
-        const [evRes, stRes] = await Promise.all([kreyaApi.getEvent(), kreyaApi.listStalls()]);
-        if (!active) return;
-        setEvent(evRes?.event ?? null);
-        setStalls(stRes?.stalls ?? []);
-      } catch (e: any) {
-        if (active) setError(e?.message || 'Unable to load KREYA\'27 stalls right now.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; };
-  }, []);
+const DEFAULT_ORDER = ['pulse', 'deals', 'combos', 'topfoodies', 'bestsellers', 'scarcity', 'under', 'categories', 'toprated', 'veg', 'catrails', 'trending', 'stalls', 'share', 'cta'].map((id) => ({ id, title: ({ pulse: 'Live', deals: 'Deals', combos: 'Combo deals', topfoodies: 'Top Foodies', bestsellers: 'Bestsellers', scarcity: 'Selling fast', under: 'Student budget', categories: "What's on your mind?", toprated: 'Top rated', veg: 'Pure veg picks', catrails: 'Best in', trending: 'Trending now', stalls: 'All stalls', share: 'Invite your gang', cta: 'Still hungry?' } as Record<string, string>)[id], enabled: true }));
 
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(stalls.map((s) => s.category || 'General')))],
-    [stalls]
-  );
-
-  const filtered = useMemo(
-    () =>
-      stalls.filter((s) => {
-        const matchCat = category === 'All' || (s.category || 'General') === category;
-        const matchSearch = !search.trim() || s.name.toLowerCase().includes(search.trim().toLowerCase());
-        return matchCat && matchSearch;
-      }),
-    [stalls, category, search]
-  );
-
+function KreyaHome() {
+  const router = useRouter();
+  const { event, totals, board, stalls, trending, topDishes, dishes, categories, stallsLoading, byStall, stallCats } = useKreya();
+  const live = dishes.filter((d) => d.isAvailable !== false && !(typeof d.stock === 'number' && d.stock <= 0));
+  const sold = (d: any) => Number(d.soldRecently) || 0;
+  const bestsellers = [...live].sort((a, b) => sold(b) - sold(a)).slice(0, 12);
+  const cap = event?.home?.underPrice ?? 99;
+  const under99 = [...live].filter((d) => d.price <= cap).sort((a, b) => sold(b) - sold(a) || a.price - b.price).slice(0, 12);
+  const lowStock = live.filter((d) => typeof d.stock === 'number' && d.stock <= 10).sort((a, b) => (a.stock as number) - (b.stock as number)).slice(0, 12);
+  const veg = live.filter((d) => d.dietary === 'veg').sort((a, b) => sold(b) - sold(a)).slice(0, 12);
+  const topRated = [...live].filter((d) => (d.rating || 0) >= 4).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 12);
+  const orderedRecently = dishes.reduce((n, d) => n + sold(d), 0);
+  const catRails = categories.slice(0, 3).map((c) => ({ id: c.id, items: live.filter((d) => d.categoryId === c.id).sort((a, b) => sold(b) - sold(a)).slice(0, 10) })).filter((r) => r.items.length >= 2);
+  const combos = live.filter((d) => d.isCombo).sort((a, b) => (b.comboSavings || 0) - (a.comboSavings || 0));
+  const featured = (event?.home?.featuredIds || []).map((id) => live.find((d) => d.id === id)).filter(Boolean) as typeof live;
+  const per = event?.home?.perSection ?? 4;
+  const cheapest = (id: string) => { const p = (byStall[id] || []).map((d) => d.price); return p.length ? Math.min(...p) : undefined; };
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
-      <Link
-        href="/app/home"
-        className="inline-flex items-center gap-1.5 font-poppins text-sm font-medium text-zinc-600 hover:text-[#FF6B00] transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to Home</span>
-      </Link>
+    <div className="mx-auto w-full max-w-3xl pb-32">
+      {/* Dark hero */}
+      <header className="relative overflow-hidden rounded-3xl bg-[#151515] px-5 pb-5 pt-5 text-white">
+        <span className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#FF6B00]/25" />
+        <span className="pointer-events-none absolute -bottom-16 right-16 h-36 w-36 rounded-full bg-[#FF6B00]/15" />
+        <p className="relative font-poppins text-xs font-semibold text-[#FF8A2B]">RCE presents</p>
+        <h1 className="relative font-poppins text-[34px] font-black leading-tight tracking-tight">{event?.name || "KREYA'27"}</h1>
+        <p className="relative font-poppins text-xs text-white/70">{event?.tagline || 'The annual cultural fest'}</p>
+        {event && event.festDays.length > 0 && (
+          <p className="relative mt-2 inline-flex items-center gap-1.5 font-poppins text-[11px] font-semibold text-white/80">
+            <CalendarDays className="h-3.5 w-3.5 text-[#FF6B00]" />
+            {event.festDays.map((d) => new Date(d.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })).join(' · ')}
+          </p>
+        )}
+        {totals && (
+          <div className="relative mt-4 flex gap-2">
+            {[[totals.openStalls, 'stalls open'], [totals.orders, 'orders'], [totals.foodies, 'foodies']].map(([v, l]) => (
+              <span key={String(l)} className="rounded-full bg-white/10 px-3 py-1 font-poppins text-[11px] font-semibold"><b className="text-[#FF8A2B]">{v}</b> {l}</span>
+            ))}
+          </div>
+        )}
+      </header>
 
-      <section className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-gradient-to-r from-[#141418] via-[#1b1b24] to-[#141418] p-6 text-white shadow-sm">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{event?.isActive ? 'Live Event' : 'Campus Fest'}</span>
-        </div>
-        <h1 className="mt-2 font-poppins text-2xl sm:text-3xl font-bold">
-          {event?.name || "KREYA'27"}
-        </h1>
-        <p className="mt-1 font-poppins text-sm text-zinc-300">
-          Discover stalls, explore menus, and order ahead at KREYA&apos;27.
-        </p>
-      </section>
+      <div className="mt-4 space-y-5">
+        <KreyaBannerCarousel banners={event?.banners || []} />
+        {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search fest stalls..."
-            aria-label="Search fest stalls"
-            className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-4 font-poppins text-sm outline-none focus:border-[#FF6B00]"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`rounded-full px-3.5 py-1.5 font-poppins text-xs font-medium transition-colors ${
-                category === cat
-                  ? 'bg-[#FF6B00] text-white'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-              }`}
-            >
-              {cat}
+        <div className="grid grid-cols-4 gap-2.5">
+          {TILES.map(({ href, label, icon: Icon }) => (
+            <button key={label} onClick={() => (href.startsWith('#') ? document.getElementById('top-foodies')?.scrollIntoView({ behavior: 'smooth' }) : router.push(href))}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-100 bg-white py-3 shadow-sm active:scale-95">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF6B00]"><Icon className="h-5 w-5" /></span>
+              <span className="font-poppins text-[11px] font-bold text-[#151515]">{label}</span>
             </button>
           ))}
         </div>
-      </div>
 
-      {loading && <p className="font-poppins text-sm text-zinc-500">Loading KREYA&apos;27 stalls...</p>}
-      {error && <p className="rounded-xl border border-red-200 bg-red-50 p-4 font-poppins text-sm text-red-700">{error}</p>}
+        <ActiveFoodOrdersStrip />
 
-      {!loading && !error && filtered.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center">
-          <Store className="mx-auto h-8 w-8 text-zinc-400" />
-          <p className="mt-2 font-poppins text-sm font-medium text-zinc-700">No active stalls available yet.</p>
-        </div>
-      )}
+        {(event?.home?.sections?.length ? event.home.sections : DEFAULT_ORDER).filter((sec) => sec.enabled).map((sec) => {
+          const T = sec.title;
+          switch (sec.id) {
+            case 'pulse': return <React.Fragment key={sec.id}>
+        {(orderedRecently > 0 || (totals && totals.orders > 0)) && (
+                <div className="flex items-center gap-3 rounded-2xl bg-[#151515] px-3.5 py-3 text-white">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6B00] opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF6B00]" /></span>
+                  <p className="font-poppins text-xs font-semibold leading-snug"><b className="text-[#FF8A2B]">{orderedRecently > 0 ? `${orderedRecently} dishes` : `${totals?.orders} orders`}</b> ordered at KREYA recently. {live.length > 0 ? 'Fresh and hot, grab yours before it sells out.' : ''}</p>
+                </div>
+              )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((stall) => (
-          <Link
-            key={stall.id}
-            href={`/app/kreya/${stall.id}`}
-            className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all hover:border-[#FF6B00]/60 hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#FF6B00]/10 px-2.5 py-0.5 font-poppins text-[11px] font-semibold text-[#FF6B00]">
-                {stall.category || 'Fest Stall'}
-              </span>
-              <span className="font-poppins text-xs text-emerald-600 font-medium">Open</span>
-            </div>
-            <h2 className="mt-3 font-poppins text-lg font-semibold text-zinc-900 group-hover:text-[#FF6B00]">
-              {stall.name}
-            </h2>
-            {stall.description && (
-              <p className="mt-1 font-poppins text-xs text-zinc-500 line-clamp-2">{stall.description}</p>
-            )}
+</React.Fragment>;
+            case 'deals': return <KreyaOffersRail key={sec.id} stallIds={stalls.map((s) => s.id)} />;
+            case 'featured': return featured.length > 0 ? (
+              <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Sparkles className="h-5 w-5 text-[#FF6B00]" />{T}</span>} sub="Hand-picked by the KREYA team" /><KreyaDishGrid items={featured} limit={per} tags={() => 'CHEF PICK'} /></section>) : null;
+            case 'combos': return combos.length > 0 ? (
+              <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Package className="h-5 w-5 text-[#FF6B00]" />{T}</span>} sub="Meal + sides together, cheaper than buying one by one" /><KreyaDishGrid items={combos} limit={per} /></section>) : null;
+            case 'bestsellers': return bestsellers.some((d) => sold(d) > 0) ? (
+              <section key={sec.id}><KreyaSectionTitle title={`${T} 🔥`} sub="What everyone is ordering right now" href="/app/kreya/zone/all" /><KreyaDishGrid items={bestsellers.filter((d) => sold(d) > 0)} limit={per} tags={(_, i) => (i < 3 ? `#${i + 1} BESTSELLER` : 'POPULAR')} /></section>) : null;
+            case 'scarcity': return lowStock.length > 0 ? (
+              <section key={sec.id} className="rounded-3xl border border-orange-200 bg-orange-50/60 p-3.5"><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Timer className="h-5 w-5 text-[#FF6B00]" />{T}</span>} sub="Almost gone, order before it's sold out" /><KreyaDishGrid items={lowStock} limit={per} /></section>) : null;
+            case 'under': return under99.length > 0 ? (
+              <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Zap className="h-5 w-5 text-[#FF6B00]" />{T} · under {rupees(cap)}</span>} sub="Big taste, small price" /><KreyaDishGrid items={under99} limit={per} /></section>) : null;
+            case 'topfoodies': return <div key={sec.id} id="top-foodies"><KreyaTopFoodies board={board} /></div>;
+            case 'categories': return categories.length > 0 ? (
+              <section key={sec.id}><h2 className="mb-2 font-poppins text-lg font-black text-[#151515]">{T}</h2>
+                <div className="grid grid-cols-4 gap-x-2 gap-y-4">
+                  {categories.map((c) => (
+                    <Link key={c.id} href={`/app/kreya/zone/${c.id}`} className="flex flex-col items-center gap-1.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={c.image} alt="" loading="lazy" className="aspect-square w-full max-w-[72px] rounded-full border-2 border-orange-100 object-cover" />
+                      <span className="text-center font-poppins text-[11px] font-bold text-[#151515]">{catLabel(c.id)}</span>
+                    </Link>
+                  ))}
+                </div></section>) : null;
+            case 'toprated': return topRated.length > 1 ? (
+              <section key={sec.id}><KreyaSectionTitle title={`${T} ⭐`} sub="Loved by students" /><KreyaDishGrid items={topRated} limit={per} /></section>) : null;
+            case 'veg': return veg.length > 1 ? (
+              <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Leaf className="h-5 w-5 text-[#FF6B00]" />{T}</span>} /><KreyaDishGrid items={veg} limit={per} /></section>) : null;
+            case 'catrails': return <React.Fragment key={sec.id}>{catRails.map((r) => (
+              <section key={r.id}><KreyaSectionTitle title={`${T} ${catLabel(r.id)}`} href={`/app/kreya/zone/${r.id}`} /><KreyaDishGrid items={r.items} limit={per} /></section>))}</React.Fragment>;
+            case 'trending': return trending.length > 0 ? (
+              <section key={sec.id}><h2 className="mb-1 font-poppins text-lg font-black text-[#151515]">{T} 🔥</h2><div className="rounded-2xl border border-zinc-100 bg-white px-3">{trending.slice(0, 6).map((d) => <KreyaDishRow key={d.id} product={d} />)}</div></section>) : null;
+            case 'stalls': return stalls.length > 0 ? (
+              <section key={sec.id}><KreyaSectionTitle title={<>{T} <span className="text-sm text-zinc-400">({stalls.length})</span></>} sub="Order from any stall, pick up when it's ready" href="/app/kreya/zone/all?view=stalls" />
+                <div className="space-y-3.5">{stalls.map((s) => <KreyaStallBigCard key={s.id} stall={s} cats={stallCats(s.id)} dishCount={(byStall[s.id] || []).length} minPrice={cheapest(s.id)} />)}</div></section>) : null;
+            case 'share': return (
+              <button key={sec.id} onClick={() => { const text = `Hungry? Order from ${event?.name || "KREYA'27"} food stalls on BLINTZY, skip the queue 🍕`; const url = typeof window !== 'undefined' ? window.location.origin + '/app/kreya' : ''; if (navigator.share) navigator.share({ title: event?.name, text, url }).catch(() => {}); else window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank'); }}
+                className="flex w-full items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-left active:scale-[0.99]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF6B00] text-white"><Share2 className="h-5 w-5" /></span><span className="font-poppins"><b className="block text-sm font-black text-[#151515]">{T}</b><span className="text-[11px] font-semibold text-zinc-600">Order together, pick up together. Share on WhatsApp.</span></span></button>);
+            case 'cta': return live.length > 0 ? (
+          <Link key={sec.id} href="/app/kreya/zone/all" className="flex items-center justify-between rounded-2xl bg-[#FF6B00] px-4 py-3.5 text-white active:scale-[0.99]">
+            <span className="flex items-center gap-2.5"><Flame className="h-6 w-6" /><span className="font-poppins"><b className="block text-sm font-black leading-tight">{T}</b><span className="text-[11px] font-semibold text-white/85">Browse all {live.length} dishes on offer</span></span></span>
+            <ArrowRight className="h-5 w-5" />
           </Link>
-        ))}
+            ) : null;
+            default: return null;
+          }
+        })}
+        {stallsLoading && <div className="flex gap-3">{[0, 1, 2].map((k) => <div key={k} className="h-36 w-40 shrink-0 animate-pulse rounded-2xl bg-zinc-100" />)}</div>}
+        {!stallsLoading && dishes.length === 0 && stalls.length === 0 && <p className="py-6 text-center font-poppins text-sm text-zinc-500">Stalls are being set up — check back soon!</p>}
+        <p className="pb-2 text-center font-poppins text-[11px] text-zinc-400">Pay online · get a 6-digit code · show it at the stall to collect · from {rupees(1)}</p>
       </div>
-    </main>
+      <FoodFloatingCartBar />
+    </div>
   );
 }
 
 export default function KreyaPage() {
-  const [unlocked, setUnlocked] = useState(false);
-  const [checked, setChecked] = useState(false);
-  useEffect(() => { setUnlocked(isKreyaUnlocked()); setChecked(true); }, []);
-  if (!checked) return <main className="min-h-[60vh]" />;
-  return unlocked ? <KreyaStalls /> : <KreyaComingSoon onUnlock={() => setUnlocked(true)} />;
+  const acc = useKreyaAccess();
+  if (acc.loading) return <main className="min-h-[60vh]" />;
+  return acc.locked ? <KreyaComingSoon openAt={acc.openAt} message={acc.message} skew={acc.skew} mode={acc.mode} onUnlock={() => acc.refetch()} /> : <KreyaHome />;
 }

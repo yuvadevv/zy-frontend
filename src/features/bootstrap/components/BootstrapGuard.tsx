@@ -110,7 +110,10 @@ export function BootstrapGuard({ children }: { children: React.ReactNode }) {
     ? Boolean(data.data.is_food_locked_for_current_client) 
     : !isTesting;
 
-  if (pathname?.startsWith('/app/campus-food') && isFoodLocked && !isAdminOrVendor) {
+  // Only the campus-food browse screens are locked. Dish, cart, checkout and order pages stay open so KREYA'27 fest
+  // orders work; the server still refuses any cart that contains locked campus-counter dishes.
+  const isCampusBrowse = pathname === '/app/campus-food' || pathname === '/app/campus-food/' || pathname === '/app/campus-food/stall';
+  if (isCampusBrowse && isFoodLocked && !isAdminOrVendor) {
     return <FoodLockedScreen message={data?.data?.food_service_lock_message} />;
   }
   return <>{children}</>;

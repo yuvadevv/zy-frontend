@@ -3,8 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { useKreyaAccess } from '@/features/kreya/hooks';
 
 export const KreyaBanner: React.FC = () => {
+  const acc = useKreyaAccess();
+  const opens = acc.openAt > Date.now() + acc.skew && acc.mode !== 'locked'
+    ? new Date(acc.openAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }) : '';
   return (
     <Link
       href="/app/kreya"
@@ -33,13 +37,13 @@ export const KreyaBanner: React.FC = () => {
           </h2>
 
           <p className="font-poppins text-xs sm:text-sm text-zinc-300 max-w-xl">
-            Coming soon · unlocks 29 December.
+            {acc.locked ? (opens ? `Coming soon · opens ${opens}.` : 'Coming soon · ordering opens shortly.') : 'Food stalls are open · order from your seat, skip the queue.'}
           </p>
         </div>
 
         <div className="shrink-0">
           <span className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B00] px-4 py-2.5 font-poppins text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors duration-200 group-hover:bg-[#e86000]">
-            <span>See countdown</span>
+            <span>{acc.locked ? 'See countdown' : 'Order now'}</span>
             <ArrowRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"

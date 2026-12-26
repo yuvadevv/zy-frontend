@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, GraduationCap, Hash, Loader2, MapPin, Phone, User, Building2, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, AlertCircle, CheckCircle2, GraduationCap, Hash, Loader2, MapPin, Phone, User, Building2, Mail, ShieldCheck, Gift, BriefcaseBusiness, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { authService } from '@/features/auth/services/authService';
+import { workerClient } from '@/lib/api/workerClient';
 import { studentService } from '../services/studentService';
 import { academicService, AcademicOptions } from '../services/academicService';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
@@ -26,7 +29,7 @@ const FALLBACK_BLOCKS = [
 ];
 const SECTIONS = ['A', 'B', 'C'];
 
-type Errors = Partial<Record<'name' | 'phone' | 'roll' | 'branch' | 'year' | 'section' | 'block', string>>;
+type Errors = Partial<Record<'name' | 'phone' | 'roll' | 'branch' | 'year' | 'section' | 'block' | 'ref', string>>;
 
 const inputCls = (bad: boolean) =>
   `w-full px-4 py-3.5 rounded-2xl border text-[15px] font-semibold text-gray-900 bg-white focus:outline-none focus:ring-2 transition-colors ${
@@ -57,12 +60,23 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
   const [section, setSection] = useState('');
   const [blockId, setBlockId] = useState('');
   const [rollNumber, setRollNumber] = useState('');
+  const [userType, setUserType] = useState<'student' | 'faculty'>('student');
+  const [refCode, setRefCode] = useState('');
+  const isFaculty = userType === 'faculty';
   const [options, setOptions] = useState<AcademicOptions | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Invite code carried over from a referral link / the sign-up page
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('bl_referral_code') || document.cookie.match(/(?:^|;\s*)bl_referral_code=([^;]+)/)?.[1] || '';
+      if (stored) setRefCode(decodeURIComponent(stored).toUpperCase());
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -80,6 +94,7 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
           if (opts.colleges?.[0]) { setCollegeId(opts.colleges[0].id); setCollegeName(opts.colleges[0].name); }
         }
         const meta = (user as any)?.user_metadata || {};
+        if ((student as any)?.user_type === 'faculty') setUserType('faculty');
         setFullName(student?.full_name || meta.full_name || meta.name || (user as any)?.name || '');
         setPhone(String(student?.phone_number || meta.phone || (user as any)?.phone || '').replace(/\D/g, '').slice(-10));
         if (record) {
@@ -101,9 +116,10 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
   const years = options?.academicYears?.length ? options.academicYears : FALLBACK_YEARS;
   const blocks = options?.blocks?.length ? options.blocks : FALLBACK_BLOCKS;
 
+  const totalFields = isFaculty ? 5 : 7;
   const filled = useMemo(
-    () => [fullName.trim().length >= 2, phone.length === 10, rollNumber.trim().length >= 5, branchId, yearId, section, blockId].filter(Boolean).length,
-    [fullName, phone, rollNumber, branchId, yearId, section, blockId]
+    () => [fullName.trim().length >= 2, phone.length === 10, rollNumber.trim().length >= 5, branchId, blockId, ...(isFaculty ? [] : [yearId, section])].filter(Boolean).length,
+    [fullName, phone, rollNumber, branchId, yearId, section, blockId, isFaculty]
   );
 
   const validate = (): Errors => {
@@ -112,8 +128,8 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
     if (!/^[6-9]\d{9}$/.test(phone)) e.phone = 'Enter a valid 10-digit mobile number';
     if (!/^[A-Z0-9][A-Z0-9\-_/.]{4,19}$/.test(rollNumber.trim().toUpperCase())) e.roll = 'Roll number must be 5 to 20 letters or numbers';
     if (!branchId) e.branch = 'Choose your branch';
-    if (!yearId) e.year = 'Choose your year';
-    if (!section) e.section = 'Choose your section';
+    if (!isFaculty && !yearId) e.year = 'Choose your year';
+    if (!isFaculty && !section) e.section = 'Choose your section';
     if (!blockId) e.block = 'Choose your block';
     return e;
   };
@@ -129,6 +145,18 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
     }
     setSaving(true);
     try {
+      // Check the invite code first so a typo is fixed now instead of silently losing the reward
+      const code = refCode.trim().toUpperCase();
+      if (code) {
+        const check = await workerClient.validateReferralCode(code).catch(() => null);
+        const valid = (check as any)?.valid ?? (check as any)?.data?.valid;
+        if (check && valid === false) {
+          setErrors({ ref: 'This referral code is not valid. Check it or clear the box.' });
+          setFormError('Please fix the referral code.');
+          setSaving(false);
+          return;
+        }
+      }
       const sem = options?.semesters?.find((s: any) => s.academic_year_id === yearId);
       const meta = (user as any)?.user_metadata || {};
       await studentService.saveCompleteAcademicProfile({
@@ -139,17 +167,21 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
         roll_number: rollNumber.trim().toUpperCase(),
         college_id: collegeId,
         branch_id: branchId,
-        study_year_id: yearId,
-        semester_id: sem ? sem.id : 's_1',
-        section,
+        ...(isFaculty ? {} : { study_year_id: yearId, semester_id: sem ? sem.id : 's_1', section }),
         block_id: blockId,
+        user_type: userType,
+        referral_code: code || undefined,
       });
+      try { localStorage.removeItem('bl_referral_code'); document.cookie = 'bl_referral_code=; path=/; max-age=0; SameSite=Lax'; } catch {}
       setSaved(true);
       await onSaved();
     } catch (err: any) {
       const msg = String(err?.message || '');
-      if (/already registered|CONFLICT/i.test(msg) || err?.status === 409) {
-        setErrors({ roll: 'This roll number is already used by another student. Check it and try again.' });
+      if (/mobile number is already/i.test(msg)) {
+        setErrors({ phone: msg });
+        setFormError('That mobile number is already registered.');
+      } else if (/already registered|CONFLICT/i.test(msg) || err?.status === 409) {
+        setErrors({ roll: msg || 'This roll number is already used by another account.' });
         setFormError('That roll number is already registered.');
       } else {
         setFormError(msg || 'Could not save your profile. Check your internet and try again.');
@@ -159,18 +191,35 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
     }
   };
 
+  const router = useRouter();
+  const goBack = () => { if (typeof window !== 'undefined' && window.history.length > 1) router.back(); else router.push('/app/home'); };
+  const [leaving, setLeaving] = useState(false);
+  // Signed in with the wrong email? Log out and sign in again with the right one.
+  const logout = async () => {
+    setLeaving(true);
+    try { await authService.logout(); } catch { /* still clear the local session below */ }
+    try { await fetch('/api/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }) }); } catch { /* ignore */ }
+    window.location.href = '/login';
+  };
+
   const clear = (k: keyof Errors) => setErrors((p) => (p[k] ? { ...p, [k]: undefined } : p));
 
   return (
     <div className="min-h-[100dvh] w-full bg-[#FFF7F0]">
       <div className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-white shadow-xl flex flex-col">
-        <header className="bg-gradient-to-br from-[#FF6B00] to-[#FF8A3D] text-white px-6 pt-10 pb-8 rounded-b-[32px]">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-4"><GraduationCap className="w-6 h-6" /></div>
+        <header className="relative bg-gradient-to-br from-[#FF6B00] to-[#FF8A3D] text-white px-6 pt-10 pb-8 rounded-b-[32px]">
+          <button type="button" onClick={goBack} aria-label="Go back" className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur active:scale-95">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <button type="button" onClick={logout} disabled={leaving} aria-label="Log out" className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur active:scale-95 disabled:opacity-60">
+            {leaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}Log out
+          </button>
+          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mt-6 mb-4"><GraduationCap className="w-6 h-6" /></div>
           <h1 className="text-2xl font-black tracking-tight">Complete your profile</h1>
-          <p className="text-sm text-white/90 mt-1.5 leading-relaxed">One quick step so we can deliver your orders to the right block. Takes under a minute.</p>
+          <p className="text-sm text-white/90 mt-1.5 leading-relaxed">One quick step so we can serve your orders at the right place. Takes under a minute.</p>
           <div className="mt-5 flex items-center gap-3">
-            <div className="flex-1 h-2 rounded-full bg-white/25 overflow-hidden"><div className="h-full bg-white rounded-full transition-all duration-300" style={{ width: `${(filled / 7) * 100}%` }} /></div>
-            <span className="text-xs font-bold tabular-nums">{filled}/7</span>
+            <div className="flex-1 h-2 rounded-full bg-white/25 overflow-hidden"><div className="h-full bg-white rounded-full transition-all duration-300" style={{ width: `${(filled / totalFields) * 100}%` }} /></div>
+            <span className="text-xs font-bold tabular-nums">{filled}/{totalFields}</span>
           </div>
         </header>
 
@@ -182,6 +231,18 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" /><span>{formError}</span>
             </div>
           )}
+
+          <section className="space-y-3">
+            <h2 className="text-sm font-black text-gray-900">I am a</h2>
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-gray-100" role="radiogroup" aria-label="Account type">
+              {([['student', 'Student', GraduationCap], ['faculty', 'Faculty', BriefcaseBusiness]] as const).map(([val, label, Icon]) => (
+                <button key={val} type="button" role="radio" aria-checked={userType === val} onClick={() => setUserType(val)}
+                  className={`py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 transition-all ${userType === val ? 'bg-white text-[#FF6B00] shadow-sm' : 'text-gray-500'}`}>
+                  <Icon className="w-4 h-4" />{label}
+                </button>
+              ))}
+            </div>
+          </section>
 
           <section className="space-y-4">
             <h2 className="text-sm font-black text-gray-900">About you</h2>
@@ -206,16 +267,16 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
             <Field label="College" icon={<Building2 className="w-3.5 h-3.5" />}>
               <div className="px-4 py-3.5 rounded-2xl border border-gray-200 bg-gray-50 text-sm font-bold text-gray-700">{collegeName}</div>
             </Field>
-            <Field label="Roll number" icon={<Hash className="w-3.5 h-3.5" />} error={errors.roll} hint="Your college student ID. It is unique to you.">
+            <Field label={isFaculty ? 'Employee / ID number' : 'Roll number'} icon={<Hash className="w-3.5 h-3.5" />} error={errors.roll} hint={isFaculty ? 'Your staff ID. It is unique to you.' : 'Your college student ID. It is unique to you.'}>
               <input type="text" autoCapitalize="characters" autoComplete="off" value={rollNumber} onChange={(e) => { setRollNumber(e.target.value.toUpperCase()); clear('roll'); }} placeholder="e.g. 21ME1A0501" className={`${inputCls(!!errors.roll)} font-mono tracking-wide`} />
             </Field>
-            <Field label="Branch / department" icon={<MapPin className="w-3.5 h-3.5" />} error={errors.branch}>
+            <Field label={isFaculty ? 'Department' : 'Branch / department'} icon={<MapPin className="w-3.5 h-3.5" />} error={errors.branch}>
               <select value={branchId} onChange={(e) => { setBranchId(e.target.value); clear('branch'); }} className={inputCls(!!errors.branch)}>
-                <option value="">Select your branch</option>
+                <option value="">{isFaculty ? 'Select your department' : 'Select your branch'}</option>
                 {branches.map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            {!isFaculty && <div className="grid grid-cols-2 gap-3">
               <Field label="Year" icon={<GraduationCap className="w-3.5 h-3.5" />} error={errors.year}>
                 <select value={yearId} onChange={(e) => { setYearId(e.target.value); clear('year'); }} className={inputCls(!!errors.year)}>
                   <option value="">Select</option>
@@ -228,12 +289,19 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: () => void | Promi
                   {SECTIONS.map((s) => <option key={s} value={s}>Section {s}</option>)}
                 </select>
               </Field>
-            </div>
-            <Field label="Your block" icon={<Building2 className="w-3.5 h-3.5" />} error={errors.block} hint="Printouts are delivered to this block.">
+            </div>}
+            <Field label="Your block" icon={<Building2 className="w-3.5 h-3.5" />} error={errors.block} hint={isFaculty ? 'The block where you are based.' : 'Printouts are delivered to this block.'}>
               <select value={blockId} onChange={(e) => { setBlockId(e.target.value); clear('block'); }} className={inputCls(!!errors.block)}>
                 <option value="">Select your block</option>
                 {blocks.map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
+            </Field>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-sm font-black text-gray-900">Have a referral code?</h2>
+            <Field label="Referral code (optional)" icon={<Gift className="w-3.5 h-3.5" />} error={errors.ref} hint="Join with a friend's code and you both earn BLINTZY coins on your first order.">
+              <input type="text" autoCapitalize="characters" autoComplete="off" value={refCode} onChange={(e) => { setRefCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)); clear('ref'); }} placeholder="e.g. BLZ8X4P2" className={`${inputCls(!!errors.ref)} font-mono tracking-widest`} />
             </Field>
           </section>
 

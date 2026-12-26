@@ -45,6 +45,10 @@ export interface FoodProduct {
   ratingCount?: number;
   isPopular?: boolean;
   isMeal?: boolean;
+  isCombo?: boolean;
+  comboItems?: { id: string; qty: number; name: string; image?: string; price: number }[];
+  comboValue?: number;
+  comboSavings?: number;
   customizationGroups?: CustomizationGroup[];
 }
 

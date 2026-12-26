@@ -72,9 +72,9 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
     profile?.profile_completed &&
     academicRecord?.roll_number?.trim() &&
     academicRecord?.branch_id &&
-    academicRecord?.academic_year_id &&
-    academicRecord?.section_id &&
-    academicRecord?.block_id
+    academicRecord?.block_id &&
+    // faculty have no year / section
+    (academicRecord?.user_type === 'faculty' || (academicRecord?.academic_year_id && academicRecord?.section_id))
   );
 
   const router = useRouter();
