@@ -72,8 +72,9 @@ export const CheckoutProvider = ({ children }: { children: React.ReactNode }) =>
   };
 
   // Validation: Cart check will happen in page, here we validate checkout selections
+  // NOTE: deliveryDetails is built by the checkout page from the chosen fulfilment mode (nothing on the page ever sets
+  // state.deliveryDetails), so requiring it kept "Place Order" permanently disabled.
   const isValid = Boolean(
-    state.deliveryDetails && 
     state.paymentMethodId && 
     state.termsAccepted
   );

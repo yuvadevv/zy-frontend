@@ -25,7 +25,8 @@ import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedu
 
 const CheckoutPageContent = () => {
   const router = useRouter();
-  const { cart, coupon, offer, deliveryDetails, applyOffer, clearCart } = useCart();
+  const { cart, status: cartStatus, coupon, offer, deliveryDetails, applyOffer, clearCart } = useCart();
+  const [formError, setFormError] = React.useState<string | null>(null);
   const { state, setDeliveryDetails, setPaymentMethodId, setCouponCode, setStudentNotes, setTermsAccepted, setFulfilmentMode, setDeliveryBlock, isValid, clearSession } = useCheckout();
   const { placeOrder, isPlacingOrder, error: orderError } = usePlaceOrder();
   const student = useStudent();
@@ -43,6 +44,7 @@ const CheckoutPageContent = () => {
   const { computed: schedule } = useDeliverySchedule();
   const [successOrderId, setSuccessOrderId] = React.useState<string | null>(null);
   const [confirmedCart, setConfirmedCart] = React.useState<any>(null);
+  const [confirmedMode, setConfirmedMode] = React.useState<string | null>(null);
 
   const { data: bootstrapData } = useQuery({
     queryKey: ['bootstrap'],
@@ -65,12 +67,13 @@ const CheckoutPageContent = () => {
 
   // If cart is empty, redirect back to cart
   useEffect(() => {
+    if (cartStatus === 'loading' && (!cart || cart.items.length === 0)) return; // still restoring the saved cart
     if (!cart || cart.items.length === 0) {
       if (!successOrderId) {
         router.replace(APP_ROUTES.CART);
       }
     }
-  }, [cart, router, successOrderId]);
+  }, [cart, cartStatus, router, successOrderId]);
 
   const { data: pricingResponse, isFetching: isPricingFetching } = useQuery({
     queryKey: ['checkout_pricing', cart?.items, state.fulfilmentMode, state.deliveryDetails?.mode, coupon, offer],
@@ -100,8 +103,18 @@ const CheckoutPageContent = () => {
 
   const handlePlaceOrder = async () => {
     if (!cart) return;
+    setFormError(null);
     if (!isOrdersEnabled) {
-      alert(ordersPausedMessage);
+      setFormError(ordersPausedMessage);
+      return;
+    }
+    // never leave the button silently dead: say what is missing
+    if (!state.paymentMethodId) {
+      setFormError('Please choose a payment method.');
+      return;
+    }
+    if (!state.termsAccepted) {
+      setFormError('Please tick "I agree to the Terms of Service and Privacy Policy" to place your order.');
       return;
     }
     if (!isProfileCompleted) {
@@ -140,8 +153,13 @@ const CheckoutPageContent = () => {
       idempotencyKey: Math.random().toString(36).substring(7)
     }, finalTotal);
 
+    if (!response.success) {
+      if (!/PROFILE_COMPLETION_REQUIRED|academic details/.test(response.errorMessage || '')) setFormError(response.errorMessage || 'Could not place the order. Please try again.');
+      return;
+    }
     if (response.success && response.orderId) {
       setConfirmedCart(cart);
+      setConfirmedMode(finalCheckoutState.fulfilmentMode || null);
       clearSession();
       setSuccessOrderId(response.orderId);
       clearCart();
@@ -180,6 +198,7 @@ const CheckoutPageContent = () => {
         <SuccessAnimation 
           orderId={successOrderId}
           cart={confirmedCart}
+          fulfilmentMode={confirmedMode}
           onTrack={() => {
             router.push(APP_ROUTES.ORDERS.DETAILS(successOrderId));
           }}
@@ -239,9 +258,17 @@ const CheckoutPageContent = () => {
             />
           </main>
 
+          {formError && (
+            <div role="alert" className="fixed bottom-[160px] left-1/2 -translate-x-1/2 w-full max-w-[430px] px-4 z-40">
+              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-300 text-red-800 text-sm font-semibold px-4 py-3 shadow-md">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> <span className="flex-1">{formError}</span>
+                <button type="button" onClick={() => setFormError(null)} className="text-red-600 font-black">✕</button>
+              </div>
+            </div>
+          )}
           <StickyCheckoutBar 
             total={finalTotal}
-            isValid={isValid && isOrdersEnabled}
+            isValid={isOrdersEnabled}
             isPlacingOrder={isPlacingOrder}
             onPlaceOrder={handlePlaceOrder}
           />
