@@ -25,7 +25,7 @@ import { useDeliverySchedule } from '@/features/delivery/hooks/useDeliverySchedu
 
 const CheckoutPageContent = () => {
   const router = useRouter();
-  const { cart, coupon, offer, deliveryDetails, applyOffer } = useCart();
+  const { cart, coupon, offer, deliveryDetails, applyOffer, clearCart } = useCart();
   const { state, setDeliveryDetails, setPaymentMethodId, setCouponCode, setStudentNotes, setTermsAccepted, setFulfilmentMode, setDeliveryBlock, isValid, clearSession } = useCheckout();
   const { placeOrder, isPlacingOrder, error: orderError } = usePlaceOrder();
   const student = useStudent();
@@ -94,7 +94,7 @@ const CheckoutPageContent = () => {
     enabled: !!cart && cart.items.length > 0
   });
 
-  const displayCart = cart || confirmedCart;
+  const displayCart = cart && cart.items.length > 0 ? cart : (confirmedCart || cart);
   const backendSummary = pricingResponse?.summary;
   const finalTotal = backendSummary ? backendSummary.grandTotal : (displayCart?.summary.total || 0);
 
@@ -144,6 +144,7 @@ const CheckoutPageContent = () => {
       setConfirmedCart(cart);
       clearSession();
       setSuccessOrderId(response.orderId);
+      clearCart();
     }
   };
   latestPlaceOrder.current = handlePlaceOrder;

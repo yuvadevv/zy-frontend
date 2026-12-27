@@ -23,7 +23,21 @@ interface CartContextType {
   applyOffer: (code: string | null) => Promise<{ success: boolean; error?: string }>;
   refreshCart: () => void;
   addItem: (item: CartItem) => void;
+  clearCart: () => void;
 }
+
+// The print cart lives in memory, so it used to vanish whenever the phone suspended the app (e.g. while the student was in WhatsApp sending the PDF)
+// and the student came back to the home screen. Keep it in localStorage so it survives that.
+const CART_STORAGE_KEY = 'bl_print_cart_v1';
+const loadSavedCart = (): Cart | null => {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (!saved?.cart?.items?.length || Date.now() - (saved.savedAt || 0) > 24 * 60 * 60 * 1000) { localStorage.removeItem(CART_STORAGE_KEY); return null; }
+    return saved.cart as Cart;
+  } catch { return null; }
+};
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -47,14 +61,40 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [academic, isProfileLoading]);
 
+  const hydrated = React.useRef(false);
+
   const fetchCart = () => {
     setStatus('loading');
     setTimeout(() => {
-      // Simulate API call or local storage load
+      const saved = typeof window !== 'undefined' ? loadSavedCart() : null;
+      if (saved) {
+        setCart(saved);
+        setStatus('success');
+        hydrated.current = true;
+        // refresh prices in the background; if it fails keep the saved cart usable
+        recalculateCart(saved.items).catch(() => setStatus('success'));
+        return;
+      }
       const initialCart: Cart = { cartId: `cart_${Date.now()}`, items: [], summary: { subtotal: 0, discount: 0, tax: 0, deliveryFee: 0, total: 0 } };
       setCart(initialCart);
       setStatus('empty');
+      hydrated.current = true;
     }, 100);
+  };
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    try {
+      if (cart && cart.items.length > 0) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ cart, savedAt: Date.now() }));
+      else localStorage.removeItem(CART_STORAGE_KEY);
+    } catch {}
+  }, [cart]);
+
+  const clearCart = () => {
+    try { localStorage.removeItem(CART_STORAGE_KEY); } catch {}
+    setCoupon(null); setOffer(null); setOfferDetails(null);
+    setCart({ cartId: `cart_${Date.now()}`, items: [], summary: { subtotal: 0, discount: 0, tax: 0, deliveryFee: 0, total: 0 } });
+    setStatus('empty');
   };
 
   useEffect(() => {
@@ -239,7 +279,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       } : null);
     }
     
-    recalculateCart(newItems);
+    recalculateCart(newItems).catch(() => setStatus('success')); // price refresh failed: keep the item in the cart instead of an error screen
   };
 
   return (
@@ -256,6 +296,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       applyCoupon,
       applyOffer,
       refreshCart: fetchCart,
+      clearCart,
       addItem
     }}>
       {children}
