@@ -13,6 +13,8 @@ export interface BootstrapConfig {
   orders_enabled: boolean;
   printing_orders_enabled: boolean;
   food_orders_enabled: boolean;
+  kreya_orders_enabled: boolean;
+  kreya_orders_paused_message?: string;
   orders_paused_message: string;
   food_service_enabled: boolean;
   food_service_main_locked: boolean;
@@ -92,6 +94,8 @@ export async function fetchBootstrapConfig(): Promise<{ success: boolean; data: 
       foodOrdersEnabled = Boolean(response.service_timings.food_orders_enabled);
     }
 
+    const kreyaOrdersEnabled = response.kreya_orders_enabled === undefined ? true : Boolean(response.kreya_orders_enabled);
+
     const ordersPausedMessage = response.orders_paused_message ||
       response.service_timings?.orders_paused_message ||
       'We are temporarily not accepting new orders right now. Please check back soon!';
@@ -145,6 +149,8 @@ export async function fetchBootstrapConfig(): Promise<{ success: boolean; data: 
         orders_enabled: ordersEnabled,
         printing_orders_enabled: printingOrdersEnabled,
         food_orders_enabled: foodOrdersEnabled,
+        kreya_orders_enabled: kreyaOrdersEnabled,
+        kreya_orders_paused_message: response.kreya_orders_paused_message || undefined,
         orders_paused_message: ordersPausedMessage,
         food_service_enabled: foodServiceEnabled,
         food_service_main_locked: foodServiceMainLocked,
@@ -175,6 +181,7 @@ export async function fetchBootstrapConfig(): Promise<{ success: boolean; data: 
         orders_enabled: true,
         printing_orders_enabled: true,
         food_orders_enabled: true,
+        kreya_orders_enabled: true,
         orders_paused_message: 'We are temporarily not accepting new orders right now. Please check back soon!',
         food_service_enabled: true,
         food_service_main_locked: true,

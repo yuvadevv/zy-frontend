@@ -1,5 +1,6 @@
 'use client';
 
+import { useOrdersPaused } from '@/features/bootstrap/hooks/useOrdersPaused';
 import { flyToCart } from '../utils/flyToCart';
 import React from 'react';
 import { useRouter } from 'next/navigation';
@@ -26,6 +27,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
   const liked = isLiked(product.id);
   const quantity = getItemQuantity(product.id);
   const soldOut = product.isAvailable === false || (typeof product.stock === 'number' && product.stock <= 0);
+  const { paused } = useOrdersPaused('food');
   const fewLeft = !soldOut && typeof product.stock === 'number' && product.stock > 0 && product.stock <= 10;
 
   const handleCardClick = () => {
@@ -38,7 +40,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (soldOut) return;
+    if (soldOut || paused) return;
     flyToCart(e.currentTarget as HTMLElement, product.image);
     addItem(product, 1);
   };
@@ -156,9 +158,9 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
           </div>
 
           <div className="shrink-0">
-            {soldOut ? (
+            {soldOut || paused ? (
               <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-400 text-[10.5px] font-black uppercase tracking-wide border border-gray-200">
-                Sold out
+                {soldOut ? 'Sold out' : 'Paused'}
               </span>
             ) : quantity === 0 ? (
               <button

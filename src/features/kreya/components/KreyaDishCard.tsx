@@ -1,5 +1,6 @@
 'use client';
 
+import { useOrdersPaused } from '@/features/bootstrap/hooks/useOrdersPaused';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Flame, Minus, Plus, Star, Store } from 'lucide-react';
@@ -17,6 +18,7 @@ export function KreyaDishCard({ product, tag, showStall = true, fluid = false }:
   const { addItem, updateQuantity } = useFoodCart();
   const stock = typeof product.stock === 'number' ? product.stock : null;
   const soldOut = product.isAvailable === false || (stock !== null && stock <= 0);
+  const { paused } = useOrdersPaused('kreya');
   const max = stock !== null ? Math.min(10, stock) : 10;
   const low = !soldOut && stock !== null && stock <= 10;
   const sold = Number((product as any).soldRecently) || 0;
@@ -31,7 +33,7 @@ export function KreyaDishCard({ product, tag, showStall = true, fluid = false }:
         {(tag || product.isCombo) && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-[#FF6B00] px-2 py-0.5 font-poppins text-[10px] font-black text-white shadow"><Flame className="h-3 w-3" />{product.isCombo && !tag ? 'COMBO' : tag}</span>}
         <span className="absolute bottom-2 left-2 font-poppins text-lg font-black text-white drop-shadow">{rupees(product.price)}</span>
         <div className="absolute -bottom-3 right-2">
-          {soldOut ? <span className="rounded-lg bg-zinc-800 px-3 py-1.5 font-poppins text-[11px] font-bold text-white">Sold out</span>
+          {soldOut || paused ? <span className="rounded-lg bg-zinc-800 px-3 py-1.5 font-poppins text-[11px] font-bold text-white">{soldOut ? 'Sold out' : 'Paused'}</span>
             : qty === 0 ? <button onClick={(e) => { flyToCart(e.currentTarget, product.image); addItem(product, 1); }} className="rounded-lg border border-[#FF6B00] bg-white px-4 py-1.5 font-poppins text-xs font-black text-[#FF6B00] shadow-md active:scale-95">ADD</button>
             : (
               <div className="flex items-center gap-1.5 rounded-lg bg-[#FF6B00] px-1 py-1 text-white shadow-md">

@@ -29,6 +29,8 @@ import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { FoodUpiUtrPanel } from '@/features/food/components/FoodUpiUtrPanel';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
+import { FacultyPickupActions } from '@/features/faculty/FacultyPickupActions';
 
 function resolveFallbackOrder(targetId: string, memOrder: any) {
   // 1. Check memory active order
@@ -96,6 +98,7 @@ function resolveFallbackOrder(targetId: string, memOrder: any) {
 }
 
 export default function FoodOrderConfirmationPage() {
+  const isFaculty = useIsFaculty();
   const params = useParams();
   const router = useRouter();
   const orderId = (params?.id as string) || '';
@@ -385,14 +388,21 @@ export default function FoodOrderConfirmationPage() {
               {/* One simple 6-digit pickup code (unique, works once) */}
               <div className={`p-4 rounded-2xl text-white flex flex-col items-center justify-center gap-1 shadow-md ${isCollected ? 'bg-zinc-500' : 'bg-[#151515]'}`}>
                 <span className="text-[10px] font-bold text-zinc-300 uppercase tracking-widest">
-                  {isCollected ? 'Pickup code (used)' : 'Your pickup code'}
+                  {isCollected ? 'Pickup code (used)' : isFaculty ? 'Faculty pickup code' : 'Your pickup code'}
                 </span>
                 <span className={`text-4xl sm:text-5xl font-black font-mono tracking-[0.18em] ${isCollected ? 'text-zinc-300 line-through' : 'text-[#FF6B00]'}`}>
                   {isCancelled || isAwaitingPayment ? '——' : cPickupOtp}
                 </span>
                 <span className="text-[11px] text-zinc-300 font-semibold mt-0.5 text-center">
-                  {isCancelled ? 'Order cancelled' : isAwaitingPayment ? 'Your code appears after payment' : isCollected ? 'Already picked up. This code cannot be used again.' : 'Tell this code at the counter. It works only once.'}
+                  {isCancelled ? 'Order cancelled' : isAwaitingPayment ? 'Your code appears after payment' : isCollected ? 'Already picked up. This code cannot be used again.' : isFaculty ? 'The code works only once.' : 'Tell this code at the counter. It works only once.'}
                 </span>
+                {isFaculty && !isCancelled && !isAwaitingPayment && !isCollected && (
+                  <div className="mt-2 w-full rounded-xl bg-white/10 p-3 text-center">
+                    <p className="text-[13px] font-black text-white">Tell this code to your attender</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-zinc-300">They can collect it at <b className="text-orange-300">{cVendorName}</b>, or you can pick it up yourself at the shop.</p>
+                    <FacultyPickupActions code={cPickupOtp} shop={cVendorName} orderNo={cOrderNumber} />
+                  </div>
+                )}
                 <span className="text-[10.5px] text-zinc-400 font-mono mt-0.5">
                   Order ID: {cOrderNumber}
                 </span>

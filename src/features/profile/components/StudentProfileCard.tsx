@@ -4,12 +4,14 @@ import React from 'react';
 import { useProfile } from '../hooks/useProfile';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { ProfileAvatar } from './ProfileAvatar';
-import { Edit2, BadgeCheck } from 'lucide-react';
+import { Edit2, BadgeCheck, BriefcaseBusiness } from 'lucide-react';
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 
 export const StudentProfileCard = () => {
   const { profile } = useProfile();
   const { openAcademicModal } = useStudent();
 
+  const isFaculty = useIsFaculty();
   if (!profile) return null;
 
   return (
@@ -32,6 +34,9 @@ export const StudentProfileCard = () => {
           {profile.name}
           <BadgeCheck className="w-5 h-5 text-blue-500" />
         </h2>
+        <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${isFaculty ? 'bg-violet-100 text-violet-700' : 'bg-orange-50 text-[#FF6B00]'}`}>
+          {isFaculty ? <><BriefcaseBusiness className="h-3 w-3" />Faculty</> : 'Student'}
+        </span>
       </div>
 
       <div className="mt-4 flex flex-col gap-2">

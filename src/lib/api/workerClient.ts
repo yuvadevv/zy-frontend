@@ -4,8 +4,37 @@ const rawWorkerUrl = process.env.NEXT_PUBLIC_WORKER_URL || 'http://127.0.0.1:878
 // Force localhost instead of 127.0.0.1 so that HttpOnly cookies set on localhost are sent
 const WORKER_URL = rawWorkerUrl.replace('127.0.0.1', 'localhost');
 
+// --- Request sharing -------------------------------------------------------------------------------------------
+// Several components ask for the same thing while a page opens (platform status x5, leaderboard x4, banners x4...).
+// 1) identical GETs that are already in flight share ONE network call
+// 2) a few public, slow-changing endpoints are also remembered for a few seconds
+const inFlight = new Map<string, Promise<any>>();
+const recent = new Map<string, { t: number; v: any }>();
+const SHORT_CACHE_MS = 8000;
+const SHORT_CACHE_PATHS = ['/api/platform/status', '/api/content', '/api/referrals/leaderboard', '/api/kreya27/event', '/api/food/vendors'];
+const clone = (v: any) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
+
 export const workerClient = {
-  async fetch(endpoint: string, options: RequestInit = {}, requireAuth = true) {
+  async fetch(endpoint: string, options: RequestInit = {}, requireAuth = true): Promise<any> {
+    const method = (options.method || 'GET').toUpperCase();
+    if (method !== 'GET' || options.body || options.signal) return this._fetchRaw(endpoint, options, requireAuth);
+    const key = `${requireAuth ? 'a' : 'p'}|${endpoint}`;
+    const cacheable = SHORT_CACHE_PATHS.some((p) => endpoint.startsWith(p));
+    if (cacheable) {
+      const hit = recent.get(key);
+      if (hit && Date.now() - hit.t < SHORT_CACHE_MS) return clone(hit.v);
+    }
+    let pending = inFlight.get(key);
+    if (!pending) {
+      pending = this._fetchRaw(endpoint, options, requireAuth)
+        .then((v: any) => { if (cacheable) recent.set(key, { t: Date.now(), v }); return v; })
+        .finally(() => { inFlight.delete(key); });
+      inFlight.set(key, pending);
+    }
+    return pending.then(clone);
+  },
+
+  async _fetchRaw(endpoint: string, options: RequestInit = {}, requireAuth = true) {
     const headers = new Headers(options.headers || {});
 
     // Don't set Content-Type if we are sending FormData (browser needs to set it with boundary)

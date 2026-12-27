@@ -5,6 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { AppHeader } from './AppHeader';
 import { BottomNavigation } from './BottomNavigation';
+import dynamic from 'next/dynamic';
+// Loaded after the page is interactive: it is only needed when a referral reward arrives
+const CoinCelebration = dynamic(() => import('@/features/coins/components/CoinCelebration').then((m) => m.CoinCelebration), { ssr: false });
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -63,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         children
       )}
       {!isOnboarding && !isProductDetailPage && <BottomNavigation />}
+      {authUser?.id && <CoinCelebration studentId={authUser.id} />}
     </div>
   );
 }

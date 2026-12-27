@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, Bell, ShoppingBag, ChevronLeft } from 'lucide-react';
@@ -89,6 +90,7 @@ export const FoodStudentHeader: React.FC = () => {
   const studentName = cleanStudentName(rawName, user?.email);
   const collegeName = academicRecord?.colleges?.name || 'Ramachandra College of Engineering';
 
+  const isFaculty = useIsFaculty();
   const displayName = studentName === 'Student' ? 'there' : studentName;
 
   const roundBtn = 'relative w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white transition flex items-center justify-center shrink-0 border border-white/20';
@@ -133,9 +135,9 @@ export const FoodStudentHeader: React.FC = () => {
       {/* Row 2: greeting */}
       <div className="relative flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-semibold text-white/85">{greeting}</p>
+          <p className="text-[12px] font-semibold text-white/85">{greeting}{isFaculty && <span className="ml-2 rounded-full bg-white/25 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider">Faculty</span>}</p>
           <h2 className="text-[26px] leading-tight font-black tracking-tight truncate">Hi, {displayName} 👋</h2>
-          <p className="text-[12.5px] font-medium text-white/90 mt-0.5">What would you like to eat today?</p>
+          <p className="text-[12.5px] font-medium text-white/90 mt-0.5">{isFaculty ? 'Order from your desk. Your attender collects it.' : 'What would you like to eat today?'}</p>
         </div>
         <span className="shrink-0 mb-1 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Open

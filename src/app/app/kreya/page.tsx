@@ -17,6 +17,8 @@ import { rupees } from '@/features/kreya/services/kreyaApi';
 import { FoodFloatingCartBar } from '@/features/food/components/FoodFloatingCartBar';
 import { ActiveFoodOrdersStrip } from '@/features/food/components/ActiveFoodOrdersStrip';
 import { useRouter } from 'next/navigation';
+import { OrdersPausedBanner } from '@/features/bootstrap/components/OrdersPausedBanner';
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 
 const TILES = [
   { href: '/app/kreya/zone/all', label: 'Food Zone', icon: UtensilsCrossed },
@@ -29,6 +31,7 @@ const DEFAULT_ORDER = ['pulse', 'deals', 'combos', 'topfoodies', 'bestsellers', 
 
 function KreyaHome() {
   const router = useRouter();
+  const isFaculty = useIsFaculty();
   const { event, totals, board, stalls, trending, topDishes, dishes, categories, stallsLoading, byStall, stallCats } = useKreya();
   const live = dishes.filter((d) => d.isAvailable !== false && !(typeof d.stock === 'number' && d.stock <= 0));
   const sold = (d: any) => Number(d.soldRecently) || 0;
@@ -69,6 +72,8 @@ function KreyaHome() {
       </header>
 
       <div className="mt-4 space-y-5">
+        <OrdersPausedBanner scope="kreya" />
+        {isFaculty && <div className="flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-violet-900"><span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">Faculty</span><span>Order from your seat. You get a code. Tell it to your attender, or collect it at the stall yourself.</span></div>}
         <KreyaBannerCarousel banners={event?.banners || []} />
         {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
 

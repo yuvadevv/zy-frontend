@@ -8,6 +8,7 @@ export const AcademicInformationCard = () => {
   const student = useStudent();
   const academicRecord = student?.academicRecord;
   const isProfileCompleted = Boolean(student?.isProfileCompleted);
+  const isFaculty = (academicRecord as any)?.user_type === 'faculty';
   const handleOpenAcademicModal = (onSuccess?: () => void) => {
     if (student && typeof student.openAcademicModal === 'function') {
       student.openAcademicModal(onSuccess);
@@ -63,7 +64,7 @@ export const AcademicInformationCard = () => {
             <GraduationCap className="w-5 h-5 text-[#FF6B00]" />
           </div>
           <div>
-            <h3 className="font-black text-gray-900 text-sm">Academic Information</h3>
+            <h3 className="font-black text-gray-900 text-sm">{isFaculty ? 'Faculty Information' : 'Academic Information'}</h3>
             <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
               <CheckCircle2 className="w-2.5 h-2.5" /> Complete & Verified
             </span>
@@ -101,6 +102,7 @@ export const AcademicInformationCard = () => {
 
         {/* 2x2 Grid of Academic Details */}
         <div className="grid grid-cols-2 gap-2.5">
+          {!isFaculty && (<>
           <div className="p-2.5 rounded-xl bg-gray-50/70 border border-gray-100">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Academic Year</span>
             <span className="font-extrabold text-xs text-gray-900">{yearName}</span>
@@ -110,14 +112,15 @@ export const AcademicInformationCard = () => {
             <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Section</span>
             <span className="font-extrabold text-xs text-gray-900">{sectionName}</span>
           </div>
+          </>)}
 
           <div className="p-2.5 rounded-xl bg-gray-50/70 border border-gray-100">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">College Block</span>
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">{isFaculty ? 'Based in block' : 'College Block'}</span>
             <span className="font-extrabold text-xs text-gray-900">{blockName}</span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-gray-50/70 border border-gray-100">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Roll Number</span>
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">{isFaculty ? 'Employee ID' : 'Roll Number'}</span>
             <span className="font-extrabold text-xs text-gray-900 font-mono tracking-wide">{rollNumber}</span>
           </div>
 
