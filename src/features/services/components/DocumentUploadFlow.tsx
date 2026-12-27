@@ -79,6 +79,34 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
   const [fulfilmentMode, setFulfilmentMode] = useState<'quick_print' | 'next_day_block' | 'ravi_xerox'>('quick_print');
   const [deliveryBlock, setDeliveryBlock] = useState<'A' | 'B' | 'C'>('A');
 
+  // Keep the upload draft: when the student goes to WhatsApp to send the PDF the phone can suspend the app,
+  // and on return it reloads at the home screen. The PDF is already on the server, so we only need to remember the details.
+  const DRAFT_KEY = `bl_upload_draft_${serviceType}`;
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d?.documentId || !d?.pageCount || Date.now() - (d.savedAt || 0) > 6 * 60 * 60 * 1000) { localStorage.removeItem(DRAFT_KEY); return; }
+      const f = new File([], d.fileName || 'document.pdf', { type: 'application/pdf' });
+      setFiles([f]); setFinalFile(f); setPageCount(d.pageCount); setDocumentId(d.documentId); setIsScanning(false);
+      if (d.config) setConfig(d.config);
+      if (d.fulfilmentMode) setFulfilmentMode(d.fulfilmentMode);
+      if (d.deliveryBlock) setDeliveryBlock(d.deliveryBlock);
+      if (d.flowStep) setFlowStep(d.flowStep);
+      if (d.hasOpenedDocWhatsApp) setHasOpenedDocWhatsApp(true);
+    } catch {} finally { restored.current = true; }
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      if (documentId && pageCount && finalFile) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ documentId, pageCount, fileName: finalFile.name, config, fulfilmentMode, deliveryBlock, flowStep, hasOpenedDocWhatsApp, savedAt: Date.now() }));
+      }
+    } catch {}
+  }, [documentId, pageCount, finalFile, config, fulfilmentMode, deliveryBlock, flowStep, hasOpenedDocWhatsApp]);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem('blintzy_checkout_session');
@@ -123,7 +151,7 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
     setIsAdding(true);
     
     // Save to global state so it can be uploaded post-payment
-    setPendingFile(documentId, {
+    if (finalFile.size > 0) setPendingFile(documentId, {
       documentId,
       serviceType,
       pages: pageCount.toString(),
@@ -150,10 +178,12 @@ export const DocumentUploadFlow = ({ title, subtitle, serviceType, allowedBindin
       removable: true
     });
     
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
     router.push(APP_ROUTES.CART);
   };
 
   const handleRemoveFile = async () => {
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
     if (documentId) {
       try {
         await workerClient.deleteDocument(documentId);

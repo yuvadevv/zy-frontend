@@ -19,6 +19,7 @@ import { CampusFestSpecials } from '@/features/home/components/CampusFestSpecial
 import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLauncher';
 import { TopReferrersBoard } from '@/features/referral/components/TopReferrersBoard';
 import { KreyaBanner } from '@/features/home/components/KreyaBanner';
+import { ResumePrintOrder } from '@/features/services/components/ResumePrintOrder';
 import { InstagramCard } from '@/features/social/components/InstagramCard';
 
 import { workerClient } from '@/lib/api/workerClient';
@@ -124,6 +125,7 @@ export default function HomeDashboard() {
       case 'service_launcher':
         return (
           <>
+            <section><ResumePrintOrder /></section>
             <section><MultiServiceLauncher /></section>
             <section><KreyaBanner /></section>
             <section><TopReferrersBoard compact /></section>
