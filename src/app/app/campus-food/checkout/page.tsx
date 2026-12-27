@@ -691,6 +691,18 @@ if (!isOrdersEnabled) {
         />
 
         {/* Coins */}
+        {coinRules?.coins_enabled && coinBalance <= 0 && (
+          <Link href="/app/refer" className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3 active:scale-[0.99] transition">
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <Coins className="w-[18px] h-[18px]" />
+            </div>
+            <div className="flex-1 min-w-0 leading-tight">
+              <p className="text-xs font-black text-[#151515]">You have 0 coins</p>
+              <p className="text-[10.5px] font-semibold text-amber-900/80 mt-0.5">Invite friends to earn coins and save on orders</p>
+            </div>
+            <span className="text-[11px] font-black text-[#FF6B00] shrink-0">Earn coins</span>
+          </Link>
+        )}
         {coinRules?.coins_enabled && coinBalance > 0 && (
           <section className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
