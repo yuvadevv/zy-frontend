@@ -1,3 +1,4 @@
+import { getDeviceId } from '@/lib/deviceId';
 import { SessionManager } from '@/utils/SessionManager';
 
 const rawWorkerUrl = process.env.NEXT_PUBLIC_WORKER_URL || 'http://127.0.0.1:8787';
@@ -49,6 +50,7 @@ export const workerClient = {
         headers.set('Authorization', `Bearer ${token}`);
       }
     }
+    { const did = getDeviceId(); if (did) headers.set('X-Device-Id', did); }
 
     let response: Response;
     try {
@@ -129,6 +131,7 @@ export const workerClient = {
         headers.set('Authorization', `Bearer ${token}`);
       }
     }
+    { const did = getDeviceId(); if (did) headers.set('X-Device-Id', did); }
 
     let response = await fetch(`${WORKER_URL}${endpoint}`, {
       cache: 'no-store',

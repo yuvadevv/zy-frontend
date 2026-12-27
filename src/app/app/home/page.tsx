@@ -19,7 +19,7 @@ import { CampusFestSpecials } from '@/features/home/components/CampusFestSpecial
 import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLauncher';
 import { TopReferrersBoard } from '@/features/referral/components/TopReferrersBoard';
 import { KreyaBanner } from '@/features/home/components/KreyaBanner';
-import { NotificationOptInBanner } from '@/components/notifications/NotificationOptInBanner';
+import { InstagramCard } from '@/features/social/components/InstagramCard';
 
 import { workerClient } from '@/lib/api/workerClient';
 import { getDeliveryInfo } from '@/features/delivery/utils/deliveryInfo';
@@ -127,6 +127,7 @@ export default function HomeDashboard() {
             <section><MultiServiceLauncher /></section>
             <section><KreyaBanner /></section>
             <section><TopReferrersBoard compact /></section>
+            <section><InstagramCard variant="home" /></section>
           </>
         );
       case 'campus_fest_hero':
@@ -236,7 +237,6 @@ export default function HomeDashboard() {
   return (
     <DashboardEntry>
       <div className="flex flex-col gap-4 w-full">
-        <NotificationOptInBanner />
         {hasError && (
           <div className="mx-1 px-4 py-3 bg-red-50 text-red-600 rounded-xl flex items-center justify-between shadow-sm">
             <span className="text-sm font-semibold">Couldn't load your orders.</span>

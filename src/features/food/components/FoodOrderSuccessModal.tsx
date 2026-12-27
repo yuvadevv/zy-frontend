@@ -12,6 +12,7 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import { useFoodCart } from '../store/useFoodCart';
+import { askForNotifications } from '@/components/notifications/NotificationPermissionPopup';
 import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 import { FacultyPickupActions } from '@/features/faculty/FacultyPickupActions';
 
@@ -31,6 +32,7 @@ export const FoodOrderSuccessModal: React.FC<FoodOrderSuccessModalProps> = ({
 
   const handleDone = () => {
     onClose();
+    askForNotifications(); // popup: allow notifications (only shows if not allowed yet)
   };
 
   return (
