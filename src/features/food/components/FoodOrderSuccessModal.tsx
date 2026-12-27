@@ -12,6 +12,8 @@ import {
   ShoppingBag
 } from 'lucide-react';
 import { useFoodCart } from '../store/useFoodCart';
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
+import { FacultyPickupActions } from '@/features/faculty/FacultyPickupActions';
 
 interface FoodOrderSuccessModalProps {
   isOpen: boolean;
@@ -23,6 +25,7 @@ export const FoodOrderSuccessModal: React.FC<FoodOrderSuccessModalProps> = ({
   onClose,
 }) => {
   const { activeOrder, clearActiveOrder } = useFoodCart();
+  const isFaculty = useIsFaculty();
 
   if (!isOpen || !activeOrder) return null;
 
@@ -68,7 +71,7 @@ export const FoodOrderSuccessModal: React.FC<FoodOrderSuccessModalProps> = ({
           {/* Big Token Number Card */}
           <div className="p-4 rounded-2xl bg-[#151515] text-white flex flex-col items-center justify-center gap-1 shadow-lg">
             <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-              Your pickup code
+              {isFaculty ? 'Code for your attender' : 'Your pickup code'}
             </span>
             <span className="text-3xl sm:text-4xl font-black tracking-wider text-[#FF6B00]">
               {(activeOrder as any).pickupOtp || activeOrder.tokenNumber}
@@ -77,6 +80,13 @@ export const FoodOrderSuccessModal: React.FC<FoodOrderSuccessModalProps> = ({
               <Store className="w-3.5 h-3.5 text-[#FF6B00]" />
               <span>{activeOrder.counterLocation}</span>
             </div>
+            {isFaculty && (
+              <div className="mt-2 w-full rounded-xl bg-white/10 p-3 text-center">
+                <p className="text-[13px] font-black text-white">Tell this code to your attender</p>
+                <p className="mt-0.5 text-[11px] font-semibold text-zinc-300">They collect it at the shop, or you can pick it up yourself.</p>
+                <FacultyPickupActions code={String((activeOrder as any).pickupOtp || activeOrder.tokenNumber)} shop={activeOrder.counterLocation} />
+              </div>
+            )}
           </div>
 
           {/* Order Status Timeline */}

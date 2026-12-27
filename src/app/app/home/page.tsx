@@ -236,7 +236,6 @@ export default function HomeDashboard() {
   return (
     <DashboardEntry>
       <div className="flex flex-col gap-4 w-full">
-        <IncompleteProfilePopup />
         <NotificationOptInBanner />
         {hasError && (
           <div className="mx-1 px-4 py-3 bg-red-50 text-red-600 rounded-xl flex items-center justify-between shadow-sm">
@@ -258,51 +257,3 @@ export default function HomeDashboard() {
   );
 }
 
-function IncompleteProfilePopup() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    workerClient
-      .request('/api/student/profile')
-      .then((res) => {
-        if (!active) return;
-        const p = res?.profile || res;
-        if (p && !p.roll_number && !p.academic_profile?.roll_number) {
-          setOpen(true);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4">
-        <h3 className="text-lg font-bold text-[#151515]">Complete Your Profile</h3>
-        <p className="text-sm text-gray-600">
-          Please complete your academic profile (branch, year, section, and roll number) to unlock all campus services.
-        </p>
-        <div className="flex gap-2 justify-end">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="px-4 py-2 text-sm font-semibold text-gray-600 rounded-xl hover:bg-gray-100"
-          >
-            Later
-          </button>
-          <Link
-            href="/app/profile/edit"
-            className="px-4 py-2 text-sm font-semibold text-white bg-[#FF6B00] rounded-xl hover:bg-orange-600"
-          >
-            Complete Profile
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}

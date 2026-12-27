@@ -1,5 +1,6 @@
 'use client';
 
+import { useOrdersPaused } from '@/features/bootstrap/hooks/useOrdersPaused';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Minus, Plus, Star, Store } from 'lucide-react';
@@ -15,6 +16,7 @@ export function KreyaDishRow({ product }: { product: FoodProduct }) {
   const qty = useFoodCart((s) => s.items.find((i) => i.productId === product.id)?.quantity || 0);
   const { addItem, updateQuantity } = useFoodCart();
   const soldOut = product.isAvailable === false || (typeof product.stock === 'number' && product.stock <= 0);
+  const { paused } = useOrdersPaused('kreya');
   const max = typeof product.stock === 'number' ? Math.min(10, product.stock) : 10;
   return (
     <div data-dish-card className="flex items-center gap-3 border-b border-zinc-100 py-3 last:border-0">
@@ -36,7 +38,7 @@ export function KreyaDishRow({ product }: { product: FoodProduct }) {
           <img src={product.image} alt={product.name} loading="lazy" className={`h-full w-full object-cover ${soldOut ? 'grayscale' : ''}`} />
         </div>
         <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-          {soldOut ? <span className="rounded-lg bg-zinc-800 px-3 py-1.5 font-poppins text-[11px] font-bold text-white">Sold out</span>
+          {soldOut || paused ? <span className="rounded-lg bg-zinc-800 px-3 py-1.5 font-poppins text-[11px] font-bold text-white">{soldOut ? 'Sold out' : 'Paused'}</span>
             : qty === 0 ? <button onClick={(e) => { flyToCart(e.currentTarget, product.image); addItem(product, 1); }} className="rounded-lg border border-[#FF6B00] bg-white px-5 py-1.5 font-poppins text-xs font-black text-[#FF6B00] shadow-md active:scale-95">ADD</button>
             : (
               <div className="flex items-center gap-2 rounded-lg bg-[#FF6B00] px-1.5 py-1 text-white shadow-md">

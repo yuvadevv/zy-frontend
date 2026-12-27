@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 import React, { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -29,6 +30,7 @@ import { maxQuantityFor } from '@/features/food/store/useFoodCart';
 const backToMenu = () => (typeof window !== 'undefined' && sessionStorage.getItem('bl_food_origin') === 'kreya' ? '/app/kreya' : APP_ROUTES.CAMPUS_FOOD);
 
 export default function FoodCartPage() {
+  const isFaculty = useIsFaculty();
   const router = useRouter();
   const {
     items,
@@ -156,7 +158,7 @@ export default function FoodCartPage() {
 
             <div className="pt-2 border-t border-orange-200/60 flex items-center gap-1.5 text-[10.5px] text-gray-600 font-medium">
               <Info className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
-              <span>Direct counter collection with a token and secure 6-digit pickup code. Zero extra fees.</span>
+              <span>{isFaculty ? 'Faculty: after payment you get a 6-digit code. Tell it to your attender, or collect at the shop. Zero extra fees.' : 'Direct counter collection with a token and secure 6-digit pickup code. Zero extra fees.'}</span>
             </div>
           </section>
 

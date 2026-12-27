@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 import { foodHome } from '@/features/food/utils/foodOrigin';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,6 +29,7 @@ import { APP_ROUTES } from '@/constants/routes';
 type TabType = 'all' | 'active' | 'ready_for_pickup' | 'completed' | 'cancelled';
 
 export default function FoodOrdersListPage() {
+  const isFaculty = useIsFaculty();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [orders, setOrders] = useState<any[]>([]);
@@ -110,7 +112,7 @@ export default function FoodOrdersListPage() {
               Food Order History
             </h1>
             <span className="text-[10.5px] font-bold text-gray-400">
-              Campus Food Pickups
+              {isFaculty ? 'Faculty orders · code for your attender' : 'Campus Food Pickups'}
             </span>
           </div>
         </div>
@@ -203,6 +205,9 @@ export default function FoodOrdersListPage() {
                 onClick={() => router.push(`/app/campus-food/orders/${order.id}`)}
                 className="p-4 rounded-2xl bg-white border border-gray-200 hover:border-orange-300 shadow-2xs transition-all flex flex-col gap-3 cursor-pointer group active:scale-[0.99]"
               >
+                {isFaculty && (
+                  <div className="flex items-center gap-1.5 -mb-1 text-[11px] font-bold text-violet-800 bg-violet-50 border border-violet-100 rounded-lg px-2.5 py-1">Faculty order · open it to share the code with your attender</div>
+                )}
                 {order.pickup_slot_label && (
                   <div className="flex items-center gap-1.5 -mb-1 text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-100 rounded-lg px-2.5 py-1 self-start">
                     <span aria-hidden>🕒</span> Pickup: {order.pickup_slot_label}

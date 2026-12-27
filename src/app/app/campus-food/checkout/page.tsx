@@ -88,6 +88,8 @@ export default function FoodCheckoutPage() {
   const { choice: pickupChoice, setChoice: setPickupChoice } = usePickupChoice();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // The server said ordering is paused for these counters (the app-wide flags cannot always tell food from fest stalls)
+  const [serverPaused, setServerPaused] = useState(false);
 
   const { data: bootstrapData } = useQuery({
     queryKey: ['bootstrap'],
@@ -95,9 +97,10 @@ export default function FoodCheckoutPage() {
     staleTime: 1000 * 15,
   });
 
-  const isOrdersEnabled = bootstrapData?.data 
-    ? (bootstrapData.data.orders_enabled !== false && bootstrapData.data.food_orders_enabled !== false) 
+  const flagsEnabled = bootstrapData?.data 
+    ? (bootstrapData.data.orders_enabled !== false && (bootstrapData.data.food_orders_enabled !== false || bootstrapData.data.kreya_orders_enabled !== false)) 
     : true;
+  const isOrdersEnabled = flagsEnabled && !serverPaused;
   const ordersPausedMessage = bootstrapData?.data?.orders_paused_message || 'We are temporarily not accepting new orders right now. Please check back soon!';
 
   // BLINTZY Coins: optional discount using coins earned from referrals
@@ -137,6 +140,7 @@ export default function FoodCheckoutPage() {
   const sectionName = academicRecord?.sections?.name || (academicRecord?.section_id ? `Section ${academicRecord.section_id}` : '');
   const blockName = academicRecord?.blocks?.name || academicRecord?.block_id || '';
 
+  const isFaculty = (academicRecord as any)?.user_type === 'faculty' || (profile as any)?.user_type === 'faculty';
   const hasMissingProfileFields = !isProfileCompleted;
 
   const vendorGroups = getVendorGroups();
@@ -397,8 +401,13 @@ if (!isOrdersEnabled) {
 
       rzp.open();
     } catch (err: any) {
-      console.error('Order Submission Error:', err);
-      setErrorMessage(err.message || 'Failed to place food order. Please try again.');
+      if (/not accepting new orders|ORDERS_STOPPED|paused/i.test(String(err?.message || ''))) {
+        setServerPaused(true);
+        setErrorMessage(null);
+      } else {
+        console.error('Order Submission Error:', err);
+      }
+      if (!/not accepting new orders|ORDERS_STOPPED|paused/i.test(String(err?.message || ''))) setErrorMessage(err.message || 'Failed to place food order. Please try again.');
       setIsSubmitting(false);
       isRequestInFlight.current = false;
     }
@@ -515,7 +524,7 @@ if (!isOrdersEnabled) {
           <div className="flex items-center justify-between pb-2 border-b border-gray-150">
             <div className="flex items-center gap-1.5 font-black text-xs text-[#151515]">
               <User className="w-4 h-4 text-[#FF6B00]" />
-              <span>Student Identity (Read-Only)</span>
+              <span>{isFaculty ? 'Faculty Identity (Read-Only)' : 'Student Identity (Read-Only)'}</span>
             </div>
             <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
               <Lock className="w-2.5 h-2.5" />
@@ -577,7 +586,7 @@ if (!isOrdersEnabled) {
             <div className="flex flex-col p-2.5 rounded-xl bg-gray-50 border border-gray-200/70">
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                 <Hash className="w-2.5 h-2.5" />
-                <span>Roll Number</span>
+                <span>{isFaculty ? 'Employee ID' : 'Roll Number'}</span>
               </span>
               <span className="font-extrabold text-[#151515] mt-0.5 truncate">
                 {rollNumber || 'Not specified'}
@@ -588,7 +597,7 @@ if (!isOrdersEnabled) {
             <div className="flex flex-col p-2.5 rounded-xl bg-gray-50 border border-gray-200/70">
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                 <Building2 className="w-2.5 h-2.5" />
-                <span>Branch</span>
+                <span>{isFaculty ? 'Department' : 'Branch'}</span>
               </span>
               <span className="font-extrabold text-[#151515] mt-0.5 truncate">
                 {branchName || 'Not specified'}
@@ -599,10 +608,10 @@ if (!isOrdersEnabled) {
             <div className="flex flex-col p-2.5 rounded-xl bg-gray-50 border border-gray-200/70">
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                 <Calendar className="w-2.5 h-2.5" />
-                <span>Academic Year</span>
+                <span>{isFaculty ? 'Block' : 'Academic Year'}</span>
               </span>
               <span className="font-extrabold text-[#151515] mt-0.5 truncate">
-                {academicYear || 'Current Year'}
+                {isFaculty ? (blockName || 'Not specified') : (academicYear || 'Current Year')}
               </span>
             </div>
 
@@ -610,14 +619,20 @@ if (!isOrdersEnabled) {
             <div className="flex flex-col p-2.5 rounded-xl bg-gray-50 border border-gray-200/70">
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                 <Layers className="w-2.5 h-2.5" />
-                <span>Section</span>
+                <span>{isFaculty ? 'Account' : 'Section'}</span>
               </span>
               <span className="font-extrabold text-[#151515] mt-0.5 truncate">
-                {sectionName || 'General'}
+                {isFaculty ? 'Faculty' : (sectionName || 'General')}
               </span>
             </div>
           </div>
         </section>
+
+        {isFaculty && (
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-3 text-[12px] font-semibold leading-relaxed text-violet-900">
+            <b>Faculty order.</b> After you pay you get a 6-digit code. Tell it to your attender so they can collect it, or pick it up yourself at the shop.
+          </div>
+        )}
 
         {/* Pickup time */}
         <PickupTimePicker vendorIds={vendorGroups.map((g) => g.vendorId)} value={pickupChoice} onChange={setPickupChoice} />
@@ -730,7 +745,10 @@ if (!isOrdersEnabled) {
       </div>
 
       {/* 5. STICKY BOTTOM ACTION BAR */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3.5 bg-white/95 backdrop-blur-xl border-t border-gray-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] z-40 flex items-center justify-between gap-3">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] p-3.5 flex-wrap bg-white/95 backdrop-blur-xl border-t border-gray-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] z-40 flex items-center justify-between gap-3">
+        {!isOrdersEnabled && (
+          <p className="w-full -mt-0.5 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">Orders are paused right now. You can still browse the menu.</p>
+        )}
         <div className="flex flex-col">
           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">
             Pay Online
