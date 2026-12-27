@@ -6,6 +6,7 @@ import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
 import { AppHeader } from './AppHeader';
 import { BottomNavigation } from './BottomNavigation';
 import dynamic from 'next/dynamic';
+import { NotificationPermissionPopup } from '@/components/notifications/NotificationPermissionPopup';
 // Loaded after the page is interactive: it is only needed when a referral reward arrives
 const CoinCelebration = dynamic(() => import('@/features/coins/components/CoinCelebration').then((m) => m.CoinCelebration), { ssr: false });
 
@@ -27,7 +28,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isFoodRoute = pathname.startsWith('/app/campus-food');
   const isProductDetailPage = isFoodRoute && 
     pathname !== '/app/campus-food' &&
-    pathname !== '/app/campus-food/stall';
+    pathname !== '/app/campus-food/stall' &&
+    pathname.replace(/\/$/, '') !== '/app/campus-food/orders';
 
   const getPageTitle = (path: string) => {
     if (path.includes('/home')) return 'Home';
@@ -56,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pageTitle = getPageTitle(pathname);
 
   return (
-    <div className={`mx-auto flex min-h-screen w-full max-w-[430px] flex-col ${isFoodRoute ? 'bg-white' : 'bg-[#FF6B00]'} shadow-2xl relative overflow-hidden`}>
+    <div className={`mx-auto flex min-h-screen w-full max-w-[430px] flex-col ${isFoodRoute ? 'bg-white' : 'bg-[#FF6B00]'} shadow-2xl relative overflow-x-clip`}>
       {!isOnboarding && !isFoodRoute && <AppHeader title={pageTitle} />}
       {!isOnboarding ? (
         <main className={`flex-1 w-full bg-white ${isFoodRoute ? 'pt-safe pt-2' : 'rounded-t-[28px] -mt-4 pt-4'} relative z-10 px-3.5 pb-28 sm:pb-32`}>
@@ -67,6 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
       {!isOnboarding && !isProductDetailPage && <BottomNavigation />}
       {authUser?.id && <CoinCelebration studentId={authUser.id} />}
+      {authUser?.id && !isOnboarding && <NotificationPermissionPopup />}
     </div>
   );
 }

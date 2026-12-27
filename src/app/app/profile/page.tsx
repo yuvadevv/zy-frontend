@@ -1,4 +1,5 @@
 "use client";
+import { InstagramCard } from '@/features/social/components/InstagramCard';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
@@ -80,6 +81,7 @@ export default function ProfilePage() {
           <NotificationSettingsCard />
           <PrivacySecurityCard />
           <HelpSupportCard />
+          <InstagramCard variant="profile" />
           <AboutAppCard />
           <div className="mt-8 mb-4 px-2">
             {!showLogoutConfirm ? (

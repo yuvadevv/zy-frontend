@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { ProfileCompletionForm } from '@/features/student/components/ProfileCompletionForm';
 import { markProfileGateComplete } from '@/features/student/components/ProfileCompletionGate';
+import { askForNotifications } from '@/components/notifications/NotificationPermissionPopup';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 
 function safeNext(raw: string | null) {
@@ -25,6 +26,8 @@ function OnboardingInner() {
         markProfileGateComplete();
         await refreshProfile();
         router.replace(next);
+        // profile done: ask to allow notifications (the popup mounts once the app shell is back)
+        setTimeout(askForNotifications, 1200);
       }}
     />
   );
