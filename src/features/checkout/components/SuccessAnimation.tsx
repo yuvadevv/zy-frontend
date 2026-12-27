@@ -17,9 +17,10 @@ interface SuccessAnimationProps {
   cart: Cart;
   onContinue: () => void;
   onTrack: () => void;
+  fulfilmentMode?: 'quick_print' | 'next_day_block' | 'ravi_xerox' | string | null;
 }
 
-export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: SuccessAnimationProps) => {
+export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack, fulfilmentMode }: SuccessAnimationProps) => {
   const [mounted, setMounted] = useState(false);
   const { supportWhatsapp } = useSupport();
   
@@ -37,6 +38,13 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
   }, []);
 
   const { deliveryInfo } = useDeliverySchedule();
+  // The default copy talks about next-morning block delivery; that is only true for the Next-Day Block mode.
+  const isPickup = fulfilmentMode === 'quick_print' || fulfilmentMode === 'ravi_xerox';
+  const successMessage = !isPickup ? deliveryInfo.successMessage : {
+    delivery: fulfilmentMode === 'ravi_xerox' ? 'Pickup: Ravi Xerox' : 'Pickup: Campus Quick Print',
+    location: fulfilmentMode === 'ravi_xerox' ? 'Ravi Xerox, beside the campus vehicle parking' : 'Campus Xerox Shop',
+    note: "We'll notify you when your printout is ready to collect.",
+  };
 
   if (!mounted) return null;
 
@@ -262,15 +270,15 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
             <div className="bg-gradient-to-br from-orange-50 via-white to-amber-50/70 border border-orange-200/90 rounded-2xl p-4 shadow-xs w-full text-left flex flex-col gap-2.5 mb-5">
               <div className="flex items-center gap-2.5 text-sm font-extrabold text-gray-900">
                 <span className="text-base">📦</span>
-                <span>{deliveryInfo.successMessage.delivery}</span>
+                <span>{successMessage.delivery}</span>
               </div>
               <div className="flex items-center gap-2.5 text-sm font-bold text-gray-800">
                 <span className="text-base">🏫</span>
-                <span>{deliveryInfo.successMessage.location}</span>
+                <span>{successMessage.location}</span>
               </div>
               <div className="border-t border-orange-200/60 pt-2 mt-0.5">
                 <p className="text-xs text-[#FF6B00] font-bold">
-                  "{deliveryInfo.successMessage.note}"
+                  "{successMessage.note}"
                 </p>
               </div>
             </div>
@@ -299,8 +307,8 @@ export const SuccessAnimation = ({ orderId, cart, onContinue, onTrack }: Success
                   <span className="font-bold text-green-600">PAID & VERIFIED</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground font-medium">Delivery</span>
-                  <span className="font-bold text-green-600">FREE</span>
+                  <span className="text-muted-foreground font-medium">{isPickup ? 'Pickup' : 'Delivery'}</span>
+                  <span className="font-bold text-green-600">{isPickup ? 'Self pickup' : 'FREE'}</span>
                 </div>
               </div>
             )}

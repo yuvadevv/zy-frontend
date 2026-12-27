@@ -97,7 +97,7 @@ export const usePlaceOrder = () => {
           throw new Error('Payment gateway is not configured yet.');
         }
 
-        return new Promise<CheckoutResponse>((resolve, reject) => {
+        return await new Promise<CheckoutResponse>((resolve) => {
           const options = {
             key: paymentRes.keyId,
             amount: paymentRes.amount * 100, // paise
@@ -148,13 +148,19 @@ export const usePlaceOrder = () => {
             }
           };
 
-          const rzp = new (window as any).Razorpay(options);
-          rzp.on('payment.failed', function (response: any) {
-            const errMsg = response.error.description || 'Payment failed.';
+          try {
+            const rzp = new (window as any).Razorpay(options);
+            rzp.on('payment.failed', function (response: any) {
+              const errMsg = response?.error?.description || 'Payment failed.';
+              trackCheckoutFailed(errMsg);
+              resolve({ success: false, errorMessage: errMsg });
+            });
+            rzp.open();
+          } catch (openErr: any) {
+            const errMsg = openErr?.message || 'Could not open the payment window. Please try again.';
             trackCheckoutFailed(errMsg);
             resolve({ success: false, errorMessage: errMsg });
-          });
-          rzp.open();
+          }
         });
       }
     } catch (err: any) {

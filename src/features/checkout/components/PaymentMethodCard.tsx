@@ -1,6 +1,6 @@
 // src/features/checkout/components/PaymentMethodCard.tsx
 "use client";
-import React from 'react';
+import React, { useEffect } from 'react';
 import { usePayment } from '../hooks/usePayment';
 import { CreditCard } from 'lucide-react';
 
@@ -11,6 +11,14 @@ interface PaymentMethodCardProps {
 
 export const PaymentMethodCard = ({ selectedId, onSelect }: PaymentMethodCardProps) => {
   const { methods, isLoading, error } = usePayment();
+
+  // Pre-select the first available method so the student is never blocked by an unticked radio
+  useEffect(() => {
+    if (!isLoading && !selectedId) {
+      const first = methods.find((m) => m.isAvailable);
+      if (first) onSelect(first.id);
+    }
+  }, [isLoading, methods, selectedId]);
 
   return (
     <div className="bg-card border border-border rounded-2xl p-4 shadow-sm flex flex-col gap-4">
