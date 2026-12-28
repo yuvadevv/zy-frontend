@@ -62,7 +62,7 @@ export default function UnifiedCampusFoodPage() {
       .then((res: any) => setCounters(((res?.data?.vendors || res?.vendors || []) as CounterInfo[]).filter((v: any) => v.vendorType !== 'mess')))
       .catch(() => {});
     load();
-    const t = setInterval(load, 30000);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
     return () => clearInterval(t);
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,7 +101,7 @@ export default function UnifiedCampusFoodPage() {
     }
     fetchLiveProducts();
     // keep stock / sold-out badges fresh while the app stays open
-    const poll = setInterval(() => fetchLiveProducts(true), 20000);
+    const poll = setInterval(() => { if (document.visibilityState === 'visible') fetchLiveProducts(true); }, 45000); // visible tabs only: a hidden tab never needs the 65 KB menu
     const onVisible = () => { if (document.visibilityState === 'visible') fetchLiveProducts(true); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { isMounted = false; clearInterval(poll); document.removeEventListener('visibilitychange', onVisible); };
