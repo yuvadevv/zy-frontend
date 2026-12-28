@@ -7,6 +7,11 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     image: '/images/food/chopsticks_cover.webp',
   },
   {
+    id: 'combos',
+    label: 'Combos',
+    image: '/images/food/combo_chicken_fried_rice_coke.webp',
+  },
+  {
     id: 'biryani',
     label: 'Biryani',
     image: '/images/food/chicken_dum_biryani.webp',

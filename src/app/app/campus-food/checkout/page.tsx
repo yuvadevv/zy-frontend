@@ -191,7 +191,7 @@ export default function FoodCheckoutPage() {
   const coinsAllowed = (() => {
     if (!coinRules?.coins_enabled || coinBalance <= 0 || baseTotal <= 1) return 0;
     const maxDiscount = Math.min(baseTotal - 1, Math.floor((baseTotal * (coinRules.coin_max_percent || 0)) / 100));
-    return Math.max(0, Math.min(coinBalance, Math.floor(maxDiscount / coinValue)));
+    return Math.max(0, Math.min(coinBalance, Math.floor(maxDiscount / coinValue + 1e-9)));
   })();
   const coinsApplied = useCoins ? coinsAllowed : 0;
   const coinDiscount = Math.round(coinsApplied * coinValue * 100) / 100;
@@ -731,6 +731,16 @@ if (!isOrdersEnabled) {
 
         {/* 4. Order Summary Card */}
         <section className="p-4 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col gap-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
+            <span>Items total</span>
+            <span>₹{Math.round(baseTotal * 100) / 100}</span>
+          </div>
+          {platformFee > 0 && items.length > 0 && (
+            <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
+              <span>BLINTZY platform fee</span>
+              <span>₹{platformFee}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-xs pb-2 border-b border-gray-150">
             <span className="font-black text-[#151515]">Total Payable{couponDiscount > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#FF6B00]">(coupon −₹{couponDiscount})</span>}</span>
             <div className="flex items-center gap-1.5">
@@ -751,7 +761,7 @@ if (!isOrdersEnabled) {
           )}
           <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
             <span>Items Count: {items.length}</span>
-            <span>BLINTZY fee: ₹{platformFee}{platformFee > 0 && items.length > 0 ? ' (per counter)' : ''}</span>
+            <span />
           </div>
         </section>
       </div>

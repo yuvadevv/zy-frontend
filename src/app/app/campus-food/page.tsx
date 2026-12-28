@@ -132,7 +132,9 @@ export default function UnifiedCampusFoodPage() {
       // 2. Category filter
       if (selectedCategoryId !== 'all') {
         // Match exact category or mapped category
-        if (selectedCategoryId === 'meals' && (product.categoryId === 'meals' || product.categoryId === 'veg-meals')) {
+        if (selectedCategoryId === 'combos') {
+          if (!product.isCombo) return false;
+        } else if (selectedCategoryId === 'meals' && (product.categoryId === 'meals' || product.categoryId === 'veg-meals')) {
           // match
         } else if (selectedCategoryId === 'fast-food' && (product.categoryId === 'fast-food' || product.categoryId === 'chicken-fast-food')) {
           // match
@@ -165,6 +167,7 @@ export default function UnifiedCampusFoodPage() {
 
   // Value-first rails and category sections (cheapest first inside every section)
   const liveProducts = useMemo(() => products.filter((p) => p.isAvailable !== false && !(typeof p.stock === 'number' && p.stock <= 0)), [products]);
+  const comboDeals = useMemo(() => liveProducts.filter((p) => p.isCombo).sort((x, y) => x.price - y.price || x.name.localeCompare(y.name)), [liveProducts]);
   const mostOrdered = useMemo(() => [...liveProducts].sort((x, y) => (Number((y as any).soldRecently) || 0) - (Number((x as any).soldRecently) || 0) || Number(!!y.isPopular) - Number(!!x.isPopular)).slice(0, 8), [liveProducts]);
   const under100 = useMemo(() => liveProducts.filter((p) => p.price <= 100 && ['biryani', 'fried-rice', 'noodles', 'starters'].includes(p.categoryId)).sort((x, y) => x.price - y.price).slice(0, 10), [liveProducts]);
   type Sec = { id: string; title: string; emoji: string; note: string; items: FoodProduct[]; onAll: () => void };
@@ -184,7 +187,7 @@ export default function UnifiedCampusFoodPage() {
     ];
     return list.filter((x) => x.items.length > 0);
   }, [products]);
-  const categoryCounts = useMemo(() => products.reduce<Record<string, number>>((m, p) => { m[p.categoryId] = (m[p.categoryId] || 0) + 1; return m; }, {}), [products]);
+  const categoryCounts = useMemo(() => products.reduce<Record<string, number>>((m, p) => { m[p.categoryId] = (m[p.categoryId] || 0) + 1; if (p.isCombo) m.combos = (m.combos || 0) + 1; return m; }, {}), [products]);
   const chipCategories = useMemo(() => FOOD_CATEGORIES.filter((c) => c.id === 'all' || categoryCounts[c.id]), [categoryCounts]);
 
   const selectedCategoryLabel = useMemo(() => {
@@ -300,6 +303,8 @@ export default function UnifiedCampusFoodPage() {
         <div className="flex flex-col gap-6 pt-1">
           <FoodRail title="Most ordered this week" sub="Campus favourites" products={mostOrdered} />
           <FoodRail title="Meals under ₹100" icon={<span className="text-sm">💸</span>} sub="Pocket friendly" products={under100} />
+
+          <FoodRail title="Combo deals" icon={<span className="text-sm">🔥</span>} sub="Save more when you eat together" products={comboDeals} />
 
           {sectionItems.map((sec) => (
             <section key={sec.id} className="flex flex-col gap-2.5">
