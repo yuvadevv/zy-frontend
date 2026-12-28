@@ -173,7 +173,8 @@ export function FoodRail({ title, icon, products, sub }: { title: string; icon?:
                 <span className="absolute left-2 top-2 rounded-md bg-white/95 px-1.5 py-0.5 text-[13px] font-black text-[#151515] shadow">{inr(p.price)}</span>
                 <div className="absolute -bottom-2 right-2"><AddControl product={p} compact /></div>
               </div>
-              <div className="mt-3.5 flex items-center gap-1"><DietaryBadge type={p.dietary} /><p className="truncate text-[12.5px] font-extrabold text-[#151515]">{p.name}</p></div>
+              <div className="mt-3.5 flex items-start gap-1"><span className="mt-[1px] shrink-0"><DietaryBadge type={p.dietary} /></span><p className="line-clamp-2 break-words text-[12.5px] font-extrabold leading-tight text-[#151515]">{p.name}</p></div>
+              {p.isCombo && (p.comboSavings || 0) > 0 && <p className="mt-0.5 text-[10.5px] font-black text-green-700">Save ₹{p.comboSavings}</p>}
               <p className="truncate text-[10.5px] font-semibold text-gray-400">{p.vendorName}</p>
             </div>
           );
