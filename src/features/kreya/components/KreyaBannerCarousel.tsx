@@ -105,7 +105,7 @@ export function KreyaBannerCarousel({ banners }: { banners: KreyaBanner[] }) {
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={b.image}
+                      src={b.image.replace(/(kreya_v2_banner_\w+)\.jpg$/, '$1.webp')}
                       alt={b.title}
                       className="absolute inset-0 h-full w-full object-cover object-right sm:object-center opacity-90 group-hover:scale-105 transition-transform duration-700"
                     />
