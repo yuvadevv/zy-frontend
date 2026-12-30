@@ -9,6 +9,8 @@ import { ServiceLauncherItem } from '../types';
 import { DEFAULT_LAUNCHER_SERVICES } from '../config/servicesLauncher';
 import { fetchBootstrapConfig, isTestingEnvironment } from '@/features/bootstrap/services/bootstrapService';
 import { FoodLockedModal } from '@/features/food/components/FoodLockedModal';
+import { KreyaHeroCard } from './KreyaHeroCard';
+import { isFestPromoOn } from '../config/festPromo';
 
 interface MultiServiceLauncherProps {
   services?: ServiceLauncherItem[];
@@ -16,9 +18,12 @@ interface MultiServiceLauncherProps {
 }
 
 export const MultiServiceLauncher: React.FC<MultiServiceLauncherProps> = ({
-  services = DEFAULT_LAUNCHER_SERVICES,
+  services: allServices = DEFAULT_LAUNCHER_SERVICES,
   className = '',
 }) => {
+  // During the KREYA fest window the big KREYA card leads and Printing is hidden; it returns by itself after.
+  const festOn = isFestPromoOn();
+  const services = festOn ? allServices.filter((s) => s.id !== 'printing') : allServices;
   const [isLockedModalOpen, setIsLockedModalOpen] = useState(false);
 
   // Live platform status for Food lock check
@@ -76,12 +81,14 @@ export const MultiServiceLauncher: React.FC<MultiServiceLauncherProps> = ({
               Campus Services
             </h2>
             <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#FF6B00] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200/60">
-              {services.length} Hubs
+              {services.length + (festOn ? 1 : 0)} Hubs
             </span>
           </div>
         </div>
 
-        <div className={`grid ${services.length === 2 ? 'grid-cols-2 gap-3' : 'grid-cols-3 gap-2 sm:gap-2.5'} w-full`}>
+        {festOn && <div className="mb-3"><KreyaHeroCard /></div>}
+
+        <div className={`grid ${services.length === 2 ? 'grid-cols-2 gap-3' : services.length === 1 ? 'grid-cols-1' : 'grid-cols-3 gap-2 sm:gap-2.5'} w-full`}>
           {services.map((service) => {
             const isFoodItem = service.id === 'food';
             const isItemLocked = isFoodItem ? isFoodLocked : false;

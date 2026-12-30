@@ -114,6 +114,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         if (event === 'SIGNED_OUT') {
+          // supabase-js also emits SIGNED_OUT when ITS OWN stale copy of the session fails to refresh. That must not log the
+          // student out: only honour it when our own session storage is really empty (a real logout clears it first).
+          if (SessionManager.getToken() || SessionManager.getRefreshToken()) return;
           setSession(null);
           setUser(null);
         } else if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {

@@ -70,7 +70,7 @@ export default function FoodProductDetailPage() {
       }
     }
     loadLiveDetail();
-    const poll = setInterval(loadLiveDetail, 15000);
+    const poll = setInterval(() => { if (document.visibilityState === 'visible') loadLiveDetail(); }, 30000);
     const onVisible = () => { if (document.visibilityState === 'visible') loadLiveDetail(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { isMounted = false; clearInterval(poll); document.removeEventListener('visibilitychange', onVisible); };

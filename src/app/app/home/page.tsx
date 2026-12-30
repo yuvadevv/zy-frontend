@@ -18,7 +18,7 @@ import { CampusFoodPromoBanner } from '@/features/home/components/CampusFoodProm
 import { CampusFestSpecials } from '@/features/home/components/CampusFestSpecials';
 import { MultiServiceLauncher } from '@/features/home/components/MultiServiceLauncher';
 import { TopReferrersBoard } from '@/features/referral/components/TopReferrersBoard';
-import { KreyaBanner } from '@/features/home/components/KreyaBanner';
+import { PerksStrip } from '@/features/home/components/PerksStrip';
 import { ResumePrintOrder } from '@/features/services/components/ResumePrintOrder';
 import { InstagramCard } from '@/features/social/components/InstagramCard';
 
@@ -127,7 +127,6 @@ export default function HomeDashboard() {
           <>
             <section><ResumePrintOrder /></section>
             <section><MultiServiceLauncher /></section>
-            <section><KreyaBanner /></section>
             <section><TopReferrersBoard compact /></section>
             <section><InstagramCard variant="home" /></section>
           </>
@@ -245,6 +244,7 @@ export default function HomeDashboard() {
             <button onClick={() => window.location.reload()} className="text-sm font-bold bg-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-gray-50">Retry</button>
           </div>
         )}
+        <PerksStrip />
         {activeWidgets.map(widget => {
           const widgetContent = renderWidget(widget.id);
           if (!widgetContent) return null;

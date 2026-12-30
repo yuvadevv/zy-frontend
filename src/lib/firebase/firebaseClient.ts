@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getMessaging, getToken, isSupported, Messaging, onMessage } from 'firebase/messaging';
+import { getMessaging, getToken, deleteToken, isSupported, Messaging, onMessage } from 'firebase/messaging';
 
 /**
  * Enterprise Firebase Client Configuration for BLINTZY Campus
@@ -70,6 +70,17 @@ export async function requestFcmToken(registration: ServiceWorkerRegistration): 
     console.error('[Firebase] Error obtaining FCM device token:', err?.message || err);
     return null;
   }
+}
+
+/**
+ * Throw away this browser's current push address so the next getToken() makes a brand new one.
+ * Needed when Google has dropped the old address but the browser still hands it back from its cache.
+ */
+export async function resetFcmToken(): Promise<void> {
+  try {
+    const messaging = await getFirebaseMessaging();
+    if (messaging) await deleteToken(messaging);
+  } catch { /* best effort */ }
 }
 
 /**

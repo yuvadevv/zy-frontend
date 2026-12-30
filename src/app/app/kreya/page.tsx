@@ -2,8 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, ChevronRight, Flame, Leaf, Package, Sparkles, Timer, Trophy, LayoutGrid, Megaphone, Share2, Store, UtensilsCrossed, Zap } from 'lucide-react';
+import { ArrowRight, ChevronRight, Flame, Leaf, Package, Sparkles, Timer, Trophy, LayoutGrid, Megaphone, Share2, Store, UtensilsCrossed, Zap } from 'lucide-react';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
+import { KreyaHomeBanner } from '@/features/kreya/components/KreyaHomeBanner';
 import { KreyaBannerCarousel } from '@/features/kreya/components/KreyaBannerCarousel';
 import { KreyaTopFoodies } from '@/features/kreya/components/KreyaTopFoodies';
 import { KreyaDishCard } from '@/features/kreya/components/KreyaDishCard';
@@ -27,7 +28,9 @@ const TILES = [
   { href: '/app/kreya/zone/all', label: 'All', icon: LayoutGrid },
 ];
 
-const DEFAULT_ORDER = ['pulse', 'deals', 'combos', 'topfoodies', 'bestsellers', 'scarcity', 'under', 'categories', 'toprated', 'veg', 'catrails', 'trending', 'stalls', 'share', 'cta'].map((id) => ({ id, title: ({ pulse: 'Live', deals: 'Deals', combos: 'Combo deals', topfoodies: 'Top Foodies', bestsellers: 'Bestsellers', scarcity: 'Selling fast', under: 'Student budget', categories: "What's on your mind?", toprated: 'Top rated', veg: 'Pure veg picks', catrails: 'Best in', trending: 'Trending now', stalls: 'All stalls', share: 'Invite your gang', cta: 'Still hungry?' } as Record<string, string>)[id], enabled: true }));
+// Simple default home: stalls come first, then a few focused dish rows. (The admin can still set its own list of sections.)
+const SECTION_TITLES: Record<string, string> = { pulse: 'Live', deals: 'Deals', stalls: 'All stalls', combos: 'Combo deals', bestsellers: 'Bestsellers', scarcity: 'Selling fast', under: 'Student budget', topfoodies: 'Top Foodies', categories: "What's on your mind?", share: 'Invite your gang', cta: 'Still hungry?' };
+const DEFAULT_ORDER = ['pulse', 'deals', 'stalls', 'combos', 'bestsellers', 'scarcity', 'under', 'topfoodies', 'categories', 'share', 'cta'].map((id) => ({ id, title: SECTION_TITLES[id], enabled: true }));
 
 function KreyaHome() {
   const router = useRouter();
@@ -49,27 +52,7 @@ function KreyaHome() {
   const cheapest = (id: string) => { const p = (byStall[id] || []).map((d) => d.price); return p.length ? Math.min(...p) : undefined; };
   return (
     <div className="mx-auto w-full max-w-3xl pb-32">
-      {/* Dark hero */}
-      <header className="relative overflow-hidden rounded-3xl bg-[#151515] px-5 pb-5 pt-5 text-white">
-        <span className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#FF6B00]/25" />
-        <span className="pointer-events-none absolute -bottom-16 right-16 h-36 w-36 rounded-full bg-[#FF6B00]/15" />
-        <p className="relative font-poppins text-xs font-semibold text-[#FF8A2B]">RCE presents</p>
-        <h1 className="relative font-poppins text-[34px] font-black leading-tight tracking-tight">{event?.name || "KREYA'27"}</h1>
-        <p className="relative font-poppins text-xs text-white/70">{event?.tagline || 'The annual cultural fest'}</p>
-        {event && event.festDays.length > 0 && (
-          <p className="relative mt-2 inline-flex items-center gap-1.5 font-poppins text-[11px] font-semibold text-white/80">
-            <CalendarDays className="h-3.5 w-3.5 text-[#FF6B00]" />
-            {event.festDays.map((d) => new Date(d.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })).join(' · ')}
-          </p>
-        )}
-        {totals && (
-          <div className="relative mt-4 flex gap-2">
-            {[[totals.openStalls, 'stalls open'], [totals.orders, 'orders'], [totals.foodies, 'foodies']].map(([v, l]) => (
-              <span key={String(l)} className="rounded-full bg-white/10 px-3 py-1 font-poppins text-[11px] font-semibold"><b className="text-[#FF8A2B]">{v}</b> {l}</span>
-            ))}
-          </div>
-        )}
-      </header>
+      <KreyaHomeBanner tagline={event?.tagline} festDays={event?.festDays || []} totals={totals} />
 
       <div className="mt-4 space-y-5">
         <OrdersPausedBanner scope="kreya" />
@@ -86,6 +69,18 @@ function KreyaHome() {
             </button>
           ))}
         </div>
+
+        {categories.length > 0 && (
+          <div className="grid grid-cols-5 gap-x-1.5 gap-y-3">
+            {categories.map((c) => (
+              <Link key={c.id} href={`/app/kreya/zone/${c.id}`} className="flex flex-col items-center gap-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.image} alt="" loading="lazy" className="aspect-square w-full max-w-[50px] rounded-full border-2 border-orange-100 object-cover" />
+                <span className="text-center font-poppins text-[10px] font-bold leading-tight text-[#151515]">{catLabel(c.id)}</span>
+              </Link>
+            ))}
+          </div>
+        )}
 
         <ActiveFoodOrdersStrip />
 
@@ -113,17 +108,7 @@ function KreyaHome() {
             case 'under': return under99.length > 0 ? (
               <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Zap className="h-5 w-5 text-[#FF6B00]" />{T} · under {rupees(cap)}</span>} sub="Big taste, small price" /><KreyaDishGrid items={under99} limit={per} /></section>) : null;
             case 'topfoodies': return <div key={sec.id} id="top-foodies"><KreyaTopFoodies board={board} /></div>;
-            case 'categories': return categories.length > 0 ? (
-              <section key={sec.id}><h2 className="mb-2 font-poppins text-lg font-black text-[#151515]">{T}</h2>
-                <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-                  {categories.map((c) => (
-                    <Link key={c.id} href={`/app/kreya/zone/${c.id}`} className="flex flex-col items-center gap-1.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image} alt="" loading="lazy" className="aspect-square w-full max-w-[72px] rounded-full border-2 border-orange-100 object-cover" />
-                      <span className="text-center font-poppins text-[11px] font-bold text-[#151515]">{catLabel(c.id)}</span>
-                    </Link>
-                  ))}
-                </div></section>) : null;
+            case 'categories': return null;
             case 'toprated': return topRated.length > 1 ? (
               <section key={sec.id}><KreyaSectionTitle title={`${T} ⭐`} sub="Loved by students" /><KreyaDishGrid items={topRated} limit={per} /></section>) : null;
             case 'veg': return veg.length > 1 ? (

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { workerClient } from '@/lib/api/workerClient';
 import { SessionManager } from '@/utils/SessionManager';
-import { requestFcmToken, listenForegroundMessages } from '@/lib/firebase/firebaseClient';
+import { requestFcmToken, resetFcmToken, listenForegroundMessages } from '@/lib/firebase/firebaseClient';
 import toast from 'react-hot-toast';
 
 export type NotificationPermissionStatus = 'default' | 'granted' | 'denied' | 'unsupported';
@@ -60,18 +60,30 @@ export function usePushNotifications(): UsePushNotificationsReturn {
 
             const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
             await navigator.serviceWorker.ready;
-            const freshToken = await requestFcmToken(registration);
+            let freshToken = await requestFcmToken(registration);
             if (!freshToken) return;
 
             const storedToken = localStorage.getItem('bl_push_token');
-            const needsSync =
+            let needsSync =
               isLegacyOrInvalidToken(storedToken) ||
               storedToken !== freshToken ||
               localStorage.getItem('bl_push_subscribed') !== 'true';
 
+            // Same address as before, but is the server still using it? When Google rejects an address the server switches it off,
+            // yet the browser keeps handing the same dead address back, so the phone looks "enabled" but never gets a message.
+            // Check now and then (every 12 hours) and, if it was switched off, ask for a brand new address.
             if (!needsSync) {
-              hasAttemptedSelfHeal = true;
-              return;
+              const checkedAt = Number(localStorage.getItem('bl_push_checked_at') || 0);
+              if (Date.now() - checkedAt < 12 * 3600 * 1000) { hasAttemptedSelfHeal = true; return; }
+              const st: any = await workerClient.pushStatus(freshToken).catch(() => null);
+              if (!st?.success) return; // could not ask; try again next time
+              localStorage.setItem('bl_push_checked_at', String(Date.now()));
+              if (st?.data?.active !== false) { hasAttemptedSelfHeal = true; return; }
+              await resetFcmToken();
+              const renewed = await requestFcmToken(registration);
+              if (!renewed) return;
+              freshToken = renewed;
+              needsSync = true;
             }
 
             const platform = navigator.userAgent.includes('Mobile') ? 'web_mobile' : 'web_desktop';

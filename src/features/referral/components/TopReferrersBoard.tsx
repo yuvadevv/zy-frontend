@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Crown, RefreshCw, ChevronRight } from 'lucide-react';
 import { workerClient } from '@/lib/api/workerClient';
+import { REFERRAL_PRIZE_SHORT } from '@/features/home/config/festPromo';
 
 interface Entry { rank: number; student_id: string; display_name: string; branch: string; count: number }
 
@@ -42,6 +43,8 @@ export function TopReferrersBoard({ compact = false }: { compact?: boolean }) {
           <Link href="/app/leaderboard" aria-label="Full leaderboard" className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-gray-500 border border-gray-200"><ChevronRight className="h-3.5 w-3.5" /></Link>
         </div>
       </div>
+
+      <p className="mt-1 rounded-lg bg-amber-100/70 px-2.5 py-1.5 text-[11.5px] font-bold text-amber-900">🎁 {REFERRAL_PRIZE_SHORT}</p>
 
       {top === null ? (
         <div className="mt-3 grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-amber-100/60" />)}</div>

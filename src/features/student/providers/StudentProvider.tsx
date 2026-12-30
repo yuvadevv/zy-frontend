@@ -71,10 +71,7 @@ export const StudentProvider = ({ children }: { children: React.ReactNode }) => 
   const isProfileCompleted = Boolean(
     profile?.profile_completed &&
     academicRecord?.roll_number?.trim() &&
-    academicRecord?.branch_id &&
-    academicRecord?.block_id &&
-    // faculty have no year / section
-    (academicRecord?.user_type === 'faculty' || (academicRecord?.academic_year_id && academicRecord?.section_id))
+    academicRecord?.branch_id
   );
 
   const router = useRouter();

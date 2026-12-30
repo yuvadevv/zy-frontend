@@ -41,7 +41,7 @@ function Zone() {
       </header>
 
       <div className="space-y-4 pt-4">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setVeg((v) => !v)} className={`shrink-0 rounded-full border px-3.5 py-1.5 font-poppins text-xs font-bold ${veg ? 'border-[#151515] bg-[#151515] text-white' : 'border-zinc-200 bg-white text-zinc-700'}`}>Veg</button>
           <Link href="/app/kreya/zone/all" className={`shrink-0 rounded-full border px-3.5 py-1.5 font-poppins text-xs font-bold ${all ? 'border-[#FF6B00] bg-[#FF6B00] text-white' : 'border-zinc-200 bg-white text-zinc-700'}`}>All</Link>
           {categories.map((c) => <Link key={c.id} href={`/app/kreya/zone/${c.id}`} className={`shrink-0 rounded-full border px-3.5 py-1.5 font-poppins text-xs font-bold ${category === c.id ? 'border-[#FF6B00] bg-[#FF6B00] text-white' : 'border-zinc-200 bg-white text-zinc-700'}`}>{catLabel(c.id)} ({c.stallIds.size})</Link>)}

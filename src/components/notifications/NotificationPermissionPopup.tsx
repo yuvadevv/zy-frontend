@@ -54,11 +54,15 @@ export function NotificationPermissionPopup() {
   const blocked = permission === 'denied';
 
   const allow = async () => {
-    const ok = await requestPermissionAndSubscribe();
-    if (ok) {
-      setDone(true);
-      setTimeout(() => setOpen(false), 1800);
-    }
+    // Answer as soon as the phone says yes. Getting the push token and telling the server takes a few seconds,
+    // so it runs in the background (it retries once) instead of keeping the student waiting.
+    try {
+      const result = typeof Notification !== 'undefined' ? await Notification.requestPermission() : 'denied';
+      if (result !== 'granted') { await requestPermissionAndSubscribe(); return; }
+    } catch { await requestPermissionAndSubscribe(); return; }
+    setDone(true);
+    setTimeout(() => setOpen(false), 1200);
+    void requestPermissionAndSubscribe().then((ok) => { if (!ok) setTimeout(() => { void requestPermissionAndSubscribe(); }, 4000); });
   };
 
   return (

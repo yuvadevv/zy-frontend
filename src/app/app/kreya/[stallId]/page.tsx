@@ -8,6 +8,7 @@ import { useKreyaAccess } from '@/features/kreya/hooks';
 import { useKreya, catLabel } from '@/features/kreya/hooks';
 import { gradientFor } from '@/features/kreya/services/kreyaApi';
 import { KreyaDishRow } from '@/features/kreya/components/KreyaDishRow';
+import { autoPicks } from '@/features/kreya/autoPicks';
 import { FoodFloatingCartBar } from '@/features/food/components/FoodFloatingCartBar';
 import { ActiveFoodOrdersStrip } from '@/features/food/components/ActiveFoodOrdersStrip';
 
@@ -16,7 +17,7 @@ export default function KreyaStallPage() {
   const router = useRouter();
   const acc = useKreyaAccess();
   useEffect(() => { if (!acc.loading && acc.locked) router.replace('/app/kreya'); }, [acc.loading, acc.locked, router]);
-  const { stalls, byStall, stallsLoading } = useKreya();
+  const { event, stalls, byStall, stallsLoading } = useKreya();
   const stall = stalls.find((s) => s.id === stallId);
   const menu = byStall[stallId] || [];
   const [tab, setTab] = useState<'menu' | 'about' | 'reviews'>('menu');
@@ -27,6 +28,7 @@ export default function KreyaStallPage() {
     menu.filter((d) => (!veg || d.dietary === 'veg') && (!q.trim() || d.name.toLowerCase().includes(q.trim().toLowerCase()))).forEach((d) => m.set(d.categoryId, [...(m.get(d.categoryId) || []), d]));
     return [...m.entries()];
   }, [menu, q, veg]);
+  const picks = useMemo(() => autoPicks(veg ? menu.filter((d) => d.dietary === 'veg') : menu, event?.home?.underPrice ?? 99), [menu, veg, event]);
   const open = !!stall && stall.isAcceptingOrders && stall.isOpenNow !== false;
 
   if (!stallsLoading && !stall) return (
@@ -68,6 +70,12 @@ export default function KreyaStallPage() {
               <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" /><input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search in menu" aria-label="Search menu" className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-3 font-poppins text-sm outline-none focus:border-[#FF6B00]" /></div>
               <button onClick={() => setVeg((v) => !v)} className={`rounded-xl border px-4 font-poppins text-xs font-bold ${veg ? 'border-[#151515] bg-[#151515] text-white' : 'border-zinc-200 bg-white text-zinc-700'}`}>Veg</button>
             </div>
+            {!q.trim() && (picks.top.length > 0 || picks.under.length > 0) && (
+              <div className="mt-4 space-y-4">
+                {picks.top.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Top items 🔥 <span className="text-xs font-semibold text-zinc-400">most ordered here</span></h2><div className="mt-1 rounded-2xl border border-orange-100 bg-orange-50/40 px-3">{picks.top.map((d) => <KreyaDishRow key={'t' + d.id} product={d} />)}</div></section>}
+                {picks.under.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Under ₹{picks.underPrice} <span className="text-xs font-semibold text-zinc-400">big taste, small price</span></h2><div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{picks.under.map((d) => <KreyaDishRow key={'u' + d.id} product={d} />)}</div></section>}
+              </div>
+            )}
             {groups.length === 0 ? <p className="py-10 text-center font-poppins text-sm text-zinc-500">{menu.length ? 'No dishes match' : "This stall hasn't added its menu yet"}</p> : groups.map(([cat, list]) => (
               <section key={cat} className="mt-4"><h2 className="font-poppins text-base font-black text-[#151515]">{catLabel(cat)} <span className="text-xs font-semibold text-zinc-400">({list.length})</span></h2>
                 <div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{list.map((d) => <KreyaDishRow key={d.id} product={d} />)}</div></section>

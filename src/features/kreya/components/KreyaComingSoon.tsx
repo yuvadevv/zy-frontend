@@ -21,7 +21,7 @@ function useCountdown(target: number, skew = 0) {
   };
 }
 
-export function KreyaComingSoon({ onUnlock, openAt = 0, message = '', skew = 0, mode }: { onUnlock?: () => void; openAt?: number; message?: string; skew?: number; mode?: string }) {
+export function KreyaComingSoon({ onUnlock, openAt = 0, message = '', skew = 0, mode, hideBack = false }: { onUnlock?: () => void; openAt?: number; message?: string; skew?: number; mode?: string; hideBack?: boolean }) {
   const hasDate = mode !== 'locked' && openAt > Date.now() + skew;
   const KREYA_UNLOCK_AT = openAt;
   const when = hasDate ? new Date(openAt) : null;
@@ -41,10 +41,12 @@ export function KreyaComingSoon({ onUnlock, openAt = 0, message = '', skew = 0, 
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-6 sm:py-10">
+      {!hideBack && (
       <Link href="/app/home" className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-[#FF6B00] transition-colors">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to Home</span>
-      </Link>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Home</span>
+        </Link>
+      )}
 
       <section className="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#141418] via-[#1b1b24] to-[#141418] p-7 sm:p-10 text-center text-white shadow-lg">
         <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 h-52 w-52 rounded-full bg-gradient-to-br from-[#FF6B00]/40 via-[#EC4899]/25 to-[#8B5CF6]/30 blur-3xl" />

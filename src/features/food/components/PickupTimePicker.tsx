@@ -31,7 +31,7 @@ export function PickupTimePicker({ vendorIds, value, onChange }: { vendorIds: st
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 30000); // slots fill up and start; keep the list honest
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 30000); // slots fill up and start; keep the list honest
     return () => clearInterval(t);
   }, [load]);
 
