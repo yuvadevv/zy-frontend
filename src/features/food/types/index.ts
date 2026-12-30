@@ -32,7 +32,11 @@ export interface FoodProduct {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number; // the price to pay right now (pre-order price during the pre-order phase)
+  eventDayPrice?: number;
+  preorderPrice?: number | null;
+  pricePhase?: 'preorder' | 'event';
+  eventDayAt?: number | null;
   categoryId: string;
   vendorId: string;
   vendorName: string;

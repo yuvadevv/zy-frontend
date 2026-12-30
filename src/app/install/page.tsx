@@ -199,7 +199,8 @@ export default function InstallPage() {
     const isEdgeBrowser = /Edg\//i.test(ua);
     const isChromeBrowser = /Chrome|CriOS/i.test(ua) && !isEdgeBrowser;
     const isSafariBrowser = /Safari/i.test(ua) && !isChromeBrowser && !isEdgeBrowser;
-    const isInAppBrowser = /FBAN|FBAV|Instagram|Line|WhatsApp|Snapchat/i.test(ua);
+    // On iPhone, real browsers always say "Safari" in their identity; the mini browsers inside WhatsApp, Instagram, Gmail etc. do not
+    const isInAppBrowser = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|Twitter|LinkedIn|GSA\/|MicroMessenger|Telegram/i.test(ua) || (isIOSDevice && !/Safari/i.test(ua));
 
     const isStandaloneMode =
       typeof window !== "undefined" &&
@@ -663,8 +664,12 @@ export default function InstallPage() {
                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-xs text-amber-900 font-medium">
                       <strong>Use Safari:</strong> this works best in <strong>Safari</strong>.{" "}
                       {platform.isInApp
-                        ? "Tap the ••• menu and choose “Open in Safari”."
+                        ? "Tap the ••• menu and choose “Open in Safari”, or use the buttons below."
                         : "If you don’t see “Add to Home Screen”, copy this link and open it in Safari."}
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        <a href={typeof window !== "undefined" ? window.location.href.replace(/^https?:\/\//, "x-safari-https://") : "#"} className="rounded-lg bg-[#FF6B00] py-2 text-center text-xs font-black text-white">Open in Safari</a>
+                        <button type="button" onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }} className="rounded-lg border border-amber-300 bg-white py-2 text-xs font-black text-amber-900">Copy link</button>
+                      </div>
                     </div>
                   )}
 

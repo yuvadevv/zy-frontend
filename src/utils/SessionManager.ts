@@ -180,7 +180,8 @@ export const SessionManager = {
 
     // Cooldown protection: prevent rapid-fire refresh loops if refresh just failed
     if (Date.now() - lastFailedRefreshTime < 4000) {
-      return { token: null, user: null };
+      // keep whatever session we still hold: callers treat a null token as "logged out"
+      return { token: SessionManager.getToken(), user: SessionManager.getUser() };
     }
 
     if (isRefreshingPromise) {
@@ -202,25 +203,40 @@ export const SessionManager = {
 
         const url = `${baseUrl}/auth/v1/token?grant_type=refresh_token`;
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const callRefresh = async (rt: string) => {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          try {
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'apikey': anonKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh_token: rt }),
+              signal: controller.signal
+            });
+            const d = await r.json().catch(() => null);
+            return { res: r, data: d };
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        };
 
-        let res: Response;
-        try {
-          res = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'apikey': anonKey,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ refresh_token: refreshToken }),
-            signal: controller.signal
-          });
-        } finally {
-          clearTimeout(timeoutId);
+        let usedRefresh = refreshToken;
+        let { res, data } = await callRefresh(usedRefresh);
+
+        // Refresh tokens are single-use. If another tab (or an earlier refresh) already rotated ours, the newer one is
+        // sitting in storage / cookie: retry once with it before deciding the session is dead.
+        if ((res.status === 400 || res.status === 401) && (!data || !data.access_token)) {
+          const candidates = [
+            localStorage.getItem('bl_session_refresh_token'),
+            (document.cookie.match(/(?:^|;\s*)bl_refresh_token=([^;]+)/) || [])[1]
+              ? decodeURIComponent((document.cookie.match(/(?:^|;\s*)bl_refresh_token=([^;]+)/) as RegExpMatchArray)[1])
+              : null,
+          ].filter((v): v is string => Boolean(v) && v !== usedRefresh);
+          if (candidates.length) {
+            usedRefresh = candidates[0];
+            ({ res, data } = await callRefresh(usedRefresh));
+          }
         }
-
-        const data = await res.json().catch(() => null);
 
         if (!res.ok || !data || data.error || !data.access_token) {
           lastFailedRefreshTime = Date.now();
@@ -236,7 +252,7 @@ export const SessionManager = {
         }
 
         const newAccessToken = data.access_token;
-        const newRefreshToken = data.refresh_token || refreshToken;
+        const newRefreshToken = data.refresh_token || usedRefresh;
         const currentUser = data.user || SessionManager.getUser();
 
         await SessionManager.setSession(newAccessToken, currentUser, newRefreshToken);

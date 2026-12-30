@@ -21,9 +21,9 @@ export function KreyaOffersRail({ stallIds }: { stallIds: string[] }) {
   return (
     <section>
       <h2 className="mb-2 flex items-center gap-1.5 font-poppins text-lg font-black text-[#151515]"><Ticket className="h-5 w-5 text-[#FF6B00]" />Deals for you</h2>
-      <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+      <div className="flex flex-col gap-3">
         {offers.map((o) => (
-          <button key={o.code} onClick={() => copy(o.code)} className="relative w-[220px] shrink-0 overflow-hidden rounded-2xl bg-[#151515] p-3.5 text-left text-white active:scale-[0.98]">
+          <button key={o.code} onClick={() => copy(o.code)} className="relative w-full overflow-hidden rounded-2xl bg-[#151515] p-3.5 text-left text-white active:scale-[0.98]">
             <span className="absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#FF6B00]/30" />
             <p className="relative font-poppins text-xl font-black leading-none text-[#FF8A2B]">{o.label}</p>
             <p className="relative mt-1 truncate font-poppins text-[11px] font-semibold text-white/70">{o.vendorName ? `At ${o.vendorName}` : 'On any fest stall'}{o.minOrder ? ` · above ₹${o.minOrder}` : ''}</p>

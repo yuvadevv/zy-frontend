@@ -41,16 +41,22 @@ export function isCurrentlySyncingSupabase(): boolean {
 export async function syncSupabaseSession(accessToken: string, refreshToken?: string | null) {
   if (typeof window === 'undefined' || !accessToken || !refreshToken) return;
   try {
+    // An expired access token makes supabase-js refresh by itself, which rotates the single-use refresh token without
+    // SessionManager ever seeing the new one (the next real refresh then fails and the user is logged out).
+    try {
+      const exp = JSON.parse(atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp;
+      if (exp && Date.now() / 1000 > exp - 30) return;
+    } catch {}
     const supabase = createClient();
-    
-    // Prevent duplicate sets if Supabase already holds this session
-    const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-    if (data?.session?.access_token === accessToken) {
-      return;
-    }
 
+    // Guard first: supabase-js may try to refresh its own stale stored session during getSession() and emit SIGNED_OUT.
     isSyncingToSupabase = true;
     try {
+      // Prevent duplicate sets if Supabase already holds this session
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (data?.session?.access_token === accessToken) {
+        return;
+      }
       await supabase.auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,

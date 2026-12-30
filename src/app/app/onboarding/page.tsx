@@ -21,11 +21,12 @@ function OnboardingInner() {
 
   return (
     <ProfileCompletionForm
+      nextPath="/app/home"
       onSaved={async () => {
         try { document.cookie = 'bl_profile_completed=true; path=/; max-age=2592000; SameSite=Lax'; } catch {}
         markProfileGateComplete();
-        await refreshProfile();
         router.replace(next);
+        void refreshProfile(); // in the background: do not keep the student waiting on a second round trip
         // profile done: ask to allow notifications (the popup mounts once the app shell is back)
         setTimeout(askForNotifications, 1200);
       }}

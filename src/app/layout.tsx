@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppProvider } from "@/providers/AppProvider";
+import { InstallBanner } from "@/features/pwa/InstallBanner";
 import { BootstrapGuard } from "@/features/bootstrap/components/BootstrapGuard";
 import { constructMetadata, siteConfig } from "@/lib/seo/metadata";
 
@@ -31,7 +32,7 @@ export default function RootLayout({
       lang="en"
       className={`${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><AppProvider><BootstrapGuard>{children}</BootstrapGuard></AppProvider></body>
+      <body className="min-h-full flex flex-col"><AppProvider><BootstrapGuard>{children}</BootstrapGuard><InstallBanner /></AppProvider></body>
     </html>
   );
 }

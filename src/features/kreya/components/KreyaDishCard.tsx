@@ -1,57 +1,48 @@
 'use client';
 
-import { useOrdersPaused } from '@/features/bootstrap/hooks/useOrdersPaused';
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Flame, Minus, Plus, Star, Store } from 'lucide-react';
+import { Minus, Plus, Star } from 'lucide-react';
+import { useOrdersPaused } from '@/features/bootstrap/hooks/useOrdersPaused';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
 import type { FoodProduct } from '@/features/food/types';
 import { flyToCart } from '@/features/food/utils/flyToCart';
-import { rupees } from '../services/kreyaApi';
+import { DishPrice } from './DishPrice';
 
-/** Big photo card for horizontal rails (Swiggy/Zomato style). `tag` is the small badge on the photo. */
-export function KreyaDishCard({ product, tag, showStall = true, fluid = false }: { product: FoodProduct; tag?: string; showStall?: boolean; fluid?: boolean }) {
+/** Compact dish card for the two-column grid (picture on top, like the Food section). */
+export function KreyaDishCard({ product, tag }: { product: FoodProduct; tag?: string }) {
   const router = useRouter();
   const qty = useFoodCart((s) => s.items.find((i) => i.productId === product.id)?.quantity || 0);
   const { addItem, updateQuantity } = useFoodCart();
-  const stock = typeof product.stock === 'number' ? product.stock : null;
-  const soldOut = product.isAvailable === false || (stock !== null && stock <= 0);
+  const soldOut = product.isAvailable === false || (typeof product.stock === 'number' && product.stock <= 0);
   const { paused } = useOrdersPaused('kreya');
-  const max = stock !== null ? Math.min(10, stock) : 10;
-  const low = !soldOut && stock !== null && stock <= 10;
-  const sold = Number((product as any).soldRecently) || 0;
+  const max = typeof product.stock === 'number' ? Math.min(10, product.stock) : 10;
   return (
-    <div data-dish-card className={fluid ? 'w-full min-w-0' : 'w-[158px] shrink-0'}>
-      <div className="relative">
-        <button onClick={() => router.push(APP_ROUTES.FOOD.PRODUCT_DETAIL(product.id))} className={`block w-full overflow-hidden rounded-2xl bg-zinc-100 ${fluid ? 'aspect-square' : 'h-[158px]'}`} aria-label={product.name}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={product.image} alt={product.name} loading="lazy" className={`h-full w-full object-cover ${soldOut ? 'grayscale' : ''}`} />
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent" />
-        </button>
-        {(tag || product.isCombo) && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-[#FF6B00] px-2 py-0.5 font-poppins text-[10px] font-black text-white shadow"><Flame className="h-3 w-3" />{product.isCombo && !tag ? 'COMBO' : tag}</span>}
-        <span className="absolute bottom-2 left-2 font-poppins text-lg font-black text-white drop-shadow">{rupees(product.price)}</span>
-        <div className="absolute -bottom-3 right-2">
-          {soldOut || paused ? <span className="rounded-lg bg-zinc-800 px-3 py-1.5 font-poppins text-[11px] font-bold text-white">{soldOut ? 'Sold out' : 'Paused'}</span>
-            : qty === 0 ? <button onClick={(e) => { flyToCart(e.currentTarget, product.image); addItem(product, 1); }} className="rounded-lg border border-[#FF6B00] bg-white px-4 py-1.5 font-poppins text-xs font-black text-[#FF6B00] shadow-md active:scale-95">ADD</button>
+    <div data-dish-card className="flex flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm">
+      <button type="button" onClick={() => router.push(APP_ROUTES.FOOD.PRODUCT_DETAIL(product.id))} className="relative block h-[112px] w-full bg-zinc-100 text-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={product.image} alt={product.name} loading="lazy" className={`h-full w-full object-cover ${soldOut ? 'grayscale' : ''}`} />
+        {tag && <span className="absolute left-2 top-2 rounded-md bg-[#FF6B00] px-1.5 py-0.5 font-poppins text-[9px] font-black tracking-wide text-white">{tag}</span>}
+        {product.rating ? <span className="absolute bottom-2 left-2 inline-flex items-center gap-0.5 rounded-md bg-green-600 px-1.5 py-0.5 font-poppins text-[10px] font-bold text-white"><Star className="h-2.5 w-2.5 fill-white" />{Number(product.rating).toFixed(1)}</span> : null}
+      </button>
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+        <div className="flex items-start gap-1.5"><span className="mt-0.5 shrink-0"><DietaryBadge type={product.dietary} /></span><p className="line-clamp-2 font-poppins text-[13px] font-extrabold leading-tight text-[#151515]">{product.name}</p></div>
+        {product.vendorName && <p className="mt-1 truncate font-poppins text-[10.5px] font-semibold text-[#C2410C]">{product.vendorName}</p>}
+        {product.isCombo && (product.comboSavings || 0) > 0 && <p className="font-poppins text-[10.5px] font-black text-green-700">Save ₹{product.comboSavings}</p>}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <DishPrice product={product} className="font-poppins text-[15px] font-black text-[#151515]" />
+          {soldOut || paused ? <span className="rounded-lg bg-zinc-800 px-2.5 py-1 font-poppins text-[10.5px] font-bold text-white">{soldOut ? 'Sold out' : 'Paused'}</span>
+            : qty === 0 ? <button onClick={(e) => { flyToCart(e.currentTarget, product.image); addItem(product, 1); }} className="rounded-lg border border-[#FF6B00] bg-white px-3.5 py-1 font-poppins text-[11.5px] font-black text-[#FF6B00] active:scale-95">ADD</button>
             : (
-              <div className="flex items-center gap-1.5 rounded-lg bg-[#FF6B00] px-1 py-1 text-white shadow-md">
-                <button aria-label="Decrease" onClick={() => updateQuantity(product.id, qty - 1)} className="p-1"><Minus className="h-3.5 w-3.5" /></button>
-                <span className="w-4 text-center font-poppins text-xs font-black">{qty}</span>
-                <button aria-label="Increase" disabled={qty >= max} onClick={(e) => { flyToCart(e.currentTarget, product.image); updateQuantity(product.id, qty + 1); }} className="p-1 disabled:opacity-40"><Plus className="h-3.5 w-3.5" /></button>
+              <div className="flex items-center gap-1 rounded-lg bg-[#FF6B00] px-1 py-0.5 text-white">
+                <button aria-label="Decrease" onClick={() => updateQuantity(product.id, qty - 1)} className="p-1"><Minus className="h-3 w-3" /></button>
+                <span className="w-3.5 text-center font-poppins text-xs font-black">{qty}</span>
+                <button aria-label="Increase" disabled={qty >= max} onClick={(e) => { flyToCart(e.currentTarget, product.image); updateQuantity(product.id, qty + 1); }} className="p-1 disabled:opacity-40"><Plus className="h-3 w-3" /></button>
               </div>
             )}
         </div>
-      </div>
-      <div className="mt-4 flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate font-poppins text-[13px] font-extrabold text-[#151515]">{product.name}</p></div>
-      {product.isCombo && product.comboItems?.length ? <p className="truncate font-poppins text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
-      {showStall && product.vendorName && <p className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-orange-50 px-2 py-0.5 font-poppins text-[10.5px] font-bold text-[#C2410C]"><Store className="h-3 w-3 shrink-0" /><span className="truncate">{product.vendorName}</span></p>}
-      <div className="mt-0.5 flex items-center gap-2 font-poppins text-[10.5px] font-bold">
-        {product.rating ? <span className="inline-flex items-center gap-0.5 text-[#151515]"><Star className="h-3 w-3 fill-[#FF6B00] text-[#FF6B00]" />{product.rating}</span> : null}
-        {product.isCombo && (product.comboSavings || 0) > 0 ? <span className="rounded bg-green-100 px-1.5 py-0.5 text-green-700">Save ₹{product.comboSavings}</span> : null}
-        {low ? <span className="text-[#FF6B00]">Only {stock} left</span> : !soldOut && stock !== null ? <span className="text-zinc-500">{stock} left</span> : null}
-        {!low && sold > 0 && <span className="text-zinc-400">· {sold} ordered</span>}
       </div>
     </div>
   );

@@ -24,39 +24,6 @@ function parseJwt(token: string) {
   }
 }
 
-async function refreshSupabaseToken(refreshToken: string) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://wpikxgrsinwtvpjjjkhl.supabase.co';
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwaWt4Z3JzaW53dHZwampqa2hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM4NDczMDIsImV4cCI6MjA5OTQyMzMwMn0.agwF8eG7s1oBb_a_frXeIpGBOCyP1J_NKqgNsbqy5wQ';
-  if (!supabaseUrl || !supabaseAnonKey) return null;
-
-  try {
-    const res = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST',
-      headers: {
-        'apikey': supabaseAnonKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ refresh_token: refreshToken }),
-      // Never hold the page (white screen) hostage to a slow auth server
-      signal: AbortSignal.timeout(1200)
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.access_token) {
-        return {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || refreshToken,
-          user: data.user
-        };
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 function applySessionCookies(response: NextResponse, tokens: { access_token: string; refresh_token: string }, isSecure: boolean) {
   response.cookies.set({
     name: 'bl_auth_token',
@@ -84,23 +51,9 @@ export async function proxy(request: NextRequest) {
   let user = token ? parseJwt(token) : null;
   let refreshedTokens: { access_token: string; refresh_token: string } | null = null;
 
-  // If access token is expired or missing, attempt to refresh using the refresh token cookie
-  // Opening the app (/app/*) must never wait on a network call to the auth server: the page opens immediately and the
-  // client refreshes the session itself. Only the public pages (/, /login...) still refresh here so they can redirect.
-  const isAppRoute = request.nextUrl.pathname.startsWith('/app');
-  if (!user && !isAppRoute) {
-    const refreshToken = request.cookies.get('bl_refresh_token')?.value;
-    if (refreshToken) {
-      const refreshed = await refreshSupabaseToken(refreshToken);
-      if (refreshed) {
-        user = parseJwt(refreshed.access_token);
-        refreshedTokens = {
-          access_token: refreshed.access_token,
-          refresh_token: refreshed.refresh_token
-        };
-      }
-    }
-  }
+  // The server must NOT refresh the session here. Refresh tokens are single-use: refreshing in the proxy rotated the token
+  // while the browser kept the old one in localStorage, so the app's next refresh failed and the student was logged out.
+  // Only the browser (SessionManager) refreshes. An expired access cookie with a refresh cookie is let through.
 
   const isPublicRoute = 
     request.nextUrl.pathname === '/' ||

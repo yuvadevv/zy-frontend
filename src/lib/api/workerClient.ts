@@ -150,8 +150,6 @@ export const workerClient = {
           ...options,
           headers
         });
-      } else {
-        SessionManager.clearSession();
       }
     }
 
@@ -537,6 +535,10 @@ export const workerClient = {
       method: 'POST',
       body: JSON.stringify(payload)
     }, true);
+  },
+
+  async pushStatus(fcmToken: string) {
+    return this.fetch(`/api/notifications/push/status?token=${encodeURIComponent(fcmToken)}`, {}, true);
   },
 
   async unsubscribePush(fcmToken?: string) {

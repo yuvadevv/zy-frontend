@@ -1,10 +1,25 @@
 import { workerClient } from '../../../lib/api/workerClient';
 import { StudentProfile, StudentAcademicRecord } from '../types';
 
+// The app asks for "my profile" from three places at start-up (profile, academic record, profile gate). Share one request
+// between them (and reuse the answer for a few seconds) instead of hitting the server three times. A save clears it.
+let meInflight: Promise<any> | null = null;
+let meData: any = null;
+let meAt = 0;
+export function fetchMe(): Promise<any> {
+  if (meData && Date.now() - meAt < 4000) return Promise.resolve(meData);
+  if (meInflight) return meInflight;
+  meInflight = workerClient.fetch('/api/students/me')
+    .then((d: any) => { meData = d; meAt = Date.now(); return d; })
+    .finally(() => { meInflight = null; });
+  return meInflight;
+}
+export function resetMeCache() { meData = null; meAt = 0; }
+
 export const studentService = {
   getProfile: async (userId: string): Promise<StudentProfile | null> => {
     try {
-      const data = await workerClient.fetch('/api/students/me');
+      const data = await fetchMe();
       const s = data?.student || data?.data?.student;
       if (!s) {
         if (typeof document !== 'undefined') {
@@ -74,7 +89,7 @@ export const studentService = {
 
   getAcademicRecord: async (userId: string): Promise<StudentAcademicRecord | null> => {
     try {
-      const data = await workerClient.fetch('/api/students/me');
+      const data = await fetchMe();
       const s = data?.student || data?.data?.student;
       if (!s || !s.roll_number) {
         return null;
@@ -112,10 +127,11 @@ export const studentService = {
     study_year_id?: string;
     semester_id?: string;
     section?: string;
-    block_id: string;
+    block_id?: string;
     user_type?: 'student' | 'faculty';
     referral_code?: string;
   }) => {
+    resetMeCache();
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
       body: JSON.stringify({
@@ -130,6 +146,7 @@ export const studentService = {
   },
 
   updateProfile: async (userId: string, updates: Partial<StudentProfile>) => {
+    resetMeCache();
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
       body: JSON.stringify({
@@ -142,6 +159,7 @@ export const studentService = {
   },
 
   updateAcademicRecord: async (userId: string, updates: Partial<StudentAcademicRecord>) => {
+    resetMeCache();
     const data = await workerClient.fetch('/api/students/me', {
       method: 'PUT',
       body: JSON.stringify({

@@ -36,7 +36,7 @@ export function useFoodLiveSync(intervalMs = 20000) {
 
   useEffect(() => {
     run();
-    const t = setInterval(run, intervalMs);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') run(); }, intervalMs);
     const onVisible = () => { if (document.visibilityState === 'visible') run(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);

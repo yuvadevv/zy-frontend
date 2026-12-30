@@ -9,9 +9,9 @@ import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
 import type { FoodProduct } from '@/features/food/types';
 import { flyToCart } from '@/features/food/utils/flyToCart';
-import { rupees } from '../services/kreyaApi';
+import { DishPrice } from './DishPrice';
 
-export function KreyaDishRow({ product }: { product: FoodProduct }) {
+export function KreyaDishRow({ product, tag }: { product: FoodProduct; tag?: string }) {
   const router = useRouter();
   const qty = useFoodCart((s) => s.items.find((i) => i.productId === product.id)?.quantity || 0);
   const { addItem, updateQuantity } = useFoodCart();
@@ -21,15 +21,17 @@ export function KreyaDishRow({ product }: { product: FoodProduct }) {
   return (
     <div data-dish-card className="flex items-center gap-3 border-b border-zinc-100 py-3 last:border-0">
       <div className="min-w-0 flex-1 cursor-pointer" onClick={() => router.push(APP_ROUTES.FOOD.PRODUCT_DETAIL(product.id))}>
+        {tag && <span className="mb-0.5 inline-block rounded-md bg-[#FF6B00] px-1.5 py-0.5 font-poppins text-[9.5px] font-black tracking-wide text-white">{tag}</span>}
         <div className="flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate font-poppins text-sm font-bold text-[#151515]">{product.name}</p></div>
-        <p className="mt-0.5 font-poppins text-sm font-extrabold text-[#151515]">{rupees(product.price)}</p>
+        <DishPrice product={product} className="mt-0.5 font-poppins text-sm font-extrabold text-[#151515]" />
         {product.vendorName && <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-orange-50 px-2 py-0.5 font-poppins text-[10.5px] font-bold text-[#C2410C]"><Store className="h-3 w-3 shrink-0" /><span className="truncate">{product.vendorName}</span></p>}
         {product.isCombo && product.comboItems?.length ? <p className="line-clamp-2 font-poppins text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="font-poppins text-[11px] font-black text-green-700">COMBO · save ₹{product.comboSavings}</p>}
         <p className="mt-0.5 line-clamp-2 font-poppins text-[11px] text-zinc-500">{product.description}</p>
-        <div className="mt-0.5 flex items-center gap-2 font-poppins text-[10px] font-semibold">
-          {product.rating ? <span className="inline-flex items-center gap-0.5 text-[#151515]"><Star className="h-3 w-3 fill-[#FF6B00] text-[#FF6B00]" />{product.rating}</span> : null}
-          {!soldOut && typeof product.stock === 'number' && (product.stock <= 10 ? <span className="text-[#FF6B00]">Only {product.stock} left</span> : <span className="text-zinc-500">{product.stock} left</span>)}
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-poppins text-[10.5px] font-bold">
+          {product.rating ? <span className="inline-flex items-center gap-0.5 rounded-md bg-green-600 px-1.5 py-0.5 text-white"><Star className="h-2.5 w-2.5 fill-white text-white" />{Number(product.rating).toFixed(1)}{(product.ratingCount || 0) > 0 && <span className="font-semibold text-white/80">({product.ratingCount})</span>}</span> : <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-zinc-500">New</span>}
+          {!soldOut && typeof product.stock === 'number' && (product.stock <= 10 ? <span className="rounded-md bg-orange-50 px-1.5 py-0.5 text-[#E65F00]">Only {product.stock} left</span> : <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-zinc-600">{product.stock} left</span>)}
+          {Number((product as any).soldRecently) > 0 && <span className="text-zinc-500">{Number((product as any).soldRecently)} ordered</span>}
         </div>
       </div>
       <div className="relative shrink-0">

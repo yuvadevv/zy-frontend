@@ -42,7 +42,7 @@ export function CoinCelebration({ studentId }: { studentId?: string | null }) {
     check();
     const onVisible = () => { if (document.visibilityState === 'visible') check(); };
     document.addEventListener('visibilitychange', onVisible);
-    const t = setInterval(check, 45000);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 45000);
     return () => { document.removeEventListener('visibilitychange', onVisible); clearInterval(t); };
   }, [check]);
 

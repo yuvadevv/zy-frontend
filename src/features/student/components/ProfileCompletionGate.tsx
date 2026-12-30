@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
-import { workerClient } from '@/lib/api/workerClient';
+import { fetchMe } from '../services/studentService';
 import { useStudent } from '../providers/StudentProvider';
 
 const DISMISS_KEY = 'bl_profile_prompt_dismissed_session';
@@ -20,8 +20,15 @@ export const WELCOME_SUBTITLE =
  * Fail-safe: if the check cannot be made (offline / server error) nothing is shown.
  */
 let profileKnownIncomplete = false;
+const SKIP_KEY = 'bl_profile_skipped_session';
+/** "Skip for now": stop nagging for the rest of this app session. Ordering still asks again (checkout checks the profile). */
+export function skipProfileForNow() {
+  profileKnownIncomplete = false;
+  try { sessionStorage.setItem(SKIP_KEY, '1'); } catch {}
+}
+function skippedThisSession() { try { return sessionStorage.getItem(SKIP_KEY) === '1'; } catch { return false; } }
 /** Called after the profile page saves, so the gate stops redirecting. */
-export function markProfileGateComplete() { profileKnownIncomplete = false; }
+export function markProfileGateComplete() { profileKnownIncomplete = false; try { sessionStorage.removeItem('bl_profile_skipped_session'); } catch {} }
 
 export function ProfileCompletionGate() {
   const pathname = usePathname() || '';
@@ -33,6 +40,7 @@ export function ProfileCompletionGate() {
     if (authLoading || !user?.id) return;
     if (SKIP_PREFIXES.some((p) => pathname.startsWith(p))) return;
     if (isAcademicModalOpen) return;
+    if (skippedThisSession()) return;
     // Already known to be incomplete: keep sending them to the profile page until they finish it
     if (profileKnownIncomplete) { openAcademicModal(); return; }
     if (checkedForUser.current === user.id) return;
@@ -44,7 +52,7 @@ export function ProfileCompletionGate() {
     (async () => {
       let needsProfile = false;
       try {
-        const data = await workerClient.fetch('/api/students/me');
+        const data = await fetchMe();
         const student = data?.student || data?.data?.student;
         // No student row yet (brand-new Google user) or server says the academic profile is incomplete
         needsProfile = !student || !student.academic_profile_completed;
