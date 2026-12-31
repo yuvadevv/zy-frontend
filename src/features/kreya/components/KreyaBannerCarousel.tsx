@@ -74,7 +74,7 @@ function BadgeIcon({ kind }: { kind: 'zap' | 'trophy' | 'flame' | 'sparkles' }) 
   return <Zap className="h-2.5 w-2.5 fill-current" />;
 }
 
-export function KreyaBannerCarousel({ banners }: { banners: KreyaBanner[] }) {
+export function KreyaBannerCarousel({ banners, mapLink }: { banners: KreyaBanner[]; mapLink?: (link: string) => string }) {
   const list = banners.length ? banners : DEFAULT_BANNERS;
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -131,10 +131,11 @@ export function KreyaBannerCarousel({ banners }: { banners: KreyaBanner[] }) {
                 </div>
               </div>
             );
-            const hashPart = b.link?.includes('#') ? b.link.split('#')[1] : '';
+            const link = b.link && mapLink ? mapLink(b.link) : b.link;
+            const hashPart = link?.includes('#') ? link.split('#')[1] : '';
             return (
               <div key={b.id} className="w-full shrink-0 self-stretch">
-                {b.link ? (
+                {link ? (
                   hashPart ? (
                     <button
                       type="button"
@@ -144,7 +145,7 @@ export function KreyaBannerCarousel({ banners }: { banners: KreyaBanner[] }) {
                       {body}
                     </button>
                   ) : (
-                    <Link href={b.link} className="block h-full">
+                    <Link href={link} className="block h-full">
                       {body}
                     </Link>
                   )

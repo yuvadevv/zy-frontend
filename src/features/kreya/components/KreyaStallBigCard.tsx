@@ -7,10 +7,10 @@ import type { KreyaStall } from '../services/kreyaApi';
 import { catLabel } from '../hooks';
 
 /** Full-width stall card for the "All stalls" list: big photo, number, open state, rating, best dishes. */
-export function KreyaStallBigCard({ stall, cats, offer, dishCount, minPrice }: { stall: KreyaStall; cats: string[]; offer?: string; dishCount: number; minPrice?: number }) {
+export function KreyaStallBigCard({ stall, cats, offer, dishCount, minPrice, href }: { stall: KreyaStall; cats: string[]; offer?: string; dishCount: number; minPrice?: number; href?: string }) {
   const open = stall.isAcceptingOrders && stall.isOpenNow !== false;
   return (
-    <Link href={`/app/kreya/${stall.id}`} className="block overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm active:scale-[0.99]">
+    <Link href={href || `/app/kreya/${stall.id}`} className="block overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm active:scale-[0.99]">
       <div className="relative h-36 bg-gradient-to-br from-[#FF6B00] to-[#151515]">
         {(stall.bannerUrl || stall.logoUrl) && /* eslint-disable-next-line @next/next/no-img-element */ <img src={(stall.bannerUrl || stall.logoUrl)!} alt="" loading="lazy" className={`h-full w-full object-cover ${open ? '' : 'grayscale'}`} />}
         <span className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Check, Loader2, Receipt, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Receipt, ShoppingBag } from 'lucide-react';
 import { useGuestCart, passIsValid } from '../store';
 import { rupees } from '@/features/kreya/services/kreyaApi';
 
@@ -14,9 +14,11 @@ export function GuestShell({ children }: { children: React.ReactNode }) {
   const pass = useGuestCart((s) => s.pass);
   const [mounted, setMounted] = useState(false);
   const [hasAppLogin, setHasAppLogin] = useState(false);
+  const [justOrdered, setJustOrdered] = useState(false);
   const router = useRouter();
   useEffect(() => {
     setMounted(true);
+    setJustOrdered(new URLSearchParams(window.location.search).get('new') === '1');
     // Only a USABLE app login counts: a token that is still valid, or a refresh cookie that can renew it.
     // A stale cookie must not send a visitor to the login screen instead of the quick order page.
     const m = document.cookie.match(/(?:^|;\s*)bl_auth_token=([^;]+)/);
@@ -42,6 +44,11 @@ export function GuestShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (toApp && appTarget) router.replace(appTarget); }, [toApp, appTarget, router]);
 
   // 3 steps: pick food, your details, pay and collect
+  const onHome = pathname === '/kreya' || pathname === '/kreya/';
+  const onOrders = pathname.startsWith('/kreya/orders');
+  // The progress bar only makes sense while ordering. Opening "My orders" must not show every step as already done.
+  const showSteps = !onOrders || justOrdered;
+  const goBack = () => { if (window.history.length > 1) router.back(); else router.push('/kreya'); };
   const step = pathname.startsWith('/kreya/orders') ? 3 : pathname.startsWith('/kreya/checkout') ? 2 : 1;
   if (toApp) return <div className="flex min-h-screen items-center justify-center gap-2 text-sm font-bold text-zinc-600"><Loader2 className="h-5 w-5 animate-spin text-[#FF6B00]" /> Opening in the BLINTZY app…</div>;
   const count = mounted ? items.reduce((n, i) => n + i.qty, 0) : 0;
@@ -50,16 +57,19 @@ export function GuestShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto min-h-screen w-full max-w-3xl bg-[#FAFAF8] pb-28 font-poppins">
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-100 bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="flex items-center gap-2">
+        {!onHome && <button type="button" onClick={goBack} aria-label="Back" className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-100 text-[#151515] active:scale-95"><ArrowLeft className="h-4 w-4" /></button>}
         <Link href="/kreya" className="flex items-baseline gap-1.5">
           <span className="text-lg font-black tracking-tight text-[#151515]">BLINTZY</span>
           <span className="rounded-md bg-[#FF6B00] px-1.5 py-0.5 text-[11px] font-black text-white">KREYA&apos;27</span>
         </Link>
+        </div>
         <div className="flex items-center gap-2">
           {mounted && passIsValid(pass) && <span className="hidden max-w-[120px] truncate text-xs font-semibold text-zinc-500 sm:block">Hi, {pass!.guest.name.split(' ')[0]}</span>}
           <Link href="/kreya/orders" className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-bold text-[#151515]"><Receipt className="h-3.5 w-3.5" />My orders</Link>
         </div>
       </header>
-      <ol className="mx-4 mt-3 flex items-center gap-1.5 text-[11px] font-black" aria-label="Steps">
+      {showSteps && <ol className="mx-4 mt-3 flex items-center gap-1.5 text-[11px] font-black" aria-label="Steps">
         {['Pick food', 'Your details', 'Pay & collect'].map((label, i) => {
           const n = i + 1; const done = step > n; const on = step === n;
           return (
@@ -70,7 +80,7 @@ export function GuestShell({ children }: { children: React.ReactNode }) {
             </li>
           );
         })}
-      </ol>
+      </ol>}
       {children}
       {showBar && (
         <Link href="/kreya/checkout" className="fixed inset-x-0 bottom-3 z-40 mx-auto flex w-[calc(100%-1.5rem)] max-w-3xl items-center justify-between rounded-2xl bg-[#FF6B00] px-4 py-3.5 text-white shadow-xl">
