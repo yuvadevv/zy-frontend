@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Heart, Minus, Plus, Star } from 'lucide-react';
 import { useFoodLikes } from '@/features/food/hooks/useFoodLikes';
 import type { FoodProduct } from '@/features/food/types';
@@ -20,6 +21,7 @@ export function GuestDishCard({ product, paused, tag }: { product: FoodProduct; 
   return (
     <div className="flex flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm">
       <div className="relative h-[112px] w-full bg-zinc-100">
+        <Link href={`/kreya/dish/${product.id}`} aria-label={`Open ${product.name}`} className="absolute inset-0 z-0" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={product.image} alt={product.name} loading="lazy" className={`h-full w-full object-cover ${soldOut ? 'grayscale' : ''}`} />
         {tag && <span className="absolute left-2 top-2 rounded-md bg-[#FF6B00] px-1.5 py-0.5 text-[9px] font-black tracking-wide text-white">{tag}</span>}
@@ -27,7 +29,7 @@ export function GuestDishCard({ product, paused, tag }: { product: FoodProduct; 
         {product.rating ? <span className="absolute bottom-2 left-2 inline-flex items-center gap-0.5 rounded-md bg-green-600 px-1.5 py-0.5 text-[10px] font-bold text-white"><Star className="h-2.5 w-2.5 fill-white" />{Number(product.rating).toFixed(1)}</span> : null}
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
-        <div className="flex items-start gap-1.5"><span className="mt-0.5 shrink-0"><DietaryBadge type={product.dietary} /></span><p className="line-clamp-2 text-[13px] font-extrabold leading-tight text-[#151515]">{product.name}</p></div>
+        <div className="flex items-start gap-1.5"><span className="mt-0.5 shrink-0"><DietaryBadge type={product.dietary} /></span><Link href={`/kreya/dish/${product.id}`} className="min-w-0"><p className="line-clamp-2 text-[13px] font-extrabold leading-tight text-[#151515]">{product.name}</p></Link></div>
         {product.vendorName && <p className="mt-1 truncate text-[10.5px] font-semibold text-[#C2410C]">{product.vendorName}</p>}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="text-[10.5px] font-black text-green-700">Save ₹{product.comboSavings}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
