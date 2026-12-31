@@ -12,10 +12,13 @@ type Props = {
   tagline?: string;
   festDays?: { date: string }[];
   totals?: { openStalls: number; orders: number; foodies: number } | null;
+  orderHref?: string;
+  hideCounts?: boolean;
+  stallsHref?: string;
 };
 
 /** Big KREYA 2K27 banner at the top of the KREYA home page. BLINTZY colours only: black, orange, white. */
-export function KreyaHomeBanner({ tagline, festDays = [], totals }: Props) {
+export function KreyaHomeBanner({ tagline, festDays = [], totals, hideCounts, orderHref = '/app/kreya/zone/all', stallsHref = '/app/kreya/zone/all?view=stalls' }: Props) {
   const [i, setI] = useState(0);
   useEffect(() => {
     const r = setInterval(() => setI((v) => (v + 1) % LINES.length), 2800);
@@ -73,17 +76,17 @@ export function KreyaHomeBanner({ tagline, festDays = [], totals }: Props) {
         )}
 
         <div className="relative mt-3 flex gap-2">
-          <Link href="/app/kreya/zone/all" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF6B00] py-2.5 font-poppins text-[13px] font-black text-white active:scale-[0.98]">
+          <Link href={orderHref} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#FF6B00] py-2.5 font-poppins text-[13px] font-black text-white active:scale-[0.98]">
             Order now <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/app/kreya/zone/all?view=stalls" className="flex items-center justify-center rounded-xl border border-white/25 px-4 py-2.5 font-poppins text-[13px] font-bold text-white active:scale-[0.98]">
+          <Link href={stallsHref} className="flex items-center justify-center rounded-xl border border-white/25 px-4 py-2.5 font-poppins text-[13px] font-bold text-white active:scale-[0.98]">
             View stalls
           </Link>
         </div>
 
         {totals && (
           <div className="relative mt-2.5 flex flex-wrap gap-1.5">
-            {[[totals.openStalls, 'stalls open'], [totals.orders, 'orders'], [totals.foodies, 'foodies']].map(([v, l]) => (
+            {[[totals.openStalls, 'stalls open'], [totals.orders, 'orders'], [totals.foodies, 'foodies']].slice(0, hideCounts ? 1 : 3).map(([v, l]) => (
               <span key={String(l)} className="rounded-full bg-white/10 px-2.5 py-0.5 font-poppins text-[10.5px] font-semibold"><b className="text-[#FF8A2B]">{v}</b> {l}</span>
             ))}
           </div>

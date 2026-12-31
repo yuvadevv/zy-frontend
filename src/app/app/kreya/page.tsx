@@ -8,6 +8,7 @@ import { KreyaHomeBanner } from '@/features/kreya/components/KreyaHomeBanner';
 import { KreyaBannerCarousel } from '@/features/kreya/components/KreyaBannerCarousel';
 import { KreyaTopFoodies } from '@/features/kreya/components/KreyaTopFoodies';
 import { KreyaDishCard } from '@/features/kreya/components/KreyaDishCard';
+import { balancedCategories } from '@/features/kreya/balanced';
 import { KreyaOffersRail } from '@/features/kreya/components/KreyaOffersRail';
 import { KreyaSectionTitle } from '@/features/kreya/components/KreyaSectionTitle';
 import { KreyaStallBigCard } from '@/features/kreya/components/KreyaStallBigCard';
@@ -49,6 +50,9 @@ function KreyaHome() {
   const combos = live.filter((d) => d.isCombo).sort((a, b) => (b.comboSavings || 0) - (a.comboSavings || 0));
   const featured = (event?.home?.featuredIds || []).map((id) => live.find((d) => d.id === id)).filter(Boolean) as typeof live;
   const per = event?.home?.perSection ?? 4;
+  const catBlocks = balancedCategories(dishes);
+  // These rows all repeat the same dishes and let one stall fill them: the category blocks below replace them.
+  const REPLACED = new Set(['bestsellers', 'scarcity', 'under', 'toprated', 'veg', 'catrails', 'trending']);
   const cheapest = (id: string) => { const p = (byStall[id] || []).map((d) => d.price); return p.length ? Math.min(...p) : undefined; };
   return (
     <div className="mx-auto w-full max-w-3xl pb-32">
@@ -86,6 +90,11 @@ function KreyaHome() {
 
         {(event?.home?.sections?.length ? event.home.sections : DEFAULT_ORDER).filter((sec) => sec.enabled).map((sec) => {
           const T = sec.title;
+          if (REPLACED.has(sec.id)) {
+            if (sec.id !== 'bestsellers') return null;
+            return <React.Fragment key="cat-blocks">{catBlocks.map((b) => (
+              <section key={b.id}><KreyaSectionTitle title={catLabel(b.id)} sub={`${b.items.length} item${b.items.length > 1 ? 's' : ''} from ${new Set(b.items.map((d) => d.vendorId)).size} stall${new Set(b.items.map((d) => d.vendorId)).size > 1 ? 's' : ''}`} href={`/app/kreya/zone/${b.id}`} /><KreyaDishGrid items={b.items} limit={4} /></section>))}</React.Fragment>;
+          }
           switch (sec.id) {
             case 'pulse': return <React.Fragment key={sec.id}>
         {(orderedRecently > 0 || (totals && totals.orders > 0)) && (
@@ -113,7 +122,7 @@ function KreyaHome() {
               <section key={sec.id}><KreyaSectionTitle title={`${T} ⭐`} sub="Loved by students" /><KreyaDishGrid items={topRated} limit={per} /></section>) : null;
             case 'veg': return veg.length > 1 ? (
               <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Leaf className="h-5 w-5 text-[#FF6B00]" />{T}</span>} /><KreyaDishGrid items={veg} limit={per} /></section>) : null;
-            case 'catrails': return <React.Fragment key={sec.id}>{catRails.map((r) => (
+            case 'catrails-old': return <React.Fragment key={sec.id}>{catRails.map((r) => (
               <section key={r.id}><KreyaSectionTitle title={`${T} ${catLabel(r.id)}`} href={`/app/kreya/zone/${r.id}`} /><KreyaDishGrid items={r.items} limit={per} /></section>))}</React.Fragment>;
             case 'trending': return trending.length > 0 ? (
               <section key={sec.id}><h2 className="mb-1 font-poppins text-lg font-black text-[#151515]">{T} 🔥</h2><div className="rounded-2xl border border-zinc-100 bg-white px-3">{trending.slice(0, 6).map((d) => <KreyaDishRow key={d.id} product={d} />)}</div></section>) : null;

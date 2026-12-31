@@ -3,12 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Clock, MapPin, Megaphone, Search, Store } from 'lucide-react';
+import { Clock, MapPin, Megaphone, Search, Store } from 'lucide-react';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
 import { catLabel } from '@/features/kreya/hooks';
 import { gradientFor } from '@/features/kreya/services/kreyaApi';
 import { useGuestKreya } from '@/features/kreya-guest/hooks';
-import { GuestDishRow } from '@/features/kreya-guest/components/GuestDishRow';
+import { GuestDishGrid } from '@/features/kreya-guest/components/GuestDishCard';
 import { autoPicks } from '@/features/kreya/autoPicks';
 
 export default function GuestStallPage() {
@@ -36,7 +36,6 @@ export default function GuestStallPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {hero && <img src={hero} alt="" className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        <Link href="/kreya" aria-label="All stalls" className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white"><ArrowLeft className="h-4 w-4" /></Link>
       </div>
       <div className="relative -mt-8 px-4">
         <div className="rounded-2xl border border-zinc-100 bg-white p-4 shadow-md">
@@ -57,13 +56,13 @@ export default function GuestStallPage() {
         </div>
         {!loading && !q.trim() && (picks.top.length > 0 || picks.under.length > 0) && (
           <div className="mt-4 space-y-4">
-            {picks.top.length > 0 && <section><h2 className="text-base font-black text-[#151515]">Top items 🔥 <span className="text-xs font-semibold text-zinc-400">most ordered here</span></h2><div className="mt-1 rounded-2xl border border-orange-100 bg-orange-50/40 px-3">{picks.top.map((d) => <GuestDishRow key={'t' + d.id} product={d} paused={paused || !open} />)}</div></section>}
-            {picks.under.length > 0 && <section><h2 className="text-base font-black text-[#151515]">Under ₹{picks.underPrice} <span className="text-xs font-semibold text-zinc-400">big taste, small price</span></h2><div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{picks.under.map((d) => <GuestDishRow key={'u' + d.id} product={d} paused={paused || !open} />)}</div></section>}
+            {picks.top.length > 0 && <section><h2 className="text-base font-black text-[#151515]">Top items 🔥 <span className="text-xs font-semibold text-zinc-400">most ordered here</span></h2><div className="mt-2"><GuestDishGrid items={picks.top} paused={paused || !open} tags={(_, i) => '#' + (i + 1)} /></div></section>}
+            {picks.under.length > 0 && <section><h2 className="text-base font-black text-[#151515]">Under ₹{picks.underPrice} <span className="text-xs font-semibold text-zinc-400">big taste, small price</span></h2><div className="mt-2"><GuestDishGrid items={picks.under} paused={paused || !open} /></div></section>}
           </div>
         )}
         {loading ? <p className="py-10 text-center text-sm text-zinc-500">Loading menu…</p> : groups.length === 0 ? <p className="py-10 text-center text-sm text-zinc-500">{menu.length ? 'No dishes match' : "This stall hasn't added its menu yet"}</p> : groups.map(([cat, list]) => (
           <section key={cat} className="mt-4"><h2 className="text-base font-black text-[#151515]">{catLabel(cat)} <span className="text-xs font-semibold text-zinc-400">({list.length})</span></h2>
-            <div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{list.map((d) => <GuestDishRow key={d.id} product={d} paused={paused || !open} />)}</div></section>
+            <div className="mt-2"><GuestDishGrid items={list} paused={paused || !open} /></div></section>
         ))}
         <Link href="/kreya" className="mt-6 block text-center text-sm font-black text-[#FF6B00]">Browse other stalls</Link>
       </div>
