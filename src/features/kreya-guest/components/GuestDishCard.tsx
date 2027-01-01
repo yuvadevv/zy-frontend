@@ -6,7 +6,7 @@ import { Heart, Minus, Plus, Star } from 'lucide-react';
 import { useFoodLikes } from '@/features/food/hooks/useFoodLikes';
 import type { FoodProduct } from '@/features/food/types';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
-import { DishPrice } from '@/features/kreya/components/DishPrice';
+import { DishPrice, PhaseStrip } from '@/features/kreya/components/DishPrice';
 import { useGuestCart } from '../store';
 
 /** Two-column dish card for visitors (same look as the in-app KREYA cards, but it uses the visitor cart). */
@@ -19,7 +19,8 @@ export function GuestDishCard({ product, paused, tag }: { product: FoodProduct; 
   const soldOut = product.isAvailable === false || (typeof product.stock === 'number' && product.stock <= 0);
   const max = typeof product.stock === 'number' ? Math.min(10, product.stock) : 10;
   return (
-    <div className="flex flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm">
+    <div className="flex flex-col">
+    <div className="relative z-10 flex flex-1 flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-sm">
       <div className="relative h-[112px] w-full bg-zinc-100">
         <Link href={`/kreya/dish/${product.id}`} aria-label={`Open ${product.name}`} className="absolute inset-0 z-0" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -33,7 +34,7 @@ export function GuestDishCard({ product, paused, tag }: { product: FoodProduct; 
         {product.vendorName && <p className="mt-1 truncate text-[10.5px] font-semibold text-[#C2410C]">{product.vendorName}</p>}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="text-[10.5px] font-black text-green-700">Save ₹{product.comboSavings}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <DishPrice product={product} className="text-[15px] font-black text-[#151515]" />
+          <DishPrice plain product={product} className="text-[15px] font-black text-[#151515]" />
           {soldOut || paused ? <span className="rounded-lg bg-zinc-800 px-2.5 py-1 text-[10.5px] font-bold text-white">{soldOut ? 'Sold out' : 'Paused'}</span>
             : qty === 0 ? <button onClick={() => add(product)} className="rounded-lg border border-[#FF6B00] bg-white px-3.5 py-1 text-[11.5px] font-black text-[#FF6B00] active:scale-95">ADD</button>
             : (
@@ -45,6 +46,8 @@ export function GuestDishCard({ product, paused, tag }: { product: FoodProduct; 
             )}
         </div>
       </div>
+    </div>
+    <PhaseStrip product={product} />
     </div>
   );
 }

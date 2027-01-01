@@ -8,6 +8,9 @@ import { rupees } from '@/features/kreya/services/kreyaApi';
 import { useGuestCart, passIsValid } from '@/features/kreya-guest/store';
 import { guestApi, GuestApiError } from '@/features/kreya-guest/api';
 import { useGuestKreya } from '@/features/kreya-guest/hooks';
+import { KreyaDayPicker } from '@/features/food/components/KreyaDayPicker';
+import type { PickupChoice } from '@/features/food/components/PickupTimePicker';
+import { DrinkSuggest } from '@/features/kreya/components/DrinkSuggest';
 
 const loadRazorpay = (): Promise<boolean> => new Promise((resolve) => {
   if (typeof window !== 'undefined' && (window as any).Razorpay) return resolve(true);
@@ -28,6 +31,8 @@ export default function GuestCheckout() {
   const [fee, setFee] = useState(0);
   const [itemsTotal, setItemsTotal] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [day, setDay] = useState<PickupChoice | null>(null);
+  const [method, setMethod] = useState<'online' | 'cash'>('online');
   const [err, setErr] = useState<string | null>(null);
   const keyRef = useRef(`g_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
   useEffect(() => { setMounted(true); }, []);
@@ -68,11 +73,13 @@ export default function GuestCheckout() {
       const token = p!.token;
       const res: any = await guestApi.createOrder(token, {
         items: items.map((i) => ({ productId: i.id, quantity: i.qty })),
-        paymentMethod: 'ONLINE_UPI',
+        paymentMethod: method === 'cash' ? 'CASH_AT_COUNTER' : 'ONLINE_UPI',
         idempotencyKey: keyRef.current,
-        pickupSlot: { type: 'quick', minutes: 15 },
+        pickupSlot: day && day.type === 'day' ? day : undefined,
       });
       const checkout = res.checkout; const order = res.order || res.orders?.[0];
+      // Cash: the order is only reserved. The stall takes the cash and accepts it; the token then appears on My orders.
+      if (method === 'cash') { clear(); router.replace('/kreya/orders?cash=1'); return; }
       const info = res.payment;
       if (!info) throw new Error('Payment could not be started. Please try again.');
       const done = () => { clear(); router.replace('/kreya/orders?new=1'); };
@@ -115,6 +122,7 @@ export default function GuestCheckout() {
           </div>
         ))}
       </section>
+      <div className="mt-3"><DrinkSuggest cartIds={items.map((i) => i.id)} onAdd={(p) => useGuestCart.getState().add(p)} /></div>
       {gone.length > 0 && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{gone.map((g) => g.name).join(', ')} {gone.length > 1 ? 'are' : 'is'} no longer available. Please remove {gone.length > 1 ? 'them' : 'it'}.</p>}
 
       <section className="mt-4 rounded-2xl border border-zinc-100 bg-white p-4 text-sm">
@@ -122,6 +130,16 @@ export default function GuestCheckout() {
         <div className="mt-1 flex justify-between"><span className="text-zinc-600">BLINTZY platform fee{stalls.length > 1 ? ` (${stalls.length} stalls)` : ''}</span><span className="font-bold">{fee ? `₹${fee}` : '—'}</span></div>
         <div className="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-base"><span className="font-black">Total payable</span><span className="font-black text-[#FF6B00]">{rupees(payable)}</span></div>
       </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {([['online', 'Pay online', 'UPI / card'], ['cash', 'Pay cash', 'at the stall']] as const).map(([id, t, sub]) => (
+          <button key={id} type="button" onClick={() => setMethod(id)} className={`rounded-2xl border px-3 py-3 text-left ${method === id ? 'border-[#FF6B00] bg-orange-50 ring-1 ring-[#FF6B00]' : 'border-zinc-200 bg-white'}`}>
+            <span className="block text-sm font-black text-[#151515]">{t}</span><span className="block text-[11px] font-semibold text-zinc-500">{sub}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-zinc-100 bg-white p-4"><KreyaDayPicker value={day} onChange={setDay} /></div>
 
       <section className="mt-4 rounded-2xl border border-zinc-100 bg-white p-4">
         {signedIn ? (
@@ -143,9 +161,9 @@ export default function GuestCheckout() {
       {paused && <p className="mt-3 rounded-xl bg-zinc-100 px-3 py-2 text-xs font-semibold text-zinc-700">{pausedMessage}</p>}
       {err && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{err}</p>}
       <button onClick={pay} disabled={busy || paused || !formOk || gone.length > 0} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] py-4 text-base font-black text-white shadow-lg disabled:opacity-50">
-        {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Please wait…</> : `Pay ${rupees(payable)}`}
+        {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Please wait…</> : method === 'cash' ? `Place order · pay ${rupees(payable)} cash at stall` : `Pay ${rupees(payable)}`}
       </button>
-      <p className="mt-2 text-center text-[11px] text-zinc-500">Pay online (UPI / card). Then show your 6-digit code at the stall.</p>
+      <p className="mt-2 text-center text-[11px] text-zinc-500">{method === 'cash' ? 'You pay cash at the stall. Your token appears here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>
     </main>
   );
 }

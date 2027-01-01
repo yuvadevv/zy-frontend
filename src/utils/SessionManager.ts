@@ -205,7 +205,7 @@ export const SessionManager = {
 
         const callRefresh = async (rt: string) => {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
           try {
             const r = await fetch(url, {
               method: 'POST',

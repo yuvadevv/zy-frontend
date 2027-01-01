@@ -31,6 +31,8 @@ import { APP_ROUTES } from '@/constants/routes';
 import { foodHome, goBackFood } from '@/features/food/utils/foodOrigin';
 import { workerClient } from '@/lib/api/workerClient';
 import { FoodProduct } from '@/features/food/types';
+import { MoreFromStall, useFestDish } from '@/features/kreya/components/MoreFromStall';
+import { KreyaDayPicker } from '@/features/food/components/KreyaDayPicker';
 
 export default function FoodProductDetailPage() {
   const params = useParams();
@@ -44,6 +46,7 @@ export default function FoodProductDetailPage() {
 
   const [product, setProduct] = useState<FoodProduct | null>(initialProduct || null);
   const { choice: pickupChoice, setChoice: setPickupChoice } = usePickupChoice();
+  const { isFest } = useFestDish(productId);
   const [isLoading, setIsLoading] = useState(!initialProduct);
   const [imgError, setImgError] = useState(false);
 
@@ -321,7 +324,7 @@ export default function FoodProductDetailPage() {
 
         {/* Pickup time: student chooses when they will collect */}
         <div className="rounded-2xl bg-white border border-gray-200 p-3.5">
-          <PickupTimePicker vendorIds={[product.vendorId]} value={pickupChoice} onChange={setPickupChoice} />
+          {isFest ? <KreyaDayPicker value={pickupChoice} onChange={setPickupChoice} /> : <PickupTimePicker vendorIds={[product.vendorId]} value={pickupChoice} onChange={setPickupChoice} />}
         </div>
 
         {/* 6. Quantity Selector */}
@@ -385,6 +388,7 @@ export default function FoodProductDetailPage() {
             </div>
           </div>
         )}
+        <MoreFromStall productId={productId} mode="app" />
       </div>
 
       {/* ======================================================== */}

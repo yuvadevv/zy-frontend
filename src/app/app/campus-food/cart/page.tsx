@@ -20,6 +20,7 @@ import {
   Building2
 } from 'lucide-react';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
+import { DrinkSuggest } from '@/features/kreya/components/DrinkSuggest';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { SAMPLE_FOOD_MENU, getProductFallbackImage } from '@/features/food/config/sampleMenu';
 import { APP_ROUTES } from '@/constants/routes';
@@ -39,7 +40,8 @@ export default function FoodCartPage() {
     clearCart,
     getSubtotal,
     getGrandTotal,
-    getVendorGroups
+    getVendorGroups,
+    addItem
   } = useFoodCart();
 
   const { notice, dismiss } = useFoodLiveSync(15000);
@@ -297,6 +299,8 @@ export default function FoodCartPage() {
               </section>
             ))}
           </div>
+
+          <DrinkSuggest cartIds={items.map((i) => i.productId)} onAdd={(p) => addItem(p, 1)} />
 
           {/* Bill Summary Card */}
           <section className="p-4 rounded-2xl bg-white border border-gray-150 shadow-2xs flex flex-col gap-2.5">

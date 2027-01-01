@@ -32,6 +32,7 @@ import { fetchBootstrapConfig } from '@/features/bootstrap/services/bootstrapSer
 import { useFoodCart } from '@/features/food/store/useFoodCart';
 import { usePickupChoice } from '@/features/food/store/usePickupChoice';
 import { PickupTimePicker } from '@/features/food/components/PickupTimePicker';
+import { KreyaDayPicker } from '@/features/food/components/KreyaDayPicker';
 import { useFoodLiveSync } from '@/features/food/hooks/useFoodLiveSync';
 import { useStudent } from '@/features/student/providers/StudentProvider';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
@@ -86,6 +87,10 @@ export default function FoodCheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState<FoodPaymentMethod>('ONLINE_UPI');
   const { choice: pickupChoice, setChoice: setPickupChoice } = usePickupChoice();
+  // Fest (KREYA) orders: no pickup clock time, just the fest day; a short page: cart -> pay -> token
+  const [isKreya, setIsKreya] = useState(false);
+  useEffect(() => { setIsKreya(sessionStorage.getItem('bl_food_origin') === 'kreya'); }, []);
+  useEffect(() => { if (isKreya && pickupChoice && pickupChoice.type !== 'day') setPickupChoice(null); }, [isKreya]); // eslint-disable-line react-hooks/exhaustive-deps
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // The server said ordering is paused for these counters (the app-wide flags cannot always tell food from fest stalls)
@@ -513,14 +518,24 @@ if (!isOrdersEnabled) {
             ))}
           </div>
 
-          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200/70 text-[10.5px] text-gray-600 flex items-center gap-1.5 font-medium">
+          <div className={`${isKreya ? 'hidden ' : ''}p-2.5 rounded-xl bg-gray-50 border border-gray-200/70 text-[10.5px] text-gray-600 flex items-center gap-1.5 font-medium`}>
             <Clock className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
             <span>Separate tokens will be generated for each counter for fast, zero-confusion collection.</span>
           </div>
         </section>
 
         {/* Part 5: Authenticated Student Information (6 Verified Read-Only Fields) */}
-        <section className="p-4 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col gap-3">
+        {isKreya && isProfileCompleted && (
+          <section className="flex items-center justify-between gap-2 rounded-2xl border border-gray-200 bg-white px-3.5 py-2.5">
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-black text-[#151515]">{studentName || 'Campus Student'}</p>
+              <p className="truncate text-[11px] font-semibold text-gray-500">{phoneNumber || 'No mobile added'}{rollNumber ? ` · ${rollNumber}` : ''}</p>
+            </div>
+            <button type="button" onClick={() => handleOpenAcademicModal()} className="shrink-0 text-xs font-bold text-[#FF6B00]">Edit</button>
+          </section>
+        )}
+
+        <section className={`${isKreya && isProfileCompleted ? 'hidden ' : ''}p-4 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col gap-3`}>
           <div className="flex items-center justify-between pb-2 border-b border-gray-150">
             <div className="flex items-center gap-1.5 font-black text-xs text-[#151515]">
               <User className="w-4 h-4 text-[#FF6B00]" />
@@ -635,7 +650,9 @@ if (!isOrdersEnabled) {
         )}
 
         {/* Pickup time */}
-        <PickupTimePicker vendorIds={vendorGroups.map((g) => g.vendorId)} value={pickupChoice} onChange={setPickupChoice} />
+        {isKreya
+          ? <KreyaDayPicker value={pickupChoice} onChange={setPickupChoice} />
+          : <PickupTimePicker vendorIds={vendorGroups.map((g) => g.vendorId)} value={pickupChoice} onChange={setPickupChoice} />}
 
         {/* 3. Payment Method Selection (Part 4) */}
         <section className="flex flex-col gap-2.5">

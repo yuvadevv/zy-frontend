@@ -32,5 +32,6 @@ export const guestApi = {
   preview: (items: Array<{ productId: string; quantity: number }>) => call('/api/food/orders/preview', { method: 'POST', body: { items } }),
   createOrder: (token: string, body: unknown) => call('/api/food/orders/create', { method: 'POST', body, token }),
   verifyPayment: (token: string, body: unknown) => call('/api/food/orders/verify-payment', { method: 'POST', body, token }),
+  recover: (b: { phone: string; check: string }): Promise<GuestPass> => call('/api/kreya27/guest/recover', { method: 'POST', body: b }),
   myOrders: (token: string) => call('/api/food/orders', { token }),
 };

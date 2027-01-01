@@ -181,7 +181,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
     window.addEventListener('auth:logout', handleLogoutEvent);
 
+    // 5. Stay signed in: renew the access token quietly (it only lasts about an hour) while the app is open, and again the
+    // moment the student comes back to the app, so they are never asked to log in until they press Logout.
+    const keepAlive = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (!SessionManager.getRefreshToken()) return;
+      if (SessionManager.isExpired(600)) {
+        SessionManager.refreshSession().then((r) => { if (r.token) handleSessionUpdated(); }).catch(() => {});
+      }
+    };
+    const keepTimer = window.setInterval(keepAlive, 60_000);
+    document.addEventListener('visibilitychange', keepAlive);
+    window.addEventListener('focus', keepAlive);
+    window.addEventListener('online', keepAlive);
+
     return () => {
+      window.clearInterval(keepTimer);
+      document.removeEventListener('visibilitychange', keepAlive);
+      window.removeEventListener('focus', keepAlive);
+      window.removeEventListener('online', keepAlive);
       unsubscribeSupabase();
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('auth:session_updated', handleSessionUpdated);
