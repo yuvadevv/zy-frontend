@@ -9,7 +9,7 @@ import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
 import type { FoodProduct } from '@/features/food/types';
 import { flyToCart } from '@/features/food/utils/flyToCart';
-import { DishPrice } from './DishPrice';
+import { DishPrice, PhaseStrip } from './DishPrice';
 
 export function KreyaDishRow({ product, tag }: { product: FoodProduct; tag?: string }) {
   const router = useRouter();
@@ -23,7 +23,8 @@ export function KreyaDishRow({ product, tag }: { product: FoodProduct; tag?: str
       <div className="min-w-0 flex-1 cursor-pointer" onClick={() => router.push(APP_ROUTES.FOOD.PRODUCT_DETAIL(product.id))}>
         {tag && <span className="mb-0.5 inline-block rounded-md bg-[#FF6B00] px-1.5 py-0.5 font-poppins text-[9.5px] font-black tracking-wide text-white">{tag}</span>}
         <div className="flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate font-poppins text-sm font-bold text-[#151515]">{product.name}</p></div>
-        <DishPrice product={product} className="mt-0.5 font-poppins text-sm font-extrabold text-[#151515]" />
+        <DishPrice plain product={product} className="mt-0.5 font-poppins text-sm font-extrabold text-[#151515]" />
+        <PhaseStrip inline product={product} />
         {product.vendorName && <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-orange-50 px-2 py-0.5 font-poppins text-[10.5px] font-bold text-[#C2410C]"><Store className="h-3 w-3 shrink-0" /><span className="truncate">{product.vendorName}</span></p>}
         {product.isCombo && product.comboItems?.length ? <p className="line-clamp-2 font-poppins text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="font-poppins text-[11px] font-black text-green-700">COMBO · save ₹{product.comboSavings}</p>}

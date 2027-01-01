@@ -58,13 +58,13 @@ function KreyaHome() {
     <div className="mx-auto w-full max-w-3xl pb-32">
       <KreyaHomeBanner tagline={event?.tagline} festDays={event?.festDays || []} totals={totals} />
 
-      <div className="mt-4 space-y-5">
+      <div className="mt-2.5 space-y-3.5">
         <OrdersPausedBanner scope="kreya" />
         {isFaculty && <div className="flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-violet-900"><span className="rounded-full bg-violet-600 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white">Faculty</span><span>Order from your seat. You get a code. Tell it to your attender, or collect it at the stall yourself.</span></div>}
         <KreyaBannerCarousel banners={event?.banners || []} />
         {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
 
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="hidden">
           {TILES.map(({ href, label, icon: Icon }) => (
             <button key={label} onClick={() => (href.startsWith('#') ? document.getElementById('top-foodies')?.scrollIntoView({ behavior: 'smooth' }) : router.push(href))}
               className="flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-100 bg-white py-3 shadow-sm active:scale-95">
@@ -105,7 +105,7 @@ function KreyaHome() {
               )}
 
 </React.Fragment>;
-            case 'deals': return <KreyaOffersRail key={sec.id} stallIds={stalls.map((s) => s.id)} />;
+            case 'deals': return null;
             case 'featured': return featured.length > 0 ? (
               <section key={sec.id}><KreyaSectionTitle title={<span className="inline-flex items-center gap-1.5"><Sparkles className="h-5 w-5 text-[#FF6B00]" />{T}</span>} sub="Hand-picked by the KREYA team" /><KreyaDishGrid items={featured} limit={per} tags={() => 'CHEF PICK'} /></section>) : null;
             case 'combos': return combos.length > 0 ? (

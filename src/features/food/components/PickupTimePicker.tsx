@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Clock, Zap, Loader2 } from 'lucide-react';
 import { workerClient } from '@/lib/api/workerClient';
 
-export type PickupChoice = { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string };
+export type PickupChoice = { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string } | { type: 'day'; date: string };
 
 interface SlotOptions {
   quick: { id: string; minutes: number; label: string; clock: string }[];

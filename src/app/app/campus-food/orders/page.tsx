@@ -22,6 +22,7 @@ import {
   Sparkles,
   QrCode
 } from 'lucide-react';
+import { isInstantStall } from '@/features/kreya/instant';
 import { normalizeFoodStage, FOOD_STAGE_META } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { APP_ROUTES } from '@/constants/routes';
@@ -86,8 +87,10 @@ export default function FoodOrdersListPage() {
     { id: 'cancelled', label: 'Cancelled' },
   ];
 
-  const getStatusBadge = (statusStr?: string) => {
-    const meta = FOOD_STAGE_META[normalizeFoodStage(statusStr)];
+  const getStatusBadge = (statusStr?: string, fest = false, instant = false) => {
+    let st = normalizeFoodStage(statusStr);
+    if (fest && instant && (st === 'placed' || st === 'preparing')) st = 'ready';
+    const meta = fest && st === 'placed' ? FOOD_STAGE_META.preparing : FOOD_STAGE_META[st];
     return (
       <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${meta.badge}`}>
         {meta.label}
@@ -210,7 +213,7 @@ export default function FoodOrdersListPage() {
                 )}
                 {order.pickup_slot_label && (
                   <div className="flex items-center gap-1.5 -mb-1 text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-100 rounded-lg px-2.5 py-1 self-start">
-                    <span aria-hidden>🕒</span> Pickup: {order.pickup_slot_label}
+                    <span aria-hidden>🕒</span> {/^collect on/i.test(String(order.pickup_slot_label)) ? order.pickup_slot_label : `Pickup: ${order.pickup_slot_label}`}
                   </div>
                 )}
                 {/* Header: Token + Order Number + Status Badge */}
@@ -229,7 +232,7 @@ export default function FoodOrdersListPage() {
                     </div>
                   </div>
 
-                  {getStatusBadge(fulfilmentStatus)}
+                  {getStatusBadge(fulfilmentStatus, /^collect on/i.test(String(order.pickup_slot_label || '')), isInstantStall(vendorName))}
                 </div>
 
                 {/* Counter & Items */}

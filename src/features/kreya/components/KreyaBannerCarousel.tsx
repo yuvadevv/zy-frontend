@@ -97,7 +97,7 @@ export function KreyaBannerCarousel({ banners, mapLink }: { banners: KreyaBanner
             };
             const body = (
               <div
-                className={`relative flex h-full min-h-[168px] sm:min-h-[184px] flex-col justify-center overflow-hidden p-5 text-white group ${
+                className={`relative flex h-full min-h-[104px] sm:min-h-[120px] flex-col justify-center overflow-hidden px-4 py-3 text-white group ${
                   hasImage ? 'bg-[#141414]' : `bg-gradient-to-br ${THEME_GRADIENT[b.theme] || THEME_GRADIENT.sunset}`
                 }`}
               >
@@ -122,9 +122,9 @@ export function KreyaBannerCarousel({ banners, mapLink }: { banners: KreyaBanner
                     <BadgeIcon kind={meta.icon} />
                     <span>{meta.badge}</span>
                   </span>
-                  <h2 className="font-poppins text-xl sm:text-2xl font-black leading-tight drop-shadow-sm">{b.title}</h2>
-                  {b.subtitle && <p className="mt-1 font-poppins text-xs font-medium text-white/90 leading-snug">{b.subtitle}</p>}
-                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FF6B00] px-3.5 py-1.5 font-poppins text-[11px] font-black text-white shadow-sm transition-transform group-hover:translate-x-0.5">
+                  <h2 className="font-poppins text-base sm:text-xl font-black leading-tight drop-shadow-sm">{b.title}</h2>
+                  {b.subtitle && <p className="mt-0.5 line-clamp-1 font-poppins text-[11px] font-medium text-white/90 leading-snug">{b.subtitle}</p>}
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#FF6B00] px-3 py-1 font-poppins text-[10.5px] font-black text-white shadow-sm transition-transform group-hover:translate-x-0.5">
                     <span>{meta.cta}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -158,7 +158,7 @@ export function KreyaBannerCarousel({ banners, mapLink }: { banners: KreyaBanner
         </div>
       </div>
       {list.length > 1 && (
-        <div className="mt-2.5 flex justify-center gap-1.5">
+        <div className="mt-1.5 flex justify-center gap-1.5">
           {list.map((b, k) => (
             <button
               key={b.id}

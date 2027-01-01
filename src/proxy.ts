@@ -64,7 +64,10 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/auth/confirm');
 
   // If user is authenticated and visits public landing or auth page, redirect to app home
-  if (isPublicRoute && user && !request.nextUrl.pathname.startsWith('/api')) {
+  // An expired access cookie is not a logout: while the long-lived refresh cookie exists the student is still signed in
+  // (the app renews the token itself), so they must not be shown the login page.
+  const signedIn = Boolean(user) || Boolean(request.cookies.get('bl_refresh_token')?.value);
+  if (isPublicRoute && signedIn && !request.nextUrl.pathname.startsWith('/api')) {
     const redirectRes = NextResponse.redirect(new URL('/app/home', request.url));
     if (refreshedTokens) {
       applySessionCookies(redirectRes, refreshedTokens, isSecure);

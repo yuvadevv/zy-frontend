@@ -23,6 +23,8 @@ import {
   Layers
 } from 'lucide-react';
 import { FoodOrderFollowUp } from '@/features/food/components/FoodOrderFollowUp';
+import { TokenDownloadButton } from '@/features/kreya/components/TokenDownload';
+import { isInstantStall } from '@/features/kreya/instant';
 import { normalizeFoodStage, FOOD_STAGE_META, foodStageStep, isTerminalFoodStage } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
@@ -344,8 +346,12 @@ export default function FoodOrderConfirmationPage() {
           const cPaymentStatus = child.payment_status || child.paymentStatus || parentCheckout?.payment_status || 'pending';
           const cOrderStatus = (child.order_status || child.orderStatus || 'confirmed').toLowerCase();
           const stage = normalizeFoodStage(cOrderStatus);
-          const stageMeta = FOOD_STAGE_META[stage];
-          const stageStep = foodStageStep(stage);
+          // Fest (KREYA) orders only show two states: Cooking, then Ready
+          const isFest = /^collect on/i.test(String(child.pickup_slot_label || child.pickupSlotLabel || ''));
+          // drinks & juices stall: nothing to cook, so it is Ready right away
+          const shownStage = isFest && isInstantStall(cVendorName) && (stage === 'placed' || stage === 'preparing') ? 'ready' : stage;
+          const stageMeta = isFest && shownStage === 'placed' ? FOOD_STAGE_META.preparing : FOOD_STAGE_META[shownStage];
+          const stageStep = foodStageStep(shownStage);
           const isCancelled = stage === 'cancelled';
           const isAwaitingPayment = stage === 'awaiting_payment';
           const cPickupOtp = child.pickup_otp || child.pickupOtp || '000000';
@@ -403,6 +409,9 @@ export default function FoodOrderConfirmationPage() {
                     <FacultyPickupActions code={cPickupOtp} shop={cVendorName} orderNo={cOrderNumber} />
                   </div>
                 )}
+                {!isCancelled && !isAwaitingPayment && !isCollected && (
+                  <TokenDownloadButton className="mt-2" card={{ stall: String(cVendorName), token: String(cTokenNumber), code: String(cPickupOtp), items: cItems.map((it: any) => `${it.quantity}× ${it.product_name || it.productName || it.name || ''}`), total: Number(cGrandTotal) || 0, when: Number(child.created_at || child.createdAt) || undefined, collectOn: isFest ? String(child.pickup_slot_label || child.pickupSlotLabel || '') : undefined }} />
+                )}
                 <span className="text-[10.5px] text-zinc-400 font-mono mt-0.5">
                   Order ID: {cOrderNumber}
                 </span>
@@ -426,6 +435,15 @@ export default function FoodOrderConfirmationPage() {
                   </div>
                 ) : (
                   <>
+                    {isFest ? (<>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {[0, 1].map((i) => (<div key={i} className={`h-2 rounded-full transition-colors duration-500 ${i === 0 ? (stageStep >= 0 ? 'bg-[#FF6B00]' : 'bg-gray-200') : (stageStep >= 2 ? 'bg-emerald-500' : 'bg-gray-200')}`} />))}
+                      </div>
+                      <div className="grid grid-cols-2 text-center text-[11px] font-black">
+                        <span className={stageStep >= 0 && stageStep < 2 ? 'text-[#FF6B00]' : 'text-gray-400'}>Cooking</span>
+                        <span className={stageStep >= 2 ? 'text-emerald-700' : 'text-gray-400'}>Ready</span>
+                      </div>
+                    </>) : (<>
                     <div className="grid grid-cols-4 gap-1.5">
                       {[0, 1, 2, 3].map((i) => (
                         <div key={i} className={`h-1.5 rounded-full transition-colors duration-500 ${i <= stageStep ? (i === 3 ? 'bg-emerald-500' : 'bg-[#FF6B00]') : 'bg-gray-200'}`} />
@@ -436,6 +454,7 @@ export default function FoodOrderConfirmationPage() {
                         <span key={label} className={i <= stageStep ? (i >= 2 ? 'text-emerald-700 font-black' : 'text-[#151515]') : ''}>{label}</span>
                       ))}
                     </div>
+                    </>)}
                     <p className="text-[11px] font-semibold text-gray-600 text-center pt-0.5">{stageMeta.hint}</p>
                   </>
                 )}

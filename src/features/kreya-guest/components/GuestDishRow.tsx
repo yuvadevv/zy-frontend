@@ -4,7 +4,7 @@ import React from 'react';
 import { Minus, Plus, Star } from 'lucide-react';
 import type { FoodProduct } from '@/features/food/types';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
-import { DishPrice } from '@/features/kreya/components/DishPrice';
+import { DishPrice, PhaseStrip } from '@/features/kreya/components/DishPrice';
 import { useGuestCart } from '../store';
 
 export function GuestDishRow({ product, paused }: { product: FoodProduct; paused?: boolean }) {
@@ -17,7 +17,8 @@ export function GuestDishRow({ product, paused }: { product: FoodProduct; paused
     <div className="flex items-center gap-3 border-b border-zinc-100 py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5"><DietaryBadge type={product.dietary} /><p className="truncate text-sm font-bold text-[#151515]">{product.name}</p></div>
-        <DishPrice product={product} className="mt-0.5 text-sm font-extrabold text-[#151515]" />
+        <DishPrice plain product={product} className="mt-0.5 text-sm font-extrabold text-[#151515]" />
+        <PhaseStrip inline product={product} />
         {product.isCombo && product.comboItems?.length ? <p className="line-clamp-2 text-[10.5px] text-zinc-500">{product.comboItems.map((c) => `${c.qty > 1 ? c.qty + '× ' : ''}${c.name}`).join(' + ')}</p> : null}
         {product.isCombo && (product.comboSavings || 0) > 0 && <p className="text-[11px] font-black text-green-700">COMBO · save ₹{product.comboSavings}</p>}
         <p className="mt-0.5 line-clamp-2 text-[11px] text-zinc-500">{product.description}</p>

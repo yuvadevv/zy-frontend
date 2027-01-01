@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Clock, Minus, Plus, Store } from 'lucide-react';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
-import { DishPrice } from '@/features/kreya/components/DishPrice';
+import { DishPrice, PhaseStrip } from '@/features/kreya/components/DishPrice';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
+import { MoreFromStall } from '@/features/kreya/components/MoreFromStall';
 import { useGuestKreya } from '@/features/kreya-guest/hooks';
 import { useGuestCart } from '@/features/kreya-guest/store';
 
@@ -38,8 +39,9 @@ export default function GuestDishPage() {
             <div className="flex items-start gap-2"><span className="mt-1 shrink-0"><DietaryBadge type={product.dietary} /></span><h1 className="text-xl font-black leading-tight text-[#151515]">{product.name}</h1></div>
             {product.vendorName && <p className="mt-1 text-xs font-semibold text-[#C2410C]">{product.vendorName}</p>}
           </div>
-          <DishPrice product={product} className="shrink-0 text-2xl font-black text-[#151515]" />
+          <DishPrice plain product={product} className="shrink-0 text-2xl font-black text-[#151515]" />
         </div>
+        <div className="mt-2"><PhaseStrip inline product={product} /></div>
         <p className="mt-2 text-[13px] font-medium leading-relaxed text-zinc-500">{product.description || 'Freshly prepared at the stall.'}</p>
         {product.isCombo && product.comboItems?.length ? (
           <div className="mt-3 rounded-2xl border border-orange-200 bg-orange-50/60 p-3">
@@ -54,6 +56,7 @@ export default function GuestDishPage() {
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-black text-[#151515]">{stall.name}</span><span className="text-[11px] font-semibold text-zinc-500">See the full menu</span></span>
           </Link>
         )}
+        <MoreFromStall productId={product.id} mode="guest" paused={paused} />
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-100 bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-3xl">

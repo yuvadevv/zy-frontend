@@ -410,7 +410,7 @@ export const workerClient = {
     idempotencyKey?: string;
     studentName?: string;
     studentPhone?: string;
-    pickupSlot?: { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string };
+    pickupSlot?: { type: 'quick'; minutes: number } | { type: 'slot'; slotId: string } | { type: 'day'; date: string };
     useCoins?: boolean;
     couponCode?: string;
   }) {
