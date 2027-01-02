@@ -42,7 +42,7 @@ function KreyaHome() {
       </button>
       {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
       <CouponChips stallIds={stalls.map((s) => s.id)} />
-      <ActiveFoodOrdersStrip />
+      <ActiveFoodOrdersStrip kreyaOnly />
 
       <div className="flex gap-2">
         <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes or stalls" className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-3 font-poppins text-sm outline-none focus:border-[#FF6B00]" /></div>
