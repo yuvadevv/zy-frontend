@@ -64,7 +64,7 @@ export default function KreyaStallPage() {
         {stall && <div className="mt-3"><StallOfferStrip stallId={stallId} stallName={stall.name} /></div>}
         {stall?.announcement && <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{stall.announcement}</div>}
         {!open && stall && <div className="mt-3 rounded-2xl bg-zinc-100 px-3.5 py-2.5 font-poppins text-xs font-semibold text-zinc-700">This stall isn&apos;t taking orders right now. You can still browse the menu.</div>}
-        <div className="mt-3"><ActiveFoodOrdersStrip /></div>
+        <div className="mt-3"><ActiveFoodOrdersStrip kreyaOnly /></div>
 
         {tab === 'menu' && (
           <div className="mt-3">
