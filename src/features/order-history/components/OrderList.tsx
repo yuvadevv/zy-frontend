@@ -59,9 +59,9 @@ export const OrderList = () => {
   // Plain block (no drag handler): a drag on this list used to swallow the vertical touch scroll.
   return (
     <div className="relative flex flex-col w-full" ref={containerRef}>
-      <div className="flex flex-col gap-4 px-5 pb-24 relative">
+      <div className="flex flex-col gap-4 px-3 min-[380px]:px-5 pb-24 relative">
         {kreya.length > 0 && (
-          <section className="flex flex-col gap-3 rounded-[28px] bg-orange-50/70 p-3 ring-1 ring-orange-200">
+          <section className="flex flex-col gap-3 rounded-[28px] bg-orange-50/70 p-2 min-[380px]:p-3 ring-1 ring-orange-200">
             <div className="flex items-center justify-between px-2 pt-1">
               <h2 className="text-[15px] font-black text-[#151515]">KREYA&apos;27 orders <span className="text-xs font-semibold text-orange-700">({kreya.length})</span></h2>
               <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Fest</span>

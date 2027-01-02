@@ -525,6 +525,9 @@ export default function FoodOrderConfirmationPage() {
                   <span aria-hidden>🕒</span> Come to pick up: {child.pickup_slot_label}
                 </div>
               )}
+              {isFest && !isCancelled && !isCollected && (
+                <p className="text-center text-[11px] font-semibold text-zinc-500">The day is just your plan. You can use it on any fest day until you use it.</p>
+              )}
 
               {/* Pickup code is the card above */}
               {isCancelled || isAwaitingPayment || !isCollected ? null : (
