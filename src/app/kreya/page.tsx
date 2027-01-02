@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Megaphone, Search, Store } from 'lucide-react';
+import { ArrowRight, Megaphone, Search, Store } from 'lucide-react';
 import { KreyaBannerCarousel } from '@/features/kreya/components/KreyaBannerCarousel';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
 import { KreyaHomeBanner } from '@/features/kreya/components/KreyaHomeBanner';
@@ -39,6 +39,10 @@ export default function GuestKreyaHome() {
     <main className="space-y-5 px-4 pt-4">
       <KreyaHomeBanner tagline={event?.tagline} festDays={event?.festDays || []} totals={openStalls > 0 ? { openStalls, orders: 0, foodies: 0 } : null} orderHref="#stalls" stallsHref="#stalls" hideCounts />
       <KreyaBannerCarousel banners={event?.banners || []} mapLink={guestLink} />
+      <button type="button" onClick={() => document.getElementById('stalls')?.scrollIntoView({ behavior: 'smooth' })} className="flex w-full items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 active:scale-[0.99]">
+        <span className="flex items-center gap-2 font-poppins text-sm font-black text-[#151515]"><Store className="h-4 w-4 text-[#FF6B00]" />View all stalls{stalls.length ? <span className="text-xs font-semibold text-zinc-400">({stalls.length})</span> : null}</span>
+        <ArrowRight className="h-4 w-4 text-[#FF6B00]" />
+      </button>
       {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
       <CouponChips stallIds={stalls.map((s) => s.id)} load={guestApi.coupons} base="/kreya" />
       {paused && <div className="rounded-2xl bg-zinc-100 px-4 py-3 text-xs font-semibold text-zinc-700">{pausedMessage}</div>}
