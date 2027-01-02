@@ -25,11 +25,16 @@ import {
   Hash,
   ExternalLink,
   PauseCircle,
-  Coins
+  Coins,
+  Minus,
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchBootstrapConfig } from '@/features/bootstrap/services/bootstrapService';
-import { useFoodCart } from '@/features/food/store/useFoodCart';
+import { useFoodCart, maxQuantityFor } from '@/features/food/store/useFoodCart';
+import { DrinkSuggest } from '@/features/kreya/components/DrinkSuggest';
+import { getProductFallbackImage } from '@/features/food/config/sampleMenu';
 import { usePickupChoice } from '@/features/food/store/usePickupChoice';
 import { PickupTimePicker } from '@/features/food/components/PickupTimePicker';
 import { KreyaDayPicker } from '@/features/food/components/KreyaDayPicker';
@@ -65,7 +70,9 @@ export default function FoodCheckoutPage() {
     getVendorGroups,
     setActiveOrder,
     placeOrder,
-    clearCart
+    clearCart,
+    updateQuantity,
+    addItem
   } = useFoodCart();
 
   const { notice: stockNotice, dismiss: dismissStockNotice } = useFoodLiveSync(15000);
@@ -435,7 +442,7 @@ if (!isOrdersEnabled) {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-150 -mx-3.5 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
-            onClick={() => router.push(APP_ROUTES.FOOD.CART)}
+            onClick={() => router.push(isKreya ? '/app/kreya' : APP_ROUTES.FOOD.CART)}
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-[#151515] active:scale-95 transition flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Back to Cart"
           >
@@ -443,10 +450,10 @@ if (!isOrdersEnabled) {
           </button>
           <div>
             <h1 className="text-base font-black text-[#151515] tracking-tight">
-              Order Checkout
+              {isKreya ? 'Your order' : 'Order Checkout'}
             </h1>
             <span className="text-[10.5px] font-bold text-gray-400">
-              Verified Campus Food Collection
+              {isKreya ? 'Add more · pay · get your token' : 'Verified Campus Food Collection'}
             </span>
           </div>
         </div>
@@ -475,8 +482,33 @@ if (!isOrdersEnabled) {
 
       {/* 2. BODY CONTENT */}
       <div className="flex flex-col gap-4 pt-3">
+        {isKreya && (
+          <>
+            <section className="rounded-2xl border border-zinc-100 bg-white px-3">
+              {items.map((ci) => {
+                const fb = getProductFallbackImage(ci.product.id, ci.product.categoryId, ci.product.name);
+                const src = ci.product.image && typeof ci.product.image === 'string' && ci.product.image.trim() ? ci.product.image.trim() : fb;
+                return (
+                  <div key={ci.id} className="flex items-center gap-3 border-b border-zinc-100 py-3 last:border-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" className="h-12 w-12 rounded-xl object-cover" onError={(e) => { (e.target as HTMLImageElement).src = fb; }} />
+                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-[#151515]">{ci.product.name}</p><p className="truncate text-[11px] text-zinc-500">{ci.product.vendorName}</p></div>
+                    <div className="flex items-center gap-2 rounded-lg bg-[#FF6B00] px-1.5 py-1 text-white">
+                      <button aria-label="Decrease" onClick={() => updateQuantity(ci.id, ci.quantity - 1)} className="p-1">{ci.quantity === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}</button>
+                      <span className="w-4 text-center text-xs font-black">{ci.quantity}</span>
+                      <button aria-label="Increase" disabled={ci.quantity >= maxQuantityFor(ci.product)} onClick={() => updateQuantity(ci.id, ci.quantity + 1)} className="p-1 disabled:opacity-40"><Plus className="h-3.5 w-3.5" /></button>
+                    </div>
+                    <p className="w-14 text-right text-sm font-extrabold text-[#151515]">₹{ci.totalPrice}</p>
+                  </div>
+                );
+              })}
+            </section>
+            <DrinkSuggest cartIds={items.map((i) => i.productId)} onAdd={(p) => addItem(p, 1)} />
+          </>
+        )}
+
         {/* Multi-Counter Context Cards (Part 3) */}
-        <section className="flex flex-col gap-2.5">
+        <section className={`${isKreya ? 'hidden ' : ''}flex flex-col gap-2.5`}>
           <div className="flex items-center justify-between px-0.5">
             <span className="text-[11px] font-black uppercase tracking-wider text-gray-500">
               Counters for this Order ({vendorGroups.length})
@@ -525,7 +557,7 @@ if (!isOrdersEnabled) {
         </section>
 
         {/* Part 5: Authenticated Student Information (6 Verified Read-Only Fields) */}
-        {isKreya && isProfileCompleted && (
+        {false && isKreya && isProfileCompleted && (
           <section className="flex items-center justify-between gap-2 rounded-2xl border border-gray-200 bg-white px-3.5 py-2.5">
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-black text-[#151515]">{studentName || 'Campus Student'}</p>
@@ -654,8 +686,19 @@ if (!isOrdersEnabled) {
           ? <KreyaDayPicker value={pickupChoice} onChange={setPickupChoice} />
           : <PickupTimePicker vendorIds={vendorGroups.map((g) => g.vendorId)} value={pickupChoice} onChange={setPickupChoice} />}
 
+        {isKreya && (
+          <div className="grid grid-cols-2 gap-2">
+            {([['ONLINE_UPI', 'Pay online', 'UPI / card'], ['CASH_AT_COUNTER', 'Pay cash', 'at the stall']] as const).map(([id, t, sub]) => (
+              <button key={id} type="button" onClick={() => setPaymentMethod(id)} className={`rounded-2xl border px-3 py-3 text-left ${paymentMethod === id ? 'border-[#FF6B00] bg-orange-50 ring-1 ring-[#FF6B00]' : 'border-zinc-200 bg-white'}`}>
+                <span className="block text-sm font-black text-[#151515]">{t}</span><span className="block text-[11px] font-semibold text-zinc-500">{sub}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {isKreya && <p className="-mt-2 text-center text-[11px] text-zinc-500">{paymentMethod === 'CASH_AT_COUNTER' ? 'You pay cash at the stall. Your token and code appear here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>}
+
         {/* 3. Payment Method Selection (Part 4) */}
-        <section className="flex flex-col gap-2.5">
+        <section className={`${isKreya ? 'hidden ' : ''}flex flex-col gap-2.5`}>
           <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 px-0.5">
             Select Payment Method
           </span>
@@ -790,7 +833,7 @@ if (!isOrdersEnabled) {
         )}
         <div className="flex flex-col">
           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">
-            Pay Online
+            {paymentMethod === 'CASH_AT_COUNTER' ? 'Pay cash at stall' : 'Pay Online'}
           </span>
           <span className="text-xl sm:text-2xl font-black text-[#151515] tracking-tight mt-0.5">
             ₹{displayTotal}
@@ -823,7 +866,7 @@ if (!isOrdersEnabled) {
             </>
           ) : (
             <>
-              <span>{paymentMethod === 'ONLINE_UPI' ? 'Pay & Place Order' : 'Confirm Order'}</span>
+              <span>{paymentMethod === 'ONLINE_UPI' ? 'Pay & Place Order' : 'Place order'}</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </>
           )}

@@ -11,6 +11,7 @@ import { useGuestKreya } from '@/features/kreya-guest/hooks';
 import { KreyaDayPicker } from '@/features/food/components/KreyaDayPicker';
 import type { PickupChoice } from '@/features/food/components/PickupTimePicker';
 import { DrinkSuggest } from '@/features/kreya/components/DrinkSuggest';
+import { FoodCouponBox, AppliedCoupon } from '@/features/food/components/FoodCouponBox';
 
 const loadRazorpay = (): Promise<boolean> => new Promise((resolve) => {
   if (typeof window !== 'undefined' && (window as any).Razorpay) return resolve(true);
@@ -33,6 +34,7 @@ export default function GuestCheckout() {
   const [busy, setBusy] = useState(false);
   const [day, setDay] = useState<PickupChoice | null>(null);
   const [method, setMethod] = useState<'online' | 'cash'>('online');
+  const [coupon, setCoupon] = useState<AppliedCoupon>(null);
   const [err, setErr] = useState<string | null>(null);
   const keyRef = useRef(`g_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
   useEffect(() => { setMounted(true); }, []);
@@ -58,7 +60,8 @@ export default function GuestCheckout() {
     <main className="px-4 py-16 text-center"><p className="text-base font-bold text-[#151515]">Your cart is empty</p><Link href="/kreya" className="mt-3 inline-block text-sm font-black text-[#FF6B00]">Browse stalls</Link></main>
   );
   const subtotal = itemsTotal ?? local;
-  const payable = Math.round((subtotal + fee) * 100) / 100;
+  const couponOff = coupon ? Math.min(coupon.discount, Math.max(0, subtotal - 1)) : 0;
+  const payable = Math.round((subtotal - couponOff + fee) * 100) / 100;
   const stalls = [...new Set(items.map((i) => i.vendorName))];
 
   async function pay() {
@@ -74,7 +77,8 @@ export default function GuestCheckout() {
       const res: any = await guestApi.createOrder(token, {
         items: items.map((i) => ({ productId: i.id, quantity: i.qty })),
         paymentMethod: method === 'cash' ? 'CASH_AT_COUNTER' : 'ONLINE_UPI',
-        idempotencyKey: keyRef.current,
+        idempotencyKey: keyRef.current + (coupon ? `_${coupon.code}` : ''),
+        couponCode: coupon?.code,
         pickupSlot: day && day.type === 'day' ? day : undefined,
       });
       const checkout = res.checkout; const order = res.order || res.orders?.[0];
@@ -125,8 +129,11 @@ export default function GuestCheckout() {
       <div className="mt-3"><DrinkSuggest cartIds={items.map((i) => i.id)} onAdd={(p) => useGuestCart.getState().add(p)} /></div>
       {gone.length > 0 && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{gone.map((g) => g.name).join(', ')} {gone.length > 1 ? 'are' : 'is'} no longer available. Please remove {gone.length > 1 ? 'them' : 'it'}.</p>}
 
+      <div className="mt-4"><FoodCouponBox items={items.map((i) => ({ productId: i.id, quantity: i.qty }))} vendorIds={[...new Set(items.map((i) => (i as any).vendorId).filter(Boolean))] as string[]} applied={coupon} onChange={setCoupon} validate={(c, it) => guestApi.checkCoupon(c, it)} /></div>
+
       <section className="mt-4 rounded-2xl border border-zinc-100 bg-white p-4 text-sm">
         <div className="flex justify-between"><span className="text-zinc-600">Items total</span><span className="font-bold">{rupees(subtotal)}</span></div>
+        {couponOff > 0 && <div className="mt-1 flex justify-between text-green-700"><span>Coupon {coupon?.code}</span><span className="font-bold">−{rupees(couponOff)}</span></div>}
         <div className="mt-1 flex justify-between"><span className="text-zinc-600">BLINTZY platform fee{stalls.length > 1 ? ` (${stalls.length} stalls)` : ''}</span><span className="font-bold">{fee ? `₹${fee}` : '—'}</span></div>
         <div className="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-base"><span className="font-black">Total payable</span><span className="font-black text-[#FF6B00]">{rupees(payable)}</span></div>
       </section>

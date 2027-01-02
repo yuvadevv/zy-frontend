@@ -97,7 +97,7 @@ export function KreyaBannerCarousel({ banners, mapLink }: { banners: KreyaBanner
             };
             const body = (
               <div
-                className={`relative flex h-full min-h-[104px] sm:min-h-[120px] flex-col justify-center overflow-hidden px-4 py-3 text-white group ${
+                className={`relative flex h-full min-h-[88px] sm:min-h-[104px] flex-col justify-center overflow-hidden px-4 py-2.5 text-white group ${
                   hasImage ? 'bg-[#141414]' : `bg-gradient-to-br ${THEME_GRADIENT[b.theme] || THEME_GRADIENT.sunset}`
                 }`}
               >

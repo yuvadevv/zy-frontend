@@ -7,7 +7,8 @@ import { ArrowLeft, Clock, Info, MapPin, Megaphone, Search, Star, Store } from '
 import { useKreyaAccess } from '@/features/kreya/hooks';
 import { useKreya, catLabel } from '@/features/kreya/hooks';
 import { gradientFor } from '@/features/kreya/services/kreyaApi';
-import { KreyaDishRow } from '@/features/kreya/components/KreyaDishRow';
+import { StallOfferStrip } from '@/features/kreya/components/StallOfferStrip';
+import { KreyaDishGrid } from '@/features/kreya/components/KreyaDishGrid';
 import { autoPicks } from '@/features/kreya/autoPicks';
 import { FoodFloatingCartBar } from '@/features/food/components/FoodFloatingCartBar';
 import { ActiveFoodOrdersStrip } from '@/features/food/components/ActiveFoodOrdersStrip';
@@ -55,11 +56,12 @@ export default function KreyaStallPage() {
             <div className="px-1"><span className={`mx-auto block h-4 w-4 rounded-full ${open ? 'bg-[#FF6B00]' : 'bg-zinc-300'}`} /><p className="mt-1 font-poppins text-[11px] font-bold text-[#151515]">{open ? 'Open' : 'Closed'}</p></div>
             <div className="px-1"><MapPin className="mx-auto h-4 w-4 text-[#FF6B00]" /><p className="mt-1 truncate font-poppins text-[11px] font-bold text-[#151515]">{stall?.counterLocation || 'On campus'}</p></div>
           </div>
-          <div className="mt-3 grid grid-cols-3 rounded-xl bg-zinc-100 p-1">
+          <div className="mt-3 hidden grid-cols-3 rounded-xl bg-zinc-100 p-1">
             {(['menu', 'about', 'reviews'] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-lg py-2 font-poppins text-xs font-extrabold capitalize ${tab === t ? 'bg-[#FF6B00] text-white' : 'text-zinc-600'}`}>{t}</button>)}
           </div>
         </div>
 
+        {stall && <div className="mt-3"><StallOfferStrip stallId={stallId} stallName={stall.name} /></div>}
         {stall?.announcement && <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 font-poppins text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{stall.announcement}</div>}
         {!open && stall && <div className="mt-3 rounded-2xl bg-zinc-100 px-3.5 py-2.5 font-poppins text-xs font-semibold text-zinc-700">This stall isn&apos;t taking orders right now. You can still browse the menu.</div>}
         <div className="mt-3"><ActiveFoodOrdersStrip /></div>
@@ -72,13 +74,13 @@ export default function KreyaStallPage() {
             </div>
             {!q.trim() && (picks.top.length > 0 || picks.under.length > 0) && (
               <div className="mt-4 space-y-4">
-                {picks.top.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Top items 🔥 <span className="text-xs font-semibold text-zinc-400">most ordered here</span></h2><div className="mt-1 rounded-2xl border border-orange-100 bg-orange-50/40 px-3">{picks.top.map((d) => <KreyaDishRow key={'t' + d.id} product={d} />)}</div></section>}
-                {picks.under.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Under ₹{picks.underPrice} <span className="text-xs font-semibold text-zinc-400">big taste, small price</span></h2><div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{picks.under.map((d) => <KreyaDishRow key={'u' + d.id} product={d} />)}</div></section>}
+                {picks.top.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Top items 🔥 <span className="text-xs font-semibold text-zinc-400">most ordered here</span></h2><div className="mt-2"><KreyaDishGrid items={picks.top} limit={100} /></div></section>}
+                {picks.under.length > 0 && <section><h2 className="font-poppins text-base font-black text-[#151515]">Under ₹{picks.underPrice} <span className="text-xs font-semibold text-zinc-400">big taste, small price</span></h2><div className="mt-2"><KreyaDishGrid items={picks.under} limit={100} /></div></section>}
               </div>
             )}
             {groups.length === 0 ? <p className="py-10 text-center font-poppins text-sm text-zinc-500">{menu.length ? 'No dishes match' : "This stall hasn't added its menu yet"}</p> : groups.map(([cat, list]) => (
               <section key={cat} className="mt-4"><h2 className="font-poppins text-base font-black text-[#151515]">{catLabel(cat)} <span className="text-xs font-semibold text-zinc-400">({list.length})</span></h2>
-                <div className="mt-1 rounded-2xl border border-zinc-100 bg-white px-3">{list.map((d) => <KreyaDishRow key={d.id} product={d} />)}</div></section>
+                <div className="mt-2"><KreyaDishGrid items={list} limit={100} /></div></section>
             ))}
           </div>
         )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useIsFaculty } from '@/features/faculty/useIsFaculty';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
@@ -43,6 +43,12 @@ export default function FoodCartPage() {
     getVendorGroups,
     addItem
   } = useFoodCart();
+
+  // Fest orders use one short page (your order + pay), like the visitor pages
+  useEffect(() => {
+    if (items.length > 0 && sessionStorage.getItem('bl_food_origin') === 'kreya') router.replace(APP_ROUTES.FOOD.CHECKOUT);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
 
   const { notice, dismiss } = useFoodLiveSync(15000);
   const subtotal = getSubtotal();

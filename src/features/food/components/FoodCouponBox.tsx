@@ -8,7 +8,8 @@ export type AppliedCoupon = { code: string; label: string; discount: number } | 
 type Offer = { code: string; label: string; vendorName: string | null; minOrder: number; description?: string | null };
 
 /** Coupon code box for the food checkout: type a code or tap an offer. The server re-checks it when the order is placed. */
-export function FoodCouponBox({ items, vendorIds, applied, onChange }: {
+export function FoodCouponBox({ items, vendorIds, applied, onChange, validate }: {
+  validate?: (code: string, items: Array<{ productId: string; quantity: number }>) => Promise<any>;
   items: Array<{ productId: string; quantity: number }>;
   vendorIds: string[];
   applied: AppliedCoupon;
@@ -19,6 +20,7 @@ export function FoodCouponBox({ items, vendorIds, applied, onChange }: {
   const [err, setErr] = useState('');
   const [offers, setOffers] = useState<Offer[]>([]);
   const vkey = vendorIds.join(',');
+  const check = validate || ((c: string, it: Array<{ productId: string; quantity: number }>) => workerClient.validateFoodCoupon(c, it));
 
   useEffect(() => {
     let live = true;
@@ -32,7 +34,7 @@ export function FoodCouponBox({ items, vendorIds, applied, onChange }: {
     if (!c || busy) return;
     setBusy(true); setErr('');
     try {
-      const res: any = await workerClient.validateFoodCoupon(c, items);
+      const res: any = await check(c, items);
       const d = res?.data || res;
       onChange({ code: d.code, label: d.label, discount: d.discount });
       setCode('');
@@ -40,12 +42,21 @@ export function FoodCouponBox({ items, vendorIds, applied, onChange }: {
     finally { setBusy(false); }
   }, [busy, items, onChange]);
 
+  // a coupon chosen with "Use now" on the home page is applied here by itself
+  useEffect(() => {
+    if (!items.length) return; // wait until the cart has loaded
+    let c: string | null = null;
+    try { c = sessionStorage.getItem('bl_pending_coupon'); if (c) sessionStorage.removeItem('bl_pending_coupon'); } catch { /* ignore */ }
+    if (c) apply(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
+
   // keep the discount right when the cart changes
   const ikey = items.map((i) => `${i.productId}:${i.quantity}`).join('|');
   useEffect(() => {
     if (!applied) return;
     let live = true;
-    workerClient.validateFoodCoupon(applied.code, items)
+    check(applied.code, items)
       .then((res: any) => { const d = res?.data || res; if (live && d.discount !== applied.discount) onChange({ code: d.code, label: d.label, discount: d.discount }); })
       .catch((e: any) => { if (live) { onChange(null); setErr(e?.message || 'Coupon removed: it no longer applies'); } });
     return () => { live = false; };
