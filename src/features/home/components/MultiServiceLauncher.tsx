@@ -10,6 +10,7 @@ import { DEFAULT_LAUNCHER_SERVICES } from '../config/servicesLauncher';
 import { fetchBootstrapConfig, isTestingEnvironment } from '@/features/bootstrap/services/bootstrapService';
 import { FoodLockedModal } from '@/features/food/components/FoodLockedModal';
 import { KreyaHeroCard } from './KreyaHeroCard';
+import { TopFoodiesBoard } from '@/features/kreya/components/TopFoodiesBoard';
 import { isFestPromoOn } from '../config/festPromo';
 
 interface MultiServiceLauncherProps {
@@ -87,6 +88,8 @@ export const MultiServiceLauncher: React.FC<MultiServiceLauncherProps> = ({
         </div>
 
         {festOn && <div className="mb-3"><KreyaHeroCard /></div>}
+        {/* Top foodies sit right under the KREYA card, above the Food / other service cards */}
+        {festOn && <div className="mb-3"><TopFoodiesBoard compact /></div>}
 
         <div className={`grid ${services.length === 2 ? 'grid-cols-2 gap-3' : services.length === 1 ? 'grid-cols-1' : 'grid-cols-3 gap-2 sm:gap-2.5'} w-full`}>
           {services.map((service) => {

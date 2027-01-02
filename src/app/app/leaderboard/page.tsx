@@ -17,6 +17,7 @@ import {
 import Link from 'next/link';
 import { workerClient } from '@/lib/api/workerClient';
 import { useAuthSession } from '@/features/auth/hooks/useAuthSession';
+import { TopFoodiesBoard } from '@/features/kreya/components/TopFoodiesBoard';
 
 interface LeaderboardEntry {
   rank: number;
@@ -134,6 +135,9 @@ export default function LeaderboardsPage() {
             </button>
           </div>
         )}
+
+        {/* KREYA'27 top foodies, above the referral boards */}
+        <TopFoodiesBoard />
 
         {/* Segmented Control / Tabs */}
         <div className="p-1 rounded-2xl bg-gray-100 flex items-center gap-1 border border-gray-200/70">

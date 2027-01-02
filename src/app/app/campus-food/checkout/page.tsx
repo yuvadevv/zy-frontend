@@ -343,6 +343,28 @@ if (!isOrdersEnabled) {
         throw new Error('Could not connect to payment gateway. Please check your internet connection.');
       }
 
+      // If the UPI app is left and the phone never reports back, the server still knows (it asks Razorpay). Ask it when the
+      // student comes back to this page, and again when the payment window closes, and go to the confirmation if it is paid.
+      let recovered = false;
+      const recoverIfPaid = async () => {
+        if (recovered) return true;
+        try {
+          const r: any = await workerClient.getFoodOrder(String(orderData?.id || checkoutData?.id));
+          const d = r?.data || r;
+          const list = [d?.order, ...(d?.childOrders || [])].filter(Boolean);
+          if (list.length && list.every((o: any) => String(o.payment_status || o.paymentStatus).toLowerCase() === 'paid')) {
+            recovered = true;
+            document.removeEventListener('visibilitychange', onVisible);
+            orderPlaced.current = true; clearCart();
+            router.replace(APP_ROUTES.FOOD.ORDER_CONFIRMATION(destinationId));
+            return true;
+          }
+        } catch { /* keep waiting */ }
+        return false;
+      };
+      const onVisible = () => { if (document.visibilityState === 'visible') void recoverIfPaid(); };
+      document.addEventListener('visibilitychange', onVisible);
+
       const options = {
         key: paymentInfo.keyId,
         amount: Math.round(paymentInfo.amount * 100), // paise
@@ -402,9 +424,13 @@ if (!isOrdersEnabled) {
         },
         modal: {
           ondismiss: function () {
-            setErrorMessage('Payment was cancelled. Your order remains pending, you can retry anytime.');
-            setIsSubmitting(false);
-            isRequestInFlight.current = false;
+            void recoverIfPaid().then((paid) => {
+              if (paid) return;
+              document.removeEventListener('visibilitychange', onVisible);
+              setErrorMessage('Payment was cancelled or is still being confirmed. If money was deducted, open My Orders in a minute: it confirms by itself.');
+              setIsSubmitting(false);
+              isRequestInFlight.current = false;
+            });
           },
         },
       };
@@ -700,7 +726,7 @@ if (!isOrdersEnabled) {
             ))}
           </div>
         )}
-        {isKreya && <p className="-mt-2 text-center text-[11px] text-zinc-500">{paymentMethod === 'CASH_AT_COUNTER' ? 'Cash at the stall uses the event-day price. You pay cash at the stall. Your token and code appear here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>}
+        {isKreya && <p className="-mt-2 text-center text-[11px] text-zinc-500">{paymentMethod === 'CASH_AT_COUNTER' ? 'Cash at the stall uses the event-day price. You pay cash at the stall. Your token and code appear here once the stall accepts your order (within 90 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>}
 
         {/* 3. Payment Method Selection (Part 4) */}
         <section className={`${isKreya ? 'hidden ' : ''}flex flex-col gap-2.5`}>
