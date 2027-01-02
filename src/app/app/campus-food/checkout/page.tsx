@@ -244,7 +244,8 @@ if (!isOrdersEnabled) {
       const createRes = await workerClient.createFoodOrder({
         items: itemsPayload,
         paymentMethod,
-        idempotencyKey: idempotencyKeyRef.current + (coinsApplied > 0 ? '_c' : '') + (coupon ? `_${coupon.code}` : ''),
+        // day/time and payment method are part of the key: changing them must make a NEW order, not return the earlier one
+        idempotencyKey: idempotencyKeyRef.current + `_${paymentMethod}_${pickupChoice ? (pickupChoice.type === 'day' ? pickupChoice.date : JSON.stringify(pickupChoice)) : 'x'}` + (coinsApplied > 0 ? '_c' : '') + (coupon ? `_${coupon.code}` : ''),
         useCoins: coinsApplied > 0,
         couponCode: coupon?.code,
         studentName,

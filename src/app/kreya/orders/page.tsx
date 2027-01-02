@@ -59,6 +59,7 @@ function GuestOrdersInner() {
                 {live && o.pickup_otp && (
                   <div className="mx-4 mt-3 rounded-xl bg-[#151515] py-3 text-center text-white"><p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Pickup code</p><p className="font-mono text-4xl font-black tracking-[0.25em] text-[#FF8A2B]">{o.pickup_otp}</p></div>
                 )}
+                {live && <p className="px-4 pt-2 text-center text-[11px] font-semibold text-zinc-500">You can use it on any fest day until you use it.</p>}
                 {live && o.pickup_otp && <div className="px-4 pt-2"><TokenDownloadButton className="w-full" card={{ stall: o.vendor_name, token: String(o.token_number), code: String(o.pickup_otp), items: (o.items || []).map((it: any) => `${it.quantity}× ${it.product_name}`), total: Number(o.grand_total) || 0, when: Number(o.created_at) || undefined }} /></div>}
                 <p className="px-4 pb-3 pt-2 text-right text-xs font-bold text-[#151515]">{cashWait ? `To pay ${rupees(o.grand_total)} cash` : `Paid ${rupees(o.grand_total)}`}</p>
               </article>

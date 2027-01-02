@@ -77,6 +77,7 @@ export default function KreyaMyOrdersPage() {
                     {items.slice(0, 3).map((it: any, i: number) => <li key={i} className="truncate">{it.quantity} × {it.product_name}</li>)}
                     {items.length > 3 && <li className="text-zinc-400">+{items.length - 3} more</li>}
                   </ul>
+                  {!cashWait && stage !== 'collected' && stage !== 'cancelled' && <p className="px-4 pt-2 text-[11px] font-semibold text-zinc-500">You can use it on any fest day until you use it.</p>}
                   <div className="mt-2 flex items-center justify-between border-t border-orange-50 bg-orange-50/50 px-4 py-2.5">
                     <span className="text-[11px] font-bold text-zinc-600">{o.pickup_slot_label}</span>
                     <span className="flex items-center gap-1 text-sm font-black text-[#FF6B00]">₹{o.grand_total}<ChevronRight className="h-4 w-4" /></span>

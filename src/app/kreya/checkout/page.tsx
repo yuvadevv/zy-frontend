@@ -80,7 +80,8 @@ export default function GuestCheckout() {
       const res: any = await guestApi.createOrder(token, {
         items: items.map((i) => ({ productId: i.id, quantity: i.qty })),
         paymentMethod: method === 'cash' ? 'CASH_AT_COUNTER' : 'ONLINE_UPI',
-        idempotencyKey: keyRef.current + (coupon ? `_${coupon.code}` : ''),
+        // day and payment method are part of the key: changing them must make a NEW order, not return the earlier one
+        idempotencyKey: keyRef.current + `_${method}_${day && day.type === 'day' ? day.date : 'x'}` + (coupon ? `_${coupon.code}` : ''),
         couponCode: coupon?.code,
         pickupSlot: day && day.type === 'day' ? day : undefined,
       });

@@ -40,6 +40,7 @@ export function KreyaDayPicker({ value, onChange }: { value: PickupChoice | null
           );
         })}
       </div>
+      <p className="px-0.5 text-[11px] font-medium text-zinc-500">This is just your plan. You can use it on any fest day until you use it.</p>
     </section>
   );
 }

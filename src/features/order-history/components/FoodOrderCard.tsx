@@ -17,19 +17,20 @@ export const FoodOrderCard = ({ order }: { order: OrderHistoryItem }) => {
   return (
     <div
       onClick={go}
-      className="bg-white border border-gray-100 rounded-[24px] p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-orange-500/50 transition-all cursor-pointer flex flex-col gap-3 group"
+      className="bg-white border border-gray-100 rounded-[24px] p-4 min-[380px]:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-orange-500/50 transition-all cursor-pointer flex flex-col gap-3 group"
     >
-      <div className="flex justify-between items-start">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-            <UtensilsCrossed className="w-5 h-5 text-orange-500" />
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-[15px] font-bold text-gray-900 truncate">{food.vendorName}</span>
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
+          <UtensilsCrossed className="w-5 h-5 text-orange-500" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {/* name can wrap to two lines; the status goes under it so neither gets squeezed on small phones */}
+          <span className="text-[15px] font-bold leading-snug text-gray-900 break-words line-clamp-2">{food.vendorName}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[12px] text-gray-500 font-medium">{formatHistoryDate(order.createdAt)}</span>
+            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${meta.badge}`}>{meta.label}</span>
           </div>
         </div>
-        <span className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${meta.badge}`}>{meta.label}</span>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -41,10 +42,12 @@ export const FoodOrderCard = ({ order }: { order: OrderHistoryItem }) => {
         {more > 0 && <span className="text-xs font-semibold text-gray-400">+{more} more item{more > 1 ? 's' : ''}</span>}
       </div>
 
-      <div className="flex items-center justify-between bg-orange-50/60 border border-orange-100/90 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-800">
-        <div className="flex items-center gap-1.5"><Store className="w-3.5 h-3.5 text-orange-500" /><span>{food.counter || 'Counter pickup'}</span></div>
-        {food.pickupLabel && <span className="text-[11px] text-gray-600">Pickup <strong className="text-gray-900">{food.pickupLabel}</strong></span>}
-        {food.token && <span className="text-[11px] text-gray-600">Token <strong className="text-gray-900">{food.token}</strong></span>}
+      <div className="flex flex-col gap-1 bg-orange-50/60 border border-orange-100/90 rounded-xl px-3 py-2 text-xs font-semibold text-gray-800">
+        <div className="flex items-center gap-1.5"><Store className="w-3.5 h-3.5 shrink-0 text-orange-500" /><span className="min-w-0 break-words">{food.counter || 'Counter pickup'}</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+          {food.pickupLabel && <span className="text-[11px] text-gray-600">Pickup <strong className="text-gray-900">{food.pickupLabel}</strong></span>}
+          {food.token && <span className="text-[11px] text-gray-600 whitespace-nowrap">Token <strong className="text-gray-900">{food.token}</strong></span>}
+        </div>
       </div>
 
       <div className="flex justify-between items-end border-t border-gray-100 pt-3 mt-1">
