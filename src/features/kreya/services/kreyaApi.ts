@@ -14,7 +14,7 @@ export type KreyaStall = {
   id: string; name: string; counterLocation?: string; openingHours?: string; announcement?: string | null; tagline?: string | null; cuisine?: string | null;
   bannerUrl?: string | null; logoUrl?: string | null; isAcceptingOrders: boolean; isOpenNow?: boolean; rating?: number | null; ratingCount?: number; stallCode?: string | null;
 };
-export type TopFoodie = { rank: number; name: string; orders: number; spent: number; isFaculty: boolean };
+export type TopFoodie = { rank: number; name: string; orders: number; spent: number; isFaculty: boolean; branch?: string; year?: string };
 export type KreyaStanding = { rank: number | null; spent: number; orders: number; gapToNext: number | null };
 export type KreyaBoard = { enabled: boolean; title?: string; top: TopFoodie[]; totals: KreyaTotals; me: KreyaStanding | null };
 

@@ -91,6 +91,19 @@ export default function GuestCheckout() {
       const info = res.payment;
       if (!info) throw new Error('Payment could not be started. Please try again.');
       const done = () => { clear(); router.replace('/kreya/orders?new=1'); };
+      // If the UPI app is left and the phone never reports back, ask the server (it checks Razorpay) when the visitor returns
+      let recovered = false;
+      const recoverIfPaid = async () => {
+        if (recovered) return true;
+        try {
+          const r: any = await guestApi.myOrders(token);
+          const mine = ((r?.orders || r?.data?.orders || []) as any[]).filter((o) => o.checkout_id === checkout?.id || o.id === order?.id);
+          if (mine.length && mine.every((o) => o.payment_status === 'paid')) { recovered = true; document.removeEventListener('visibilitychange', onVisible); done(); return true; }
+        } catch { /* keep waiting */ }
+        return false;
+      };
+      const onVisible = () => { if (document.visibilityState === 'visible') void recoverIfPaid(); };
+      document.addEventListener('visibilitychange', onVisible);
       const verify = (extra: Record<string, unknown>) => guestApi.verifyPayment(token, { checkoutId: checkout?.id, orderId: order?.id, providerOrderId: info.providerOrderId, ...extra });
       if (info.keyId === 'mock_key') { await verify({ providerPaymentId: `mock_pay_${Date.now()}` }); return done(); }
       if (!(await loadRazorpay())) throw new Error('Could not reach the payment page. Check your internet and try again.');
@@ -103,7 +116,7 @@ export default function GuestCheckout() {
           try { await verify({ providerPaymentId: r.razorpay_payment_id, providerSignature: r.razorpay_signature }); done(); }
           catch { setErr('Payment was received but we could not confirm it yet. Open "My orders" in a minute; if it is not there, show your payment message at the stall.'); setBusy(false); }
         },
-        modal: { ondismiss: () => { setErr('Payment was cancelled. You can try again.'); setBusy(false); } },
+        modal: { ondismiss: () => { void recoverIfPaid().then((paid) => { if (paid) return; document.removeEventListener('visibilitychange', onVisible); setErr('Payment was cancelled or is still being confirmed. If money was deducted, open "My orders" in a minute: it confirms by itself.'); setBusy(false); }); } },
       });
       rzp.on('payment.failed', (r: any) => { setErr(r?.error?.description || 'Payment failed. Please try again.'); setBusy(false); });
       rzp.open();
@@ -174,7 +187,7 @@ export default function GuestCheckout() {
       <button onClick={pay} disabled={busy || paused || !formOk || gone.length > 0} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] py-4 text-base font-black text-white shadow-lg disabled:opacity-50">
         {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Please wait…</> : method === 'cash' ? `Place order · pay ${rupees(payable)} cash at stall` : `Pay ${rupees(payable)}`}
       </button>
-      <p className="mt-2 text-center text-[11px] text-zinc-500">{method === 'cash' ? 'Cash at the stall uses the event-day price. Your token appears here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>
+      <p className="mt-2 text-center text-[11px] text-zinc-500">{method === 'cash' ? 'Cash at the stall uses the event-day price. Your token appears here once the stall accepts your order (within 90 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>
     </main>
   );
 }
