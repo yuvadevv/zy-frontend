@@ -4,8 +4,9 @@ import { motion } from 'framer-motion';
 
 const V2_FILTERS = [
   { label: 'All', value: 'all' },
-  { label: 'Food', value: 'food', color: 'text-orange-600' },
+  { label: 'KREYA', value: 'kreya', color: 'text-orange-600' },
   { label: 'Printing', value: 'printing', color: 'text-orange-600' },
+  { label: 'Food', value: 'food', color: 'text-orange-600' },
   { label: 'Pending', value: 'pending', color: 'text-yellow-600' },
   { label: 'Ready', value: 'ready', color: 'text-blue-600' },
   { label: 'Delivered', value: 'delivered', color: 'text-green-600' },

@@ -6,7 +6,7 @@ export interface HistorySearch {
   query: string;
 }
 
-export type HistoryFilterStatus = 'all' | 'food' | OrderStatus;
+export type HistoryFilterStatus = 'all' | 'food' | 'kreya' | OrderStatus;
 export type HistorySortOption = 'newest' | 'oldest' | 'highest_amount' | 'lowest_amount' | 'alphabetical' | 'recent_activity';
 
 export interface HistoryFilter {

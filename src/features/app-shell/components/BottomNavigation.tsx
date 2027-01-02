@@ -18,9 +18,12 @@ export function BottomNavigation() {
   const { unreadCount } = useNotifications();
 
   const isFoodSection = pathname.startsWith('/app/campus-food');
+  const isKreyaSection = pathname.startsWith('/app/kreya');
 
   // Compute tabs with contextual routing for Food vs Academic/Print
   const tabs = rawTabs.map((tab) => {
+    // inside KREYA the Orders tab opens the fest-only orders page
+    if (isKreyaSection && tab.path === '/app/orders') return { ...tab, path: '/app/kreya/orders' };
     if (isFoodSection) {
       if (tab.path === '/app/orders') {
         return { ...tab, path: '/app/campus-food/orders' };
@@ -43,8 +46,9 @@ export function BottomNavigation() {
     if (tabPath === '/app/campus-food') {
       return pathname.startsWith('/app/campus-food') && !pathname.startsWith('/app/campus-food/orders');
     }
+    if (tabPath === '/app/kreya/orders') return pathname.startsWith('/app/kreya/orders');
     if (tabPath === '/app/kreya') {
-      return pathname.startsWith('/app/kreya');
+      return pathname.startsWith('/app/kreya') && !pathname.startsWith('/app/kreya/orders');
     }
     if (tabPath === '/app/notifications') {
       return pathname.startsWith('/app/notifications');
