@@ -7,7 +7,6 @@ import { OrderHistoryEmptyState } from './OrderHistoryEmptyState';
 import { OrderHistoryErrorState } from './OrderHistoryErrorState';
 import { NoSearchResultsState } from './NoSearchResultsState';
 
-import { motion, useAnimation, PanInfo } from 'framer-motion';
 
 export const OrderList = () => {
   const { 
@@ -17,8 +16,6 @@ export const OrderList = () => {
   
   const observerTarget = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const controls = useAnimation();
-  const [isRefreshing, setIsRefreshing] = React.useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -37,18 +34,6 @@ export const OrderList = () => {
     return () => observer.disconnect();
   }, [hasMore, isLoading, isLoadingMore, loadMore]);
 
-  const handlePanEnd = async (e: any, info: PanInfo) => {
-    if (info.offset.y > 100 && window.scrollY === 0) {
-      setIsRefreshing(true);
-      await controls.start({ y: 50, transition: { type: 'spring' } });
-      await refresh();
-      setIsRefreshing(false);
-      controls.start({ y: 0, transition: { type: 'spring' } });
-    } else {
-      controls.start({ y: 0, transition: { type: 'spring' } });
-    }
-  };
-
   if (isLoading && orders.length === 0) {
     return <OrderHistorySkeleton />;
   }
@@ -66,29 +51,31 @@ export const OrderList = () => {
     return <OrderHistoryEmptyState />;
   }
 
+  // KREYA fest orders (collect on a fest day) sit together at the top, everything else follows
+  const isFest = (o: any) => o.kind === 'food' && /^collect on/i.test(String(o.food?.pickupLabel || ''));
+  const kreya = orders.filter(isFest);
+  const others = orders.filter((o) => !isFest(o));
+
+  // Plain block (no drag handler): a drag on this list used to swallow the vertical touch scroll.
   return (
-    <div className="relative flex flex-col w-full h-full" ref={containerRef}>
-      <motion.div
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        onPanEnd={handlePanEnd}
-        animate={controls}
-        className="flex flex-col gap-4 px-5 pb-24 relative"
-      >
-        {isRefreshing && (
-          <div className="absolute top-[-40px] left-0 right-0 flex justify-center">
-            <span className="text-[12px] font-bold text-gray-400">Refreshing...</span>
-          </div>
+    <div className="relative flex flex-col w-full" ref={containerRef}>
+      <div className="flex flex-col gap-4 px-5 pb-24 relative">
+        {kreya.length > 0 && (
+          <section className="flex flex-col gap-3 rounded-[28px] bg-orange-50/70 p-3 ring-1 ring-orange-200">
+            <div className="flex items-center justify-between px-2 pt-1">
+              <h2 className="text-[15px] font-black text-[#151515]">KREYA&apos;27 orders <span className="text-xs font-semibold text-orange-700">({kreya.length})</span></h2>
+              <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Fest</span>
+            </div>
+            {kreya.map((order) => <OrderCard key={order.id} order={order} />)}
+          </section>
         )}
-        
-        {orders.map(order => (
-          <OrderCard key={order.id} order={order} />
-        ))}
-        
+        {kreya.length > 0 && others.length > 0 && <h2 className="px-1 pt-1 text-[15px] font-black text-[#151515]">Other orders <span className="text-xs font-semibold text-gray-400">({others.length})</span></h2>}
+        {others.map((order) => <OrderCard key={order.id} order={order} />)}
+
         <div ref={observerTarget} className="w-full h-10 flex items-center justify-center">
           {isLoadingMore && <PaginationLoader />}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

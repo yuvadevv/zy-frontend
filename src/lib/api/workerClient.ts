@@ -389,6 +389,10 @@ export const workerClient = {
     }, false);
   },
 
+  async payFoodOrder(orderId: string) {
+    return this.fetch(`/api/food/orders/${encodeURIComponent(orderId)}/pay`, { method: 'POST', body: JSON.stringify({}) }, true);
+  },
+
   async validateFoodCoupon(code: string, items: Array<{ productId: string; quantity: number }>) {
     return this.fetch('/api/food/coupons/validate', { method: 'POST', body: JSON.stringify({ code, items }) }, true);
   },

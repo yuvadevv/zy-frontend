@@ -28,11 +28,19 @@ import { isInstantStall } from '@/features/kreya/instant';
 import { normalizeFoodStage, FOOD_STAGE_META, foodStageStep, isTerminalFoodStage } from '@/features/food/utils/foodOrderStatus';
 import { workerClient } from '@/lib/api/workerClient';
 import { useFoodCart } from '@/features/food/store/useFoodCart';
-import { FoodUpiUtrPanel } from '@/features/food/components/FoodUpiUtrPanel';
 import { DietaryBadge } from '@/features/food/components/DietaryBadge';
 import { APP_ROUTES } from '@/constants/routes';
 import { useIsFaculty } from '@/features/faculty/useIsFaculty';
 import { FacultyPickupActions } from '@/features/faculty/FacultyPickupActions';
+
+const loadRazorpayScript = (): Promise<boolean> => new Promise((resolve) => {
+  if (typeof window !== 'undefined' && (window as any).Razorpay) { resolve(true); return; }
+  const script = document.createElement('script');
+  script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.onload = () => resolve(true);
+  script.onerror = () => resolve(false);
+  document.body.appendChild(script);
+});
 
 function resolveFallbackOrder(targetId: string, memOrder: any) {
   // 1. Check memory active order
@@ -192,6 +200,35 @@ export default function FoodOrderConfirmationPage() {
   // Student cancels an order before the kitchen starts
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [cancelMessage, setCancelMessage] = useState<string | null>(null);
+  // Pay an unpaid order online (opens Razorpay)
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payMessage, setPayMessage] = useState<string | null>(null);
+  const handlePayOnline = async (childId: string) => {
+    if (payingId) return;
+    setPayingId(childId); setPayMessage(null);
+    try {
+      const res: any = await workerClient.payFoodOrder(childId);
+      const d = res?.data || res;
+      const pay = d.payment;
+      const verify = async (r: any) => {
+        await workerClient.verifyFoodPayment({ checkoutId: d.checkoutId || undefined, orderId: d.orderId, providerOrderId: pay.providerOrderId, providerPaymentId: r.razorpay_payment_id, providerSignature: r.razorpay_signature });
+        await fetchOrder(1);
+      };
+      if (pay.keyId === 'mock_key') { await verify({ razorpay_payment_id: `mock_pay_${Date.now()}` }); return; }
+      if (!(await loadRazorpayScript())) throw new Error('Could not connect to the payment gateway. Please check your internet.');
+      const rzp = new (window as any).Razorpay({
+        key: pay.keyId, amount: Math.round(pay.amount * 100), currency: pay.currency || 'INR', name: 'BLINTZY', description: 'Food order payment', order_id: pay.providerOrderId,
+        handler: async (r: any) => { try { await verify(r); } catch (e: any) { setPayMessage(e?.message || 'Payment received, but we could not confirm it. Please check again in a moment.'); } finally { setPayingId(null); } },
+        theme: { color: '#FF6B00' },
+        modal: { ondismiss: () => { setPayMessage('Payment was not completed. You can try again.'); setPayingId(null); } },
+      });
+      rzp.on('payment.failed', (r: any) => { setPayMessage(r?.error?.description || 'Payment failed. Please try again.'); setPayingId(null); });
+      rzp.open();
+    } catch (e: any) {
+      setPayMessage(e?.message || 'Could not start the payment. Please try again.');
+      setPayingId(null);
+    }
+  };
   const handleCancelOrder = async (childId: string, orderNumber: string) => {
     if (cancellingId) return;
     const ok = window.confirm(`Cancel order #${orderNumber}?`);
@@ -460,7 +497,16 @@ export default function FoodOrderConfirmationPage() {
                 )}
               </div>
 
-              {(isAwaitingPayment || (stage === 'placed' && !isPaid)) && (
+              {isAwaitingPayment && !isPaid && !isCancelled && (
+                <div className="flex flex-col gap-1.5">
+                  <button onClick={() => handlePayOnline(child.id)} disabled={payingId === child.id} className="w-full rounded-xl bg-[#FF6B00] py-3 text-sm font-black text-white shadow-sm active:scale-[0.98] transition disabled:opacity-60">
+                    {payingId === child.id ? 'Opening payment…' : `Pay online ₹${cGrandTotal}`}
+                  </button>
+                  {payMessage && index === 0 && <p className="text-center text-[11px] font-bold text-rose-700">{payMessage}</p>}
+                </div>
+              )}
+
+              {cPaymentMethod === 'CASH_AT_COUNTER' && (isAwaitingPayment || (stage === 'placed' && !isPaid)) && (
                 <button
                   onClick={() => handleCancelOrder(child.id, String(cOrderNumber))}
                   disabled={cancellingId === child.id}
@@ -621,17 +667,6 @@ export default function FoodOrderConfirmationPage() {
               </>
             )}
           </div>
-        </div>
-      )}
-
-      {/* Direct UPI + UTR Submission Panel */}
-      {childOrders[0] && childOrders[0].payment_status !== 'paid' && (
-        <div className="px-4 pb-24">
-          <FoodUpiUtrPanel
-            orderId={childOrders[0].id}
-            amountInr={Number(childOrders[0].total_amount || childOrders[0].grand_total || 0)}
-            initialStatus={childOrders[0].payment_status}
-          />
         </div>
       )}
 

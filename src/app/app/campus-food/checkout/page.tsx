@@ -201,7 +201,7 @@ export default function FoodCheckoutPage() {
   const coinRules: any = (coinData as any)?.data?.settings ?? (coinData as any)?.settings ?? null;
   const coinValue = Number(coinRules?.coin_value_rupees) || 1;
   const coinsAllowed = (() => {
-    if (!coinRules?.coins_enabled || coinBalance <= 0 || baseTotal <= 1) return 0;
+    if (isKreya || !coinRules?.coins_enabled || coinBalance <= 0 || baseTotal <= 1) return 0; // coins are not used at KREYA
     const maxDiscount = Math.min(baseTotal - 1, Math.floor((baseTotal * (coinRules.coin_max_percent || 0)) / 100));
     return Math.max(0, Math.min(coinBalance, Math.floor(maxDiscount / coinValue + 1e-9)));
   })();
@@ -751,7 +751,7 @@ if (!isOrdersEnabled) {
         />
 
         {/* Coins */}
-        {coinRules?.coins_enabled && coinBalance <= 0 && (
+        {!isKreya && coinRules?.coins_enabled && coinBalance <= 0 && (
           <Link href="/app/refer" className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3 active:scale-[0.99] transition">
             <div className="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Coins className="w-[18px] h-[18px]" />
@@ -763,7 +763,7 @@ if (!isOrdersEnabled) {
             <span className="text-[11px] font-black text-[#FF6B00] shrink-0">Earn coins</span>
           </Link>
         )}
-        {coinRules?.coins_enabled && coinBalance > 0 && (
+        {!isKreya && coinRules?.coins_enabled && coinBalance > 0 && (
           <section className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Coins className="w-[18px] h-[18px]" />
