@@ -93,6 +93,7 @@ export default function FoodCheckoutPage() {
   const { user } = useAuthSession();
 
   const [paymentMethod, setPaymentMethod] = useState<FoodPaymentMethod>('ONLINE_UPI');
+  const [serverUnit, setServerUnit] = useState<Record<string, number>>({}); // price per dish the server charges for the chosen payment
   const { choice: pickupChoice, setChoice: setPickupChoice } = usePickupChoice();
   // Fest (KREYA) orders: no pickup clock time, just the fest day; a short page: cart -> pay -> token
   const [isKreya, setIsKreya] = useState(false);
@@ -171,11 +172,14 @@ export default function FoodCheckoutPage() {
           cookingNotes: i.notes,
         }));
 
-        const res = await workerClient.previewFoodOrder(payload);
+        const res = await workerClient.previewFoodOrder(payload, undefined, paymentMethod);
         const previewData = res.data || res;
         if (isMounted && previewData.grandTotal !== undefined) {
           setVerifiedTotal(previewData.grandTotal);
           setPlatformFee(Number(previewData.platformFee) || 0);
+          const u: Record<string, number> = {};
+          for (const g of previewData.vendorGroups || []) for (const it of g.items || []) u[it.productId] = Number(it.unitPrice);
+          setServerUnit(u);
         }
       } catch (err: any) {
         console.warn('Backend preview check fallback to local computation:', err);
@@ -189,7 +193,7 @@ export default function FoodCheckoutPage() {
     return () => {
       isMounted = false;
     };
-  }, [items]);
+  }, [items, paymentMethod]);
 
   const clientSubtotal = getSubtotal();
   const baseBill = verifiedTotal ?? getGrandTotal();
@@ -498,7 +502,7 @@ if (!isOrdersEnabled) {
                       <span className="w-4 text-center text-xs font-black">{ci.quantity}</span>
                       <button aria-label="Increase" disabled={ci.quantity >= maxQuantityFor(ci.product)} onClick={() => updateQuantity(ci.id, ci.quantity + 1)} className="p-1 disabled:opacity-40"><Plus className="h-3.5 w-3.5" /></button>
                     </div>
-                    <p className="w-14 text-right text-sm font-extrabold text-[#151515]">₹{ci.totalPrice}</p>
+                    <p className="w-14 text-right text-sm font-extrabold text-[#151515]">₹{serverUnit[ci.productId] !== undefined ? serverUnit[ci.productId] * ci.quantity : ci.totalPrice}</p>
                   </div>
                 );
               })}
@@ -695,7 +699,7 @@ if (!isOrdersEnabled) {
             ))}
           </div>
         )}
-        {isKreya && <p className="-mt-2 text-center text-[11px] text-zinc-500">{paymentMethod === 'CASH_AT_COUNTER' ? 'You pay cash at the stall. Your token and code appear here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>}
+        {isKreya && <p className="-mt-2 text-center text-[11px] text-zinc-500">{paymentMethod === 'CASH_AT_COUNTER' ? 'Cash at the stall uses the event-day price. You pay cash at the stall. Your token and code appear here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>}
 
         {/* 3. Payment Method Selection (Part 4) */}
         <section className={`${isKreya ? 'hidden ' : ''}flex flex-col gap-2.5`}>

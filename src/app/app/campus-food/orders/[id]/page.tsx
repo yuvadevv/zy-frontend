@@ -210,6 +210,7 @@ export default function FoodOrderConfirmationPage() {
       const res: any = await workerClient.payFoodOrder(childId);
       const d = res?.data || res;
       const pay = d.payment;
+      fetchOrder(1); // the bill may have come down to the pre-order price: show it
       const verify = async (r: any) => {
         await workerClient.verifyFoodPayment({ checkoutId: d.checkoutId || undefined, orderId: d.orderId, providerOrderId: pay.providerOrderId, providerPaymentId: r.razorpay_payment_id, providerSignature: r.razorpay_signature });
         await fetchOrder(1);
@@ -500,7 +501,7 @@ export default function FoodOrderConfirmationPage() {
               {isAwaitingPayment && !isPaid && !isCancelled && (
                 <div className="flex flex-col gap-1.5">
                   <button onClick={() => handlePayOnline(child.id)} disabled={payingId === child.id} className="w-full rounded-xl bg-[#FF6B00] py-3 text-sm font-black text-white shadow-sm active:scale-[0.98] transition disabled:opacity-60">
-                    {payingId === child.id ? 'Opening payment…' : `Pay online ₹${cGrandTotal}`}
+                    {payingId === child.id ? 'Opening payment…' : cPaymentMethod === 'CASH_AT_COUNTER' ? 'Pay online instead (pre-order price until 6 Jan)' : `Pay online ₹${cGrandTotal}`}
                   </button>
                   {payMessage && index === 0 && <p className="text-center text-[11px] font-bold text-rose-700">{payMessage}</p>}
                 </div>
