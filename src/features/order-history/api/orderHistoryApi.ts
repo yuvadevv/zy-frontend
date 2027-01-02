@@ -76,8 +76,13 @@ export const orderHistoryApi = {
       // Apply Filter
       if (filter) {
         if (filter.status !== 'all') {
-          if (filter.status === 'food') {
-            results = results.filter(o => o.kind === 'food');
+          const isFest = (o: OrderHistoryItem) => o.kind === 'food' && /^collect on/i.test(o.food?.pickupLabel || '');
+          if (filter.status === 'kreya') {
+            results = results.filter(isFest);
+          } else if (filter.status === 'printing') {
+            results = results.filter(o => o.kind !== 'food');
+          } else if (filter.status === 'food') {
+            results = results.filter(o => o.kind === 'food' && !isFest(o));
           } else if (filter.status === 'accepted') {
             results = results.filter(o => o.kind !== 'food' && ['pending', 'accepted', 'printing', 'binding', 'quality_check', 'packed', 'ready_for_pickup', 'out_for_delivery'].includes(o.status));
           } else {
