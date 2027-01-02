@@ -40,17 +40,20 @@ export default function GuestCheckout() {
   useEffect(() => { setMounted(true); }, []);
 
   const signedIn = mounted && passIsValid(pass);
-  const local = items.reduce((n, i) => n + i.price * i.qty, 0);
+  // the price the server will charge per dish for the chosen payment (cash at the stall = event-day price)
+  const [unit, setUnit] = useState<Record<string, number>>({});
+  const priceOf = (i: { id: string; price: number }) => unit[i.id] ?? i.price;
+  const local = items.reduce((n, i) => n + priceOf(i) * i.qty, 0);
   const sig = items.map((i) => `${i.id}:${i.qty}`).join(',');
   useEffect(() => {
     if (!items.length) return;
     let live = true;
-    guestApi.preview(items.map((i) => ({ productId: i.id, quantity: i.qty })))
-      .then((r: any) => { if (live) { setFee(Number(r.platformFee) || 0); setItemsTotal(Number(r.grandTotal)); setErr(null); } })
+    guestApi.preview(items.map((i) => ({ productId: i.id, quantity: i.qty })), method === 'cash' ? 'CASH_AT_COUNTER' : 'ONLINE_UPI')
+      .then((r: any) => { if (live) { setFee(Number(r.platformFee) || 0); setItemsTotal(Number(r.grandTotal)); const u: Record<string, number> = {}; for (const g of r.vendorGroups || []) for (const it of g.items || []) u[it.productId] = Number(it.unitPrice); setUnit(u); setErr(null); } })
       .catch((e: Error) => { if (live) setErr(e.message); });
     return () => { live = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
+  }, [sig, method]);
 
   // Items that sold out or were removed while this phone was open
   const gone = items.filter((i) => { const d = dishes.find((x) => x.id === i.id); return dishes.length > 0 && (!d || d.isAvailable === false || (typeof d.stock === 'number' && d.stock <= 0)); });
@@ -122,14 +125,14 @@ export default function GuestCheckout() {
             <img src={i.image} alt="" className="h-12 w-12 rounded-xl object-cover" />
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-[#151515]">{i.name}</p><p className="truncate text-[11px] text-zinc-500">{i.vendorName}</p></div>
             <div className="flex items-center gap-2 rounded-lg bg-[#FF6B00] px-1.5 py-1 text-white"><button aria-label="Decrease" onClick={() => setQty(i.id, i.qty - 1)} className="p-1"><Minus className="h-3.5 w-3.5" /></button><span className="w-4 text-center text-xs font-black">{i.qty}</span><button aria-label="Increase" disabled={i.qty >= i.max} onClick={() => setQty(i.id, i.qty + 1)} className="p-1 disabled:opacity-40"><Plus className="h-3.5 w-3.5" /></button></div>
-            <p className="w-14 text-right text-sm font-extrabold text-[#151515]">{rupees(i.price * i.qty)}</p>
+            <p className="w-14 text-right text-sm font-extrabold text-[#151515]">{rupees(priceOf(i) * i.qty)}</p>
           </div>
         ))}
       </section>
       <div className="mt-3"><DrinkSuggest cartIds={items.map((i) => i.id)} onAdd={(p) => useGuestCart.getState().add(p)} /></div>
       {gone.length > 0 && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{gone.map((g) => g.name).join(', ')} {gone.length > 1 ? 'are' : 'is'} no longer available. Please remove {gone.length > 1 ? 'them' : 'it'}.</p>}
 
-      <div className="mt-4"><FoodCouponBox items={items.map((i) => ({ productId: i.id, quantity: i.qty }))} vendorIds={[...new Set(items.map((i) => (i as any).vendorId).filter(Boolean))] as string[]} applied={coupon} onChange={setCoupon} validate={(c, it) => guestApi.checkCoupon(c, it)} /></div>
+      <div className="mt-4"><FoodCouponBox items={items.map((i) => ({ productId: i.id, quantity: i.qty }))} vendorIds={[...new Set(items.map((i) => (i as any).vendorId).filter(Boolean))] as string[]} applied={coupon} onChange={setCoupon} validate={(c, it) => guestApi.checkCoupon(c, it, method === 'cash' ? 'CASH_AT_COUNTER' : 'ONLINE_UPI')} /></div>
 
       <section className="mt-4 rounded-2xl border border-zinc-100 bg-white p-4 text-sm">
         <div className="flex justify-between"><span className="text-zinc-600">Items total</span><span className="font-bold">{rupees(subtotal)}</span></div>
@@ -170,7 +173,7 @@ export default function GuestCheckout() {
       <button onClick={pay} disabled={busy || paused || !formOk || gone.length > 0} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] py-4 text-base font-black text-white shadow-lg disabled:opacity-50">
         {busy ? <><Loader2 className="h-5 w-5 animate-spin" />Please wait…</> : method === 'cash' ? `Place order · pay ${rupees(payable)} cash at stall` : `Pay ${rupees(payable)}`}
       </button>
-      <p className="mt-2 text-center text-[11px] text-zinc-500">{method === 'cash' ? 'You pay cash at the stall. Your token appears here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>
+      <p className="mt-2 text-center text-[11px] text-zinc-500">{method === 'cash' ? 'Cash at the stall uses the event-day price. Your token appears here once the stall accepts your order (within 30 minutes).' : 'Pay online (UPI / card). Then show your 6-digit code at the stall.'}</p>
     </main>
   );
 }

@@ -29,11 +29,11 @@ async function call(path: string, opts: { method?: string; body?: unknown; token
 
 export const guestApi = {
   register: (b: { name: string; college: string; phone: string }): Promise<GuestPass> => call('/api/kreya27/guest', { method: 'POST', body: b }),
-  preview: (items: Array<{ productId: string; quantity: number }>) => call('/api/food/orders/preview', { method: 'POST', body: { items } }),
+  preview: (items: Array<{ productId: string; quantity: number }>, paymentMethod?: string) => call('/api/food/orders/preview', { method: 'POST', body: { items, paymentMethod } }),
   createOrder: (token: string, body: unknown) => call('/api/food/orders/create', { method: 'POST', body, token }),
   verifyPayment: (token: string, body: unknown) => call('/api/food/orders/verify-payment', { method: 'POST', body, token }),
   recover: (b: { phone: string; check: string }): Promise<GuestPass> => call('/api/kreya27/guest/recover', { method: 'POST', body: b }),
   coupons: (ids: string[]) => call(`/api/food/coupons${ids.length ? `?vendorIds=${encodeURIComponent(ids.join(','))}` : ''}`),
-  checkCoupon: (code: string, items: Array<{ productId: string; quantity: number }>) => call('/api/food/coupons/check', { method: 'POST', body: { code, items } }),
+  checkCoupon: (code: string, items: Array<{ productId: string; quantity: number }>, paymentMethod?: string) => call('/api/food/coupons/check', { method: 'POST', body: { code, items, paymentMethod } }),
   myOrders: (token: string) => call('/api/food/orders', { token }),
 };

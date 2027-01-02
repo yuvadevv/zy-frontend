@@ -382,10 +382,10 @@ export const workerClient = {
   },
 
   // Campus Food Ordering & Payment Endpoints
-  async previewFoodOrder(items: Array<{ productId: string; quantity: number; cookingNotes?: string }>, vendorId?: string) {
+  async previewFoodOrder(items: Array<{ productId: string; quantity: number; cookingNotes?: string }>, vendorId?: string, paymentMethod?: string) {
     return this.fetch('/api/food/orders/preview', {
       method: 'POST',
-      body: JSON.stringify({ items, vendorId })
+      body: JSON.stringify({ items, vendorId, paymentMethod })
     }, false);
   },
 
