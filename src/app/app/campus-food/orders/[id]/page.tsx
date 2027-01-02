@@ -400,7 +400,7 @@ export default function FoodOrderConfirmationPage() {
                   {isCancelled || isAwaitingPayment ? '——' : cPickupOtp}
                 </span>
                 <span className="text-[11px] text-zinc-300 font-semibold mt-0.5 text-center">
-                  {isCancelled ? 'Order cancelled' : isAwaitingPayment ? 'Your code appears after payment' : isCollected ? 'Already picked up. This code cannot be used again.' : isFaculty ? 'The code works only once.' : 'Tell this code at the counter. It works only once.'}
+                  {isCancelled ? 'Order cancelled' : isAwaitingPayment ? (cPaymentMethod === 'CASH_AT_COUNTER' ? `Pay ₹${cGrandTotal} cash at the stall. Your code appears once the stall accepts it.` : 'Your code appears after payment') : isCollected ? 'Already picked up. This code cannot be used again.' : isFaculty ? 'The code works only once.' : 'Tell this code at the counter. It works only once.'}
                 </span>
                 {isFaculty && !isCancelled && !isAwaitingPayment && !isCollected && (
                   <div className="mt-2 w-full rounded-xl bg-white/10 p-3 text-center">

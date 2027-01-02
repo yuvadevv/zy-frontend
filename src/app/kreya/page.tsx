@@ -5,6 +5,8 @@ import { Megaphone, Search, Store } from 'lucide-react';
 import { KreyaBannerCarousel } from '@/features/kreya/components/KreyaBannerCarousel';
 import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
 import { KreyaHomeBanner } from '@/features/kreya/components/KreyaHomeBanner';
+import { CouponChips } from '@/features/kreya/components/CouponChips';
+import { guestApi } from '@/features/kreya-guest/api';
 import { KreyaStallBigCard } from '@/features/kreya/components/KreyaStallBigCard';
 import { useGuestKreya } from '@/features/kreya-guest/hooks';
 import { GuestDishGrid } from '@/features/kreya-guest/components/GuestDishCard';
@@ -38,6 +40,7 @@ export default function GuestKreyaHome() {
       <KreyaHomeBanner tagline={event?.tagline} festDays={event?.festDays || []} totals={openStalls > 0 ? { openStalls, orders: 0, foodies: 0 } : null} orderHref="#stalls" stallsHref="#stalls" hideCounts />
       <KreyaBannerCarousel banners={event?.banners || []} mapLink={guestLink} />
       {event?.notice && <div className="flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{event.notice}</div>}
+      <CouponChips stallIds={stalls.map((s) => s.id)} load={guestApi.coupons} base="/kreya" />
       {paused && <div className="rounded-2xl bg-zinc-100 px-4 py-3 text-xs font-semibold text-zinc-700">{pausedMessage}</div>}
 
       <div className="flex gap-2">

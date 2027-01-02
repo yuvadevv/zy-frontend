@@ -8,6 +8,8 @@ import { KreyaComingSoon } from '@/features/kreya/components/KreyaComingSoon';
 import { catLabel } from '@/features/kreya/hooks';
 import { gradientFor } from '@/features/kreya/services/kreyaApi';
 import { useGuestKreya } from '@/features/kreya-guest/hooks';
+import { StallOfferStrip } from '@/features/kreya/components/StallOfferStrip';
+import { guestApi } from '@/features/kreya-guest/api';
 import { GuestDishGrid } from '@/features/kreya-guest/components/GuestDishCard';
 import { autoPicks } from '@/features/kreya/autoPicks';
 
@@ -47,6 +49,7 @@ export default function GuestStallPage() {
             <div className="px-1"><MapPin className="mx-auto h-4 w-4 text-[#FF6B00]" /><p className="mt-1 truncate text-[11px] font-bold text-[#151515]">{stall?.counterLocation || 'On campus'}</p></div>
           </div>
         </div>
+        {stall && <div className="mt-3"><StallOfferStrip stallId={stallId} stallName={stall.name} load={guestApi.coupons} /></div>}
         {stall?.announcement && <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#151515]"><Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B00]" />{stall.announcement}</div>}
         {!open && stall && <div className="mt-3 rounded-2xl bg-zinc-100 px-3.5 py-2.5 text-xs font-semibold text-zinc-700">This stall isn&apos;t taking orders right now. You can still browse the menu.</div>}
         {paused && <div className="mt-3 rounded-2xl bg-zinc-100 px-3.5 py-2.5 text-xs font-semibold text-zinc-700">{pausedMessage}</div>}
