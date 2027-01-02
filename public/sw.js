@@ -15,7 +15,7 @@ self.addEventListener('activate', (event) => {
 //  - icons / images / fonts : stale-while-revalidate
 //  - everything else (HTML, API calls, auth) : NOT intercepted -> normal network behaviour, never stale
 // ---------------------------------------------------------------------------
-const STATIC_CACHE = 'blintzy-static-v3';
+const STATIC_CACHE = 'blintzy-static-v4';
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
